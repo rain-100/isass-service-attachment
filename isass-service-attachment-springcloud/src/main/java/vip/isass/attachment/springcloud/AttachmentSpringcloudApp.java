@@ -178,11 +178,10 @@ import org.springframework.context.annotation.ComponentScan;
  */
 @ComponentScan("vip.isass")
 @SpringCloudApplication
-// @EnableDistributedTransaction
 public class AttachmentSpringcloudApp {
 
     public static void main(String[] args) throws Exception {
-        SpringApplication.run(attachmentSpringcloudApp.class, args);
+        SpringApplication.run(AttachmentSpringcloudApp.class, args);
     }
 
 }

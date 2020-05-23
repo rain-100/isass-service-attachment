@@ -183,14 +183,14 @@ public class AttachmentMybatisPlusGenerator {
 
         MybatisPlusGeneratorMeta meta = new MybatisPlusGeneratorMeta()
                 .setOutputDir("./target/generator".replace("/", File.separator))
-                .setDataSourceUrl("jdbc:postgresql://192.168.56.101:30050/attachment?currentSchema=public")
-                .setDataSourceUserName("postgres")
-                .setDataSourcePassword("")
-                .setDbType(DbType.POSTGRE_SQL)
-                .setTablePrefix(new String[]{"auth"})
+                .setDataSourceUrl("jdbc:mysql://172.25.21.59:3306/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE")
+                .setDataSourceUserName("root")
+                .setDataSourcePassword("suntek")
+                .setDbType(DbType.MYSQL)
+                .setTablePrefix(new String[]{"att"})
                 .setPackageName("vip.isass")
-                .setModuleName("auth")
-                .setControllerPrefix("/auth-service")
+                .setModuleName("attachment")
+                .setControllerPrefix("/attachment-service")
                 .setExcludeTables(new String[]{"flyway_schema_history"});
 
         MybatisPlusGenerator.generate(meta);
