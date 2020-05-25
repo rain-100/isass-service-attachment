@@ -212,10 +212,10 @@
             <artifactId>super-core-web-swagger</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-web-security</artifactId>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>vip.isass</groupId>-->
+<!--            <artifactId>super-core-web-security</artifactId>-->
+<!--        </dependency>-->
 
         <dependency>
             <groupId>vip.isass</groupId>

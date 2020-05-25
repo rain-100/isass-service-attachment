@@ -169,14 +169,22 @@
 
 package vip.isass.attachment.controller;
 
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.service.AttachmentService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.web.IController;
+import vip.isass.core.web.Resp;
 
 import javax.annotation.Resource;
+import java.io.IOException;
+
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 /**
  * <p>
@@ -187,6 +195,7 @@ import javax.annotation.Resource;
  */
 @Slf4j
 @RestController
+@Api(tags = "附件管理")
 public class AttachmentController implements IController<Attachment> {
 
     @Resource
@@ -194,5 +203,18 @@ public class AttachmentController implements IController<Attachment> {
 
     @Resource
     private AttachmentService attachmentService;
+
+    @ApiOperation("附件上传")
+    @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
+    public Resp<Attachment> uploadFile(@ModelAttribute MultipartFile multipartFile) throws IOException {
+        Attachment attachment = attachmentService.upload(multipartFile);
+        return Resp.bizSuccess(attachment);
+    }
+
+    @ApiOperation("附件下载")
+    @GetMapping(value = "/attachment-service/download/{attachmentId}")
+    public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return attachmentService.downloadByAttachmentId(attachmentId);
+    }
 
 }

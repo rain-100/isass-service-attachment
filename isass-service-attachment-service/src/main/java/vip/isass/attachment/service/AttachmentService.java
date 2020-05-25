@@ -169,12 +169,24 @@
 
 package vip.isass.attachment.service;
 
+import lombok.NonNull;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.attachment.db.repository.AttachmentMpRepository;
 import vip.isass.attachment.db.v1.repository.V1AttachmentMpRepository;
+import vip.isass.attachment.service.download.IDownloadService;
+import vip.isass.attachment.service.upload.IUploadService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 
 import javax.annotation.Resource;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -194,5 +206,32 @@ public class AttachmentService {
 
     @Resource
     private AttachmentMpRepository mpRepository;
+
+    private Map<AttachmentEnum.StorageMode, IUploadService> uploadServices;
+
+    private Map<AttachmentEnum.StorageMode, IDownloadService> downloadServices;
+
+    @Resource
+    public void setUploadServices(List<IUploadService> uploadServices) {
+        this.uploadServices = uploadServices.stream()
+                .collect(Collectors.toMap(IUploadService::getStorageMode, Function.identity()));
+    }
+
+    @Resource
+    public void setDownloadServices(List<IDownloadService> downloadServices) {
+        this.downloadServices = downloadServices.stream()
+                .collect(Collectors.toMap(IDownloadService::getStorageMode, Function.identity()));
+    }
+
+    public Attachment upload(MultipartFile multipartFile) throws IOException {
+        IUploadService uploadService = uploadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
+
+        return uploadService.upload(multipartFile);
+    }
+
+    public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@NonNull String attachmentId) {
+        IDownloadService downloadService = downloadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
+        return downloadService.downloadByAttachmentId(attachmentId);
+    }
 
 }

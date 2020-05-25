@@ -113,11 +113,12 @@ security:
       - /auth-service/fans/test
 
 info:
+  package: @project.groupId@
   version: @project.version@
 
 # 本服务监听端口
 server:
-  port: 20040
+  port: 20320
   max-http-header-size: 10MB
 
 management:

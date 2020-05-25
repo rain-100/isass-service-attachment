@@ -6,15 +6,11 @@
 spring:
   application:
     #应用名称
-    name: @project.artifactId@
-  flyway:
-    user:
-info:
-  version: @project.version@
+    name: @service-name@
 
-# 本服务监听端口
-server:
-  port: 20040
+info:
+  package: @project.groupId@
+  version: @project.version@
 
 #########################################
 ##########                     ##########
