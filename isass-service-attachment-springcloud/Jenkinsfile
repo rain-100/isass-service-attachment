@@ -2,25 +2,11 @@
 
 library 'isass-share-library'
 
-def map = [:]
-map.put('PROJECT_NAME', 'isass-service-attachment-springcloud')
-map.put('SERVICE_NAME', 'attachment-service')
-map.put('SERVER_PORTS', '20040')
-map.put('JAR_PATH', './isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar')
+def projectConfig = [:]
 
-// 公网镜像域名，包含项目名称
-map.put('PUBLIC_IMAGE_REGISTRY', 'registry.cn-shenzhen.aliyuncs.com/isass')
+projectConfig."PROJECT_NAME" = "isass-service-attachment-springcloud"
+projectConfig."SERVICE_NAME" = "attachment-service"
+projectConfig."SERVER_PORTS" = "20320"
+projectConfig."JAR_PATH" = "./isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar"
 
-// 内网镜像域名，包含项目名称
-map.put('LAN_IMAGE_REGISTRY', 'registry-vpc.cn-hangzhou.aliyuncs.com/isass')
-
-map.put('master_upload_image_using_public_network', true)
-map.put('master_download_image_using_public_network', true)
-
-map.put('dev_upload_image_using_public_network', true)
-map.put('dev_download_image_using_public_network', true)
-
-// 在jenkins 中保存 k8s token 的凭据ID
-map.put('K8S_TOKEN_KEY', 'K8S_TOKEN_ISASS')
-
-jenkinsfile.call(map)
+JavaJenkinsfile.call(projectConfig)
