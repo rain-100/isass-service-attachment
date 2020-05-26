@@ -169,6 +169,7 @@
 
 package vip.isass.attachment.service.download;
 
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.core.io.FileSystemResource;
@@ -182,6 +183,10 @@ import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.attachment.service.upload.LocalFileSystemUploadService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
+import vip.isass.core.sequence.impl.LongSequence;
+
+import java.io.File;
+import java.io.IOException;
 
 /**
  * @author Rain
@@ -208,6 +213,18 @@ public class LocalFileSystemDownloadService implements IDownloadService {
                         HttpHeaders.CONTENT_DISPOSITION,
                         StrUtil.format("attachment; filename=\"{}\"", StrUtil.blankToDefault(attachment.getOriginalFileName(), "unknown")))
                 .body(fileSystemResource);
+    }
+
+    @Override
+    public File downloadAsTempFile(String attachmentId) throws IOException {
+        Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
+                .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
+                .setId(attachmentId));
+
+        return FileUtil.copy(
+                localFileSystemUploadService.getBaseStoreDir() + attachment.getStorageRelativePath(),
+                localFileSystemUploadService.getBaseStoreDir() + "/temp/" + LongSequence.get().toString() + attachment.getOriginalFileName(),
+                true);
     }
 
     @Override
