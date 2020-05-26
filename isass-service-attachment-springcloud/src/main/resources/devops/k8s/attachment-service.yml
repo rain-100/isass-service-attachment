@@ -8,7 +8,7 @@ metadata:
 spec:
   externalTrafficPolicy: Local
   ports:
-  - port: 21010             #Service的端口号
+  - port: 20320             #Service的端口号
     name: http
     targetPort: 20320           #容器暴露的端口号
     nodePort: 20320            #node的真实端口号
@@ -42,10 +42,55 @@ spec:
         - containerPort: 20320
           name: http
         imagePullPolicy: IfNotPresent
-        resources:
-          limits:
-            cpu: 2000m
-            memory: 2000Mi
-          requests:
-            cpu: 1000m
-            memory: 2000Mi
+        env:
+        - name: "SPRING_APPLICATION_JSON"
+          value: '
+          {
+              "spring": {
+                  "cloud": {
+                      "nacos": {
+                          "discovery": {
+                              "registerEnabled": true,
+                              "server-addr": "http://172.25.21.29:30848",
+                              "namespace": "2f0bd78e-69cf-4293-b903-9fd9678fc2c0",
+                              "group": "ar3d"
+                          },
+                          "config": {
+                              "serverAddr": "http://172.25.21.29:30848",
+                              "fileExtension": "yaml",
+                              "group": "ar3d",
+                              "namespace": "2f0bd78e-69cf-4293-b903-9fd9678fc2c0",
+                              "shared-configs": [
+                                  {
+                                      "dataId": "application.yaml",
+                                      "group": "ar3d",
+                                      "refresh": true
+                                  },
+                                  {
+                                      "dataId": "application-${spring.profiles.active:}.yaml",
+                                      "group": "ar3d",
+                                      "refresh": true
+                                  }
+                              ]
+                          }
+                      }
+                  }
+              }
+          }'
+
+        volumeMounts:
+          - name: attachment-volume
+            mountPath: /data/attachment
+#        resources:
+#          limits:
+#            cpu: 2000m
+#            memory: 2000Mi
+#          requests:
+#            cpu: 1000m
+#            memory: 2000Mi
+      volumes:
+        - name: attachment-volume
+          hostPath:
+            path: /data/attachment
+      nodeSelector:
+        attachment: "true"
