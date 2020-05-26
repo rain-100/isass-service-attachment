@@ -37,7 +37,7 @@ spec:
     spec:
       containers:
       - name: attachment-service
-        image: harbor.pcitech.com/ar3d/attachment-service:dev-3c14a21-20200511.071619
+        image: harbor.pcitech.com/isass/attachment-service:master-latest
         ports:
         - containerPort: 20320
           name: http
