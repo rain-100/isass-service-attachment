@@ -9,5 +9,6 @@ projectConfig."PROJECT_NAME" = "isass-service-attachment-springcloud"
 projectConfig."SERVICE_NAME" = "attachment-service"
 projectConfig."SERVER_PORTS" = "20320"
 projectConfig."JAR_PATH" = "./isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar"
+projectConfig.dockerProject = "ar3d"
 
 JavaJenkinsfile.call(projectConfig)
