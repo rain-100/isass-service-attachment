@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: attachment-service-service
+  namespace: ar3d
+  labels:
+    k8s-app: attachment-service
+spec:
+  externalTrafficPolicy: Local
+  ports:
+  - port: 21010             #Service的端口号
+    name: http
+    targetPort: 20320           #容器暴露的端口号
+    nodePort: 20320            #node的真实端口号
+  selector:
+    k8s-app: attachment-service            #service选择了标签为k8s-app: attachment-service 的pod
+  type: NodePort
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attachment-service
+  namespace: ar3d
+  labels:
+    k8s-app: attachment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      k8s-app: attachment-service
+  template:
+    metadata:
+      labels:
+        k8s-app: attachment-service
+    spec:
+      containers:
+      - name: attachment-service
+        image: harbor.pcitech.com/ar3d/attachment-service:dev-3c14a21-20200511.071619
+        ports:
+        - containerPort: 20320
+          name: http
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 2000Mi
+          requests:
+            cpu: 1000m
+            memory: 2000Mi
