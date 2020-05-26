@@ -173,6 +173,8 @@ import lombok.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.api.service.attachment.IAttachmentService;
+import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.attachment.db.repository.AttachmentMpRepository;
@@ -196,7 +198,7 @@ import java.util.stream.Collectors;
  * @author isass
  */
 @Service
-public class AttachmentService {
+public class AttachmentService implements IAttachmentService {
 
     @Resource
     private V1AttachmentService v1AttachmentService;
@@ -232,6 +234,11 @@ public class AttachmentService {
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@NonNull String attachmentId) {
         IDownloadService downloadService = downloadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
         return downloadService.downloadByAttachmentId(attachmentId);
+    }
+
+    @Override
+    public Attachment getByCriteria(AttachmentCriteria criteria) {
+        return v1AttachmentService.getByCriteria(criteria);
     }
 
 }
