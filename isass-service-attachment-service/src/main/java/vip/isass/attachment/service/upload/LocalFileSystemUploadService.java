@@ -232,14 +232,16 @@ public class LocalFileSystemUploadService implements IUploadService {
         File dest = new File(absPath);
         multipartFile.transferTo(dest);
 
-        Attachment attachment = new Attachment()
+        Attachment attachment = new Attachment().randomId();
+        attachment
                 .setOriginalFileName(originalFilename)
                 .setExtName(extName)
                 .setFileName(fileName)
                 .setFileSize(dest.length())
                 .setMd5(DigestUtil.md5Hex(dest))
                 .setStorageRelativePath(storageRelativePath)
-                .setStorageMode(getStorageMode().getCode());
+                .setStorageMode(getStorageMode().getCode())
+                .setUrl("/attachment-service/download/" + attachment.getId());
         v1AttachmentService.add(attachment);
         return attachment;
     }
