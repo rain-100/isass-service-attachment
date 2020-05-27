@@ -169,6 +169,8 @@
 
 package vip.isass.attachment.service.download;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
@@ -178,12 +180,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import vip.isass.api.service.attachment.AttachmentConfigService;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.attachment.service.upload.LocalFileSystemUploadService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
-import vip.isass.core.sequence.impl.LongSequence;
+import vip.isass.core.support.LocalDateTimeUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -200,13 +203,16 @@ public class LocalFileSystemDownloadService implements IDownloadService {
     @javax.annotation.Resource
     private LocalFileSystemUploadService localFileSystemUploadService;
 
+    @javax.annotation.Resource
+    private AttachmentConfigService attachmentConfigService;
+
     @Override
     public ResponseEntity<Resource> downloadByAttachmentId(String attachmentId) {
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
                 .setId(attachmentId));
         Assert.notNull(attachment, "文件不存在");
-        FileSystemResource fileSystemResource = new FileSystemResource(localFileSystemUploadService.getBaseStoreDir() + attachment.getStorageRelativePath());
+        FileSystemResource fileSystemResource = new FileSystemResource(attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath());
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(
@@ -218,13 +224,16 @@ public class LocalFileSystemDownloadService implements IDownloadService {
     @Override
     public File downloadAsTempFile(String attachmentId) throws IOException {
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
-                .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
+                .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME, Attachment.EXT_NAME)
                 .setId(attachmentId));
 
+        String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
+        String fileName = attachmentId + (StrUtil.isBlank(attachment.getExtName()) ? "" : "." + attachment.getExtName());
+
         return FileUtil.copy(
-                localFileSystemUploadService.getBaseStoreDir() + attachment.getStorageRelativePath(),
-                localFileSystemUploadService.getBaseStoreDir() + "/temp/" + LongSequence.get().toString() + attachment.getOriginalFileName(),
-                true);
+                attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath(),
+                attachmentConfigService.getBaseStoreDir() + "/temp/" + dateDir + "/" + fileName,
+                false);
     }
 
     @Override

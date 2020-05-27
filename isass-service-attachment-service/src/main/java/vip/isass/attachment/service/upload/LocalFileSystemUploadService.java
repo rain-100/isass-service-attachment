@@ -172,15 +172,13 @@ package vip.isass.attachment.service.upload;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.api.service.attachment.AttachmentConfigService;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.attachment.v1.service.V1AttachmentService;
@@ -197,26 +195,11 @@ import java.io.IOException;
 @Service
 public class LocalFileSystemUploadService implements IUploadService {
 
-    @Getter
-    private String baseStoreDir;
-
     @Resource
     private V1AttachmentService v1AttachmentService;
 
     @Resource
-    private void setBaseStoreDir(@Value("${baseStoreDir:}") String baseStoreDir) {
-        if (baseStoreDir.isEmpty()) {
-            baseStoreDir = "/data/attachment/";
-        } else {
-            if (!(baseStoreDir.endsWith(CharUtil.SLASH + "") || baseStoreDir.endsWith(CharUtil.BACKSLASH + ""))) {
-                baseStoreDir = baseStoreDir + "/";
-            }
-        }
-        String absolutePath = FileUtil.getAbsolutePath(baseStoreDir);
-        File mkdir = FileUtil.mkdir(absolutePath);
-        this.baseStoreDir = mkdir.getAbsolutePath();
-        log.info("已创建附件存储目录[{}]", this.baseStoreDir);
-    }
+    private AttachmentConfigService attachmentConfigService;
 
     @Override
     public Attachment upload(MultipartFile multipartFile) throws IOException {
@@ -227,7 +210,7 @@ public class LocalFileSystemUploadService implements IUploadService {
         String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
         String storageRelativePath = "/" + dateDir + "/" + fileName;
 
-        String absPath = baseStoreDir + storageRelativePath;
+        String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
         FileUtil.mkdir(absPath);
         File dest = new File(absPath);
         multipartFile.transferTo(dest);
