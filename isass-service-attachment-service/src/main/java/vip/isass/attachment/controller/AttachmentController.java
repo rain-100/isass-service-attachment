@@ -172,6 +172,7 @@ package vip.isass.attachment.controller;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -212,7 +213,7 @@ public class AttachmentController implements IController<Attachment> {
     }
 
     @ApiOperation("附件下载")
-    @GetMapping(value = "/attachment-service/download/{attachmentId}")
+    @GetMapping(value = "/attachment-service/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
         return attachmentService.downloadByAttachmentId(attachmentId);
     }
