@@ -11,6 +11,7 @@ spring:
 info:
   package: @project.groupId@
   version: @project.version@
+  service-name-cn: @service-name-cn@
 
 #########################################
 ##########                     ##########

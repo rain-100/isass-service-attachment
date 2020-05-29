@@ -194,6 +194,7 @@
 
     <properties>
         <service-name>attachment-service</service-name>
+        <service-name-cn>附件管理服务</service-name-cn>
 
         <isass-api.version>isass-api.3.0.2-SNAPSHOT</isass-api.version>
 
