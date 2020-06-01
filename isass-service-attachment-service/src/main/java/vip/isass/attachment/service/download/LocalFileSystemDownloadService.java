@@ -174,6 +174,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -194,6 +195,7 @@ import java.io.IOException;
 /**
  * @author Rain
  */
+@Slf4j
 @Service
 public class LocalFileSystemDownloadService implements IDownloadService {
 
@@ -212,6 +214,7 @@ public class LocalFileSystemDownloadService implements IDownloadService {
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
                 .setId(attachmentId));
         Assert.notNull(attachment, "文件不存在");
+        log.info("附件信息[{}]", attachment.toString());
         FileSystemResource fileSystemResource = new FileSystemResource(attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath());
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
