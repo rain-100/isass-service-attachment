@@ -5,10 +5,24 @@ library 'config-library'
 
 def projectConfig = [:]
 
-projectConfig."PROJECT_NAME" = "isass-service-attachment-springcloud"
-projectConfig."SERVICE_NAME" = "attachment-service"
-projectConfig."SERVER_PORTS" = "20320"
-projectConfig."JAR_PATH" = "./isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar"
+projectConfig.projectName = "isass-service-attachment-springcloud"
+projectConfig.serviceName = "attachment-service"
+projectConfig.outputPath = "./isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar"
+
+// start docker
+
+// 生成 docker 的镜像路径格式：<REGISTRY>/<projectName>/<serviceName>:<IMAGE_VERSION>
 projectConfig.dockerProject = "isass"
+// 选择共享库的 dockerfile
+projectConfig.dockerfile="dockerfile/Java.Dockerfile"
+
+// end docker
+
+// start k8s
+
+projectConfig.k8sNamespace=""
+projectConfig.k8sService="attachment-service"
+
+// end k8s
 
 JavaJenkinsfile.call(projectConfig)
