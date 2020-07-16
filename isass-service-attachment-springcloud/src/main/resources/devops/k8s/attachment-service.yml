@@ -51,12 +51,12 @@ spec:
                       "nacos": {
                           "discovery": {
                               "registerEnabled": true,
-                              "server-addr": "http://172.25.21.29:30848",
+                              "server-addr": "http://172.25.22.120:8848",
                               "namespace": "2f0bd78e-69cf-4293-b903-9fd9678fc2c0",
                               "group": "ar3d"
                           },
                           "config": {
-                              "serverAddr": "http://172.25.21.29:30848",
+                              "serverAddr": "http://172.25.22.120:8848",
                               "fileExtension": "yaml",
                               "group": "ar3d",
                               "namespace": "2f0bd78e-69cf-4293-b903-9fd9678fc2c0",
