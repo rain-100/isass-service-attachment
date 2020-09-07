@@ -211,7 +211,7 @@ public class LocalFileSystemUploadService implements IUploadService {
         String storageRelativePath = "/" + dateDir + "/" + fileName;
 
         String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
-        FileUtil.mkdir(absPath);
+        FileUtil.mkParentDirs(absPath);
         File dest = new File(absPath);
         multipartFile.transferTo(dest);
 
