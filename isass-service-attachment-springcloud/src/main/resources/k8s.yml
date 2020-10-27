@@ -81,10 +81,10 @@ spec:
         volumeMounts:
           - name: attachment-volume
             mountPath: /data/attachment
-#        resources:
-#          limits:
+        resources:
+          limits:
 #            cpu: 2000m
-#            memory: 2000Mi
+            memory: 2000Mi
 #          requests:
 #            cpu: 1000m
 #            memory: 2000Mi
