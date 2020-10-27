@@ -1,7 +1,6 @@
 #!groovy
 
-library 'isass-share-library'
-library 'config-library'
+library 'jenkins-share-library'
 
 def projectConfig = [:]
 
