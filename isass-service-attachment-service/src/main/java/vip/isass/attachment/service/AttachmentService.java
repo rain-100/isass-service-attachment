@@ -241,4 +241,9 @@ public class AttachmentService implements IAttachmentService {
         return v1AttachmentService.getByCriteria(criteria);
     }
 
+    @Override
+    public Integer batchAdd(List<Attachment> entities) {
+        return v1AttachmentService.addBatch(entities).size();
+    }
+
 }
