@@ -177,7 +177,7 @@
     <parent>
         <groupId>vip.isass</groupId>
         <artifactId>super</artifactId>
-        <version>super.3.0.2-SNAPSHOT</version>
+        <version>super.3.0.5-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
@@ -196,7 +196,7 @@
         <service-name>attachment-service</service-name>
         <service-name-cn>附件管理服务</service-name-cn>
 
-        <isass-api.version>isass-api.3.0.2-SNAPSHOT</isass-api.version>
+        <isass-api.version>isass-api.3.0.5-SNAPSHOT</isass-api.version>
 
         <isass-service-attachment-service.version>1.0.0</isass-service-attachment-service.version>
         <isass-service-attachment-springboot.version>1.0.0</isass-service-attachment-springboot.version>
@@ -241,16 +241,16 @@
         </repository>
     </repositories>
 
-<!--    <distributionManagement>-->
-<!--        <repository>-->
-<!--            <id>nexus-releases</id>-->
-<!--            <url>http://172.25.20.192:8081/nexus/content/repositories/releases/</url>-->
-<!--        </repository>-->
+    <distributionManagement>
+        <repository>
+            <id>releases</id>
+            <url>http://172.25.20.192:8081/nexus/content/repositories/releases/</url>
+        </repository>
 
-<!--        <snapshotRepository>-->
-<!--            <id>nexus-snapshots</id>-->
-<!--            <url>http://172.25.20.192:8081/nexus/content/repositories/snapshots/</url>-->
-<!--        </snapshotRepository>-->
-<!--    </distributionManagement>-->
+        <snapshotRepository>
+            <id>snapshots</id>
+            <url>http://172.25.20.192:8081/nexus/content/repositories/snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
 
 </project>

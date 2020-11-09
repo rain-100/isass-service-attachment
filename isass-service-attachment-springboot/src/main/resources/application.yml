@@ -5,7 +5,7 @@
 #########################################
 spring:
   application:
-    name: @pom.parent.name@
+    name: @service-name@
   http:
     encoding:
       force-response: true
@@ -115,6 +115,7 @@ security:
 info:
   package: @project.groupId@
   version: @project.version@
+  service-name-cn: @service-name-cn@
 
 # 本服务监听端口
 server:
