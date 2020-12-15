@@ -172,7 +172,6 @@ package vip.isass.attachment.service.download;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
@@ -213,10 +212,15 @@ public class LocalFileSystemDownloadService implements IDownloadService {
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
                 .setId(attachmentId));
-        Assert.notNull(attachment, "附件不存在");
+        if (attachment == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         FileSystemResource fileSystemResource = new FileSystemResource(attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath());
-        Assert.isTrue(fileSystemResource.exists(), "找不到附件对应的文件");
+
+        if (!fileSystemResource.exists()) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
