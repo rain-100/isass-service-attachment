@@ -170,9 +170,13 @@
 package vip.isass.attachment.service.upload;
 
 import org.springframework.core.annotation.Order;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.api.service.attachment.IAttachmentUploadService;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
 import vip.isass.core.support.api.ApiOrder;
+
+import java.io.IOException;
+import java.util.List;
 
 /**
  * @author Rain
@@ -181,5 +185,7 @@ import vip.isass.core.support.api.ApiOrder;
 public interface IUploadService extends IAttachmentUploadService {
 
     AttachmentEnum.StorageMode getStorageMode();
+
+    List<String>  uploadZipFile(MultipartFile multipartFile) throws IOException;
 
 }

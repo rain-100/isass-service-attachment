@@ -231,6 +231,11 @@ public class AttachmentService implements IAttachmentService {
         return uploadService.upload(multipartFile);
     }
 
+    public List<String> uploadZip(MultipartFile multipartFile) throws IOException {
+        IUploadService uploadService = uploadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
+        return uploadService.uploadZipFile(multipartFile);
+    }
+
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@NonNull String attachmentId) {
         IDownloadService downloadService = downloadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
         return downloadService.downloadByAttachmentId(attachmentId);

@@ -172,8 +172,11 @@ package vip.isass.attachment.service.upload;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ZipUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -187,6 +190,10 @@ import vip.isass.core.support.LocalDateTimeUtil;
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * @author Rain
@@ -232,6 +239,50 @@ public class LocalFileSystemUploadService implements IUploadService {
     @Override
     public AttachmentEnum.StorageMode getStorageMode() {
         return AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM;
+    }
+
+    /**
+     * 上传zip文件
+     *
+     * @return 文件列表名称
+     */
+    @Override
+    public List<String> uploadZipFile(MultipartFile multipartFile) throws IOException {
+        String originalFilename = multipartFile.getOriginalFilename();
+        String extName = FileUtil.extName(originalFilename);
+
+        Assert.isTrue("zip".equals(extName.toLowerCase()), "必须为zip文件");
+
+        String fileName = IdUtil.fastSimpleUUID();
+        String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
+        String storageRelativePath = "/" + dateDir + "/" + fileName;
+
+        String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath + (StrUtil.isBlank(extName) ? "" : "." + extName);
+        FileUtil.mkParentDirs(absPath);
+        File dest = new File(absPath);
+        multipartFile.transferTo(dest);
+
+        //解压文件
+        File outFileDir = new File(attachmentConfigService.getBaseStoreDir() + storageRelativePath);
+        File unzipFile = ZipUtil.unzip(dest, outFileDir);
+
+        List<String> fileNameList = listFileName(unzipFile);
+        fileNameList = fileNameList.stream()
+                .map(file -> "/attachment-service/fileSystem" +
+                        attachmentConfigService.getBaseStoreDir() +
+                        storageRelativePath +
+                        "/" +
+                        file)
+                .collect(Collectors.toList());
+        return fileNameList;
+    }
+
+    private List<String> listFileName(File file) {
+        Assert.notNull(file, "file");
+        File[] files = file.listFiles();
+        return ArrayUtil.isEmpty(files)
+                ? Collections.emptyList()
+                : Stream.of(files).filter(File::isFile).map(File::getName).collect(Collectors.toList());
     }
 
 }
