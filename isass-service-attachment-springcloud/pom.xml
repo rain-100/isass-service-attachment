@@ -192,6 +192,11 @@
 
         <dependency>
             <groupId>vip.isass</groupId>
+            <artifactId>isass-api-config</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>vip.isass</groupId>
             <artifactId>isass-api-rpc-feign</artifactId>
         </dependency>
 
