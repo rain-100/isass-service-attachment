@@ -1,0 +1,52 @@
+<assembly>
+    <id>bin</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+    <fileSets>
+        <fileSet>
+            <directory>src/main/resources/deploy</directory>
+            <outputDirectory>${project.artifactId}</outputDirectory>
+            <includes>
+                <include>application.properties</include>
+                <include>start.bat</include>
+            </includes>
+        </fileSet>
+
+        <fileSet>
+            <directory>src/main/resources/deploy</directory>
+            <outputDirectory>${project.artifactId}</outputDirectory>
+            <lineEnding>unix</lineEnding>
+            <fileMode>0755</fileMode>
+            <includes>
+                <include>start.sh</include>
+            </includes>
+        </fileSet>
+
+        <fileSet>
+            <directory>src/main/resources/deploy</directory>
+            <outputDirectory>${project.artifactId}</outputDirectory>
+            <includes>
+                <include>logback-spring.xml</include>
+                <include>deploy.md</include>
+            </includes>
+        </fileSet>
+
+        <fileSet>
+            <directory>${project.build.directory}</directory>
+            <outputDirectory>${project.artifactId}</outputDirectory>
+            <includes>
+                <include>*.jar</include>
+            </includes>
+        </fileSet>
+
+        <fileSet>
+            <directory>${project.build.outputDirectory}</directory>
+            <outputDirectory>${project.artifactId}</outputDirectory>
+            <includes>
+                <include>git.properties</include>
+            </includes>
+        </fileSet>
+    </fileSets>
+</assembly>

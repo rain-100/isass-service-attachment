@@ -1,0 +1,16 @@
+nohup \
+java \
+-Xms512M \
+-Xmx2048M \
+-XX:MetaspaceSize=512M \
+-XX:MaxMetaspaceSize=2048M \
+-jar \
+isass-service-message-springboot.jar \
+1>/dev/null 2>&1 &
+
+echo 'starting...'
+
+sleep 5
+
+tail -f -n 1000 ./logs/message-service/*.log
+
