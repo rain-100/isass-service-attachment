@@ -187,6 +187,11 @@
     <dependencies>
         <dependency>
             <groupId>vip.isass</groupId>
+            <artifactId>super-core-deploy-springboot</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>vip.isass</groupId>
             <artifactId>isass-service-attachment-service</artifactId>
         </dependency>
 
@@ -208,21 +213,13 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>make</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>single</goal>
-                        </goals>
-                        <configuration>
-                            <finalName>${project.artifactId}</finalName>
-                            <descriptors>
-                                <descriptor>src/main/resources/deploy/assembly.xml</descriptor>
-                            </descriptors>
-                        </configuration>
-                    </execution>
-                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>vip.isass</groupId>
+                        <artifactId>super-core-deploy-springboot</artifactId>
+                        <version>${super-core.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
 
