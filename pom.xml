@@ -177,12 +177,12 @@
     <parent>
         <groupId>vip.isass</groupId>
         <artifactId>super</artifactId>
-        <version>super.3.0.5-SNAPSHOT</version>
+        <version>super.3.0.6-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment</artifactId>
-    <version>1.0.0</version>
+    <version>3.0.6-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -196,9 +196,20 @@
         <service-name>attachment-service</service-name>
         <service-name-cn>附件管理服务</service-name-cn>
 
-        <isass-api.version>isass-api.3.0.5-SNAPSHOT</isass-api.version>
+        <isass-api.version>isass-api.3.0.6-SNAPSHOT</isass-api.version>
 
-        <isass-service-attachment.version>1.0.0</isass-service-attachment.version>
+        <isass-service-activity.version>3.0.6-SNAPSHOT</isass-service-activity.version>
+        <isass-service-apidoc.version>3.0.6-SNAPSHOT</isass-service-apidoc.version>
+        <isass-service-attachment.version>3.0.6-SNAPSHOT</isass-service-attachment.version>
+        <isass-service-auth.version>3.0.6-SNAPSHOT</isass-service-auth.version>
+        <isass-service-base.version>3.0.6-SNAPSHOT</isass-service-base.version>
+        <isass-service-etg.version>3.0.6-SNAPSHOT</isass-service-etg.version>
+        <isass-service-exhibition.version>3.0.6-SNAPSHOT</isass-service-exhibition.version>
+        <isass-service-gateway.version>3.0.6-SNAPSHOT</isass-service-gateway.version>
+        <isass-service-log.version>3.0.6-SNAPSHOT</isass-service-log.version>
+        <isass-service-message.version>3.0.6-SNAPSHOT</isass-service-message.version>
+        <isass-service-tag.version>3.0.6-SNAPSHOT</isass-service-tag.version>
+        <isass-service-uom.version>3.0.6-SNAPSHOT</isass-service-uom.version>
     </properties>
 
     <dependencyManagement>
