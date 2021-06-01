@@ -4,7 +4,7 @@ library 'jenkins-share-library'
 
 def projectConfig = [:]
 
-projectConfig.projectName = "isass-service-attachment-springcloud"
+projectConfig.projectName = "isass-service-attachment"
 projectConfig.serviceName = "attachment-service"
 projectConfig.outputPath = "./isass-service-attachment-springcloud/target/isass-service-attachment-springcloud.jar"
 
@@ -24,4 +24,10 @@ projectConfig.k8sService="attachment-service"
 
 // end k8s
 
-JavaJenkinsfile.call(projectConfig)
+// start rancher
+
+projectConfig.rancherProject=""
+
+// end rancher
+
+MavenJenkinsfile.call(projectConfig)
