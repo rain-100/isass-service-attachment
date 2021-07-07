@@ -172,6 +172,7 @@ package vip.isass.attachment.service.download;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.net.URLEncoder;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
@@ -190,6 +191,7 @@ import vip.isass.core.support.LocalDateTimeUtil;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * @author Rain
@@ -221,10 +223,15 @@ public class LocalFileSystemDownloadService implements IDownloadService {
         if (!fileSystemResource.exists()) {
             return ResponseEntity.notFound().build();
         }
+
+        String fileName = StrUtil.isBlank(attachment.getOriginalFileName())
+                ? "unknown"
+                : URLEncoder.DEFAULT.encode(attachment.getOriginalFileName(), StandardCharsets.UTF_8);
+
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
-                        StrUtil.format("attachment; filename=\"{}\"", StrUtil.blankToDefault(attachment.getOriginalFileName(), "unknown")))
+                        StrUtil.format("attachment; filename=\"{}\"", fileName))
                 .body(fileSystemResource);
     }
 
