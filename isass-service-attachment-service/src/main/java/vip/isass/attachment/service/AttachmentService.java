@@ -251,4 +251,9 @@ public class AttachmentService implements IAttachmentService {
         return v1AttachmentService.addBatch(entities).size();
     }
 
+    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(String attachmentId) {
+        IDownloadService downloadService = downloadServices.get(AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM);
+        return downloadService.previewByAttachmentId(attachmentId);
+    }
+
 }

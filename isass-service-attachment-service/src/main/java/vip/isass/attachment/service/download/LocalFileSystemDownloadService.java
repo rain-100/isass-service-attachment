@@ -185,7 +185,6 @@ import vip.isass.api.service.attachment.AttachmentConfigService;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
-import vip.isass.attachment.service.upload.LocalFileSystemUploadService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.support.LocalDateTimeUtil;
 
@@ -202,9 +201,6 @@ public class LocalFileSystemDownloadService implements IDownloadService {
 
     @javax.annotation.Resource
     private V1AttachmentService v1AttachmentService;
-
-    @javax.annotation.Resource
-    private LocalFileSystemUploadService localFileSystemUploadService;
 
     @javax.annotation.Resource
     private AttachmentConfigService attachmentConfigService;
@@ -232,6 +228,29 @@ public class LocalFileSystemDownloadService implements IDownloadService {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         StrUtil.format("attachment; filename=\"{}\"", fileName))
+                .body(fileSystemResource);
+    }
+
+    @Override
+    public ResponseEntity<Resource> previewByAttachmentId(String attachmentId) {
+        Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
+                .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
+                .setId(attachmentId));
+        if (attachment == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        FileSystemResource fileSystemResource = new FileSystemResource(attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath());
+
+        if (!fileSystemResource.exists()) {
+            return ResponseEntity.notFound().build();
+        }
+        String contentType = vip.isass.attachment.service.FileUtil.getContentType(fileSystemResource.getFile());
+
+        return ResponseEntity.ok()
+                .contentType(StrUtil.isBlank(contentType)
+                        ? MediaType.APPLICATION_OCTET_STREAM
+                        : MediaType.parseMediaType(contentType))
                 .body(fileSystemResource);
     }
 

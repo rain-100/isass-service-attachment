@@ -219,6 +219,12 @@ public class AttachmentController implements IController<Attachment> {
         return attachmentService.downloadByAttachmentId(attachmentId);
     }
 
+    @ApiOperation("附件预览")
+    @GetMapping(value = "/attachment-service/preview/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return attachmentService.previewByAttachmentId(attachmentId);
+    }
+
     @ApiOperation("zip压缩文件上传")
     @PostMapping(value = "/attachment-service/upload/zip", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Resp<List<String>> uploadZip(@RequestParam(value = "file") MultipartFile multipartFile) throws IOException {
