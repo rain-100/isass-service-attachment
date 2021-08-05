@@ -73,7 +73,7 @@ public class FileSystemController {
     @GetMapping("/attachment-service/fileSystem/**")
     public ResponseEntity<FileSystemResource> getFileResource(HttpServletRequest request) throws Exception {
         String path = request.getRequestURI();
-        path = path.replace("/attachment-service/fileSystem/", "");
+        path = path.replace("/attachment-service/fileSystem", "");
 
         // 处理+号
         path = StrUtil.replace(path, "+", "RjiaR");
