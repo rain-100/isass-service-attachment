@@ -181,9 +181,9 @@ import cn.hutool.crypto.digest.DigestUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import vip.isass.api.service.attachment.AttachmentConfigService;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
+import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.support.LocalDateTimeUtil;
 

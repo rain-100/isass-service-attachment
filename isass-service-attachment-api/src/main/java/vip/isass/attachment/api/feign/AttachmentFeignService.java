@@ -167,31 +167,118 @@
  *
  */
 
-package vip.isass.attachment.service;
+package vip.isass.attachment.api.feign;
 
+import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
+import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.service.AttachmentConfigService;
+import vip.isass.attachment.api.service.IAttachmentDownloadService;
+import vip.isass.attachment.api.service.IAttachmentService;
+import vip.isass.attachment.api.service.IAttachmentUploadService;
+import vip.isass.core.exception.UnifiedException;
+import vip.isass.core.exception.code.StatusMessageEnum;
+import vip.isass.core.support.JsonUtil;
+import vip.isass.core.support.LocalDateTimeUtil;
+import vip.isass.core.support.api.ApiOrder;
+import vip.isass.core.web.Resp;
 
-import javax.activation.MimetypesFileTypeMap;
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
-public class FileUtil {
+/**
+ * @author Rain
+ */
+@Slf4j
+@Order(ApiOrder.FEIGN_SERVICE)
+@Service
+public class AttachmentFeignService implements IAttachmentUploadService, IAttachmentDownloadService, IAttachmentService {
 
-    public static String getContentType(File file) {
-        Assert.notNull(file);
-        //利用nio提供的类判断文件ContentType
-        String contentType = null;
+    @Resource
+    private AttachmentFeignClient attachmentFeignClient;
+
+    @Resource
+    private AttachmentConfigService attachmentConfigService;
+
+    @Override
+    public Attachment upload(MultipartFile multipartFile) throws IOException {
+        return attachmentFeignClient.uploadFile(multipartFile).dataIfSuccessOrException();
+    }
+
+    @Override
+    public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(String attachmentId) {
+        return attachmentFeignClient.downloadByAttachmentId(attachmentId);
+    }
+
+    @Override
+    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(String attachmentId) {
+        return attachmentFeignClient.previewByAttachmentId(attachmentId);
+    }
+
+    @Override
+    public File downloadAsTempFile(String attachmentId) {
+        ResponseEntity<org.springframework.core.io.Resource> responseEntity = downloadByAttachmentId(attachmentId);
+        org.springframework.core.io.Resource body = responseEntity.getBody();
+        Assert.notNull(body, "文件id[{}]不存在", attachmentId);
+        InputStream inputStream;
         try {
-            contentType = Files.probeContentType(file.toPath());
+            inputStream = body.getInputStream();
         } catch (IOException e) {
-            // do nothing
+            throw new UnifiedException(StatusMessageEnum.IO_ERROR, "打开 feign 响应流失败");
         }
-        //若失败则调用另一个方法进行判断
-        if (contentType == null) {
-            contentType = new MimetypesFileTypeMap().getContentType(file);
+        MediaType contentType = responseEntity.getHeaders().getContentType();
+
+        if (contentType != null && contentType.toString().contains(MediaType.APPLICATION_OCTET_STREAM_VALUE)) {
+            String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
+            String extName = FileUtil.extName(body.getFilename());
+            String fileName = attachmentId + (StrUtil.isBlank(extName) ? "" : "." + extName);
+            String tempFilePath = StrUtil.format(
+                    "{}/{}/{}",
+                    attachmentConfigService.getBaseStoreDir() + "/temp",
+                    dateDir,
+                    fileName);
+            log.debug("正在落盘临时文件[{}]", tempFilePath);
+            File file = FileUtil.writeFromStream(
+                    inputStream,
+                    tempFilePath);
+            IoUtil.close(inputStream);
+            return file;
         }
-        return contentType;
+
+        String read = IoUtil.read(inputStream, StandardCharsets.UTF_8);
+        Resp<?> resp = null;
+        try {
+            resp = JsonUtil.NOT_NULL_INSTANCE.readValue(read, Resp.class);
+        } catch (JsonProcessingException e) {
+            throw new UnifiedException(StatusMessageEnum.ILLEGAL_ARGUMENT_ERROR);
+        }
+        throw new UnifiedException(resp.getStatus(), resp.getMessage());
+    }
+
+    @Override
+    public Attachment getByCriteria(AttachmentCriteria criteria) {
+        return attachmentFeignClient.getAttachmentByCriteria(criteria).dataIfSuccessOrException();
+    }
+
+    @Override
+    public Integer batchAdd(List<Attachment> entities) {
+        return attachmentFeignClient.batchAdd(entities).dataIfSuccessOrException();
     }
 
 }

@@ -171,8 +171,8 @@ package vip.isass.attachment.service.upload;
 
 import org.springframework.core.annotation.Order;
 import org.springframework.web.multipart.MultipartFile;
-import vip.isass.api.service.attachment.IAttachmentUploadService;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
+import vip.isass.attachment.api.service.IAttachmentUploadService;
 import vip.isass.core.support.api.ApiOrder;
 
 import java.io.IOException;

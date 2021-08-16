@@ -181,15 +181,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import vip.isass.api.service.attachment.AttachmentConfigService;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
+import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.support.LocalDateTimeUtil;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -245,7 +244,7 @@ public class LocalFileSystemDownloadService implements IDownloadService {
         if (!fileSystemResource.exists()) {
             return ResponseEntity.notFound().build();
         }
-        String contentType = vip.isass.attachment.service.FileUtil.getContentType(fileSystemResource.getFile());
+        String contentType = vip.isass.core.support.FileUtil.getContentType(fileSystemResource.getFile());
 
         return ResponseEntity.ok()
                 .contentType(StrUtil.isBlank(contentType)
@@ -255,7 +254,7 @@ public class LocalFileSystemDownloadService implements IDownloadService {
     }
 
     @Override
-    public File downloadAsTempFile(String attachmentId) throws IOException {
+    public File downloadAsTempFile(String attachmentId) {
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME, Attachment.EXT_NAME)
                 .setId(attachmentId));

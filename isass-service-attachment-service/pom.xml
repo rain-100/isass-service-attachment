@@ -177,12 +177,12 @@
     <parent>
         <groupId>vip.isass</groupId>
         <artifactId>isass-service-attachment</artifactId>
-        <version>3.1.0-SNAPSHOT</version>
+        <version>3.1.1-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment-service</artifactId>
-    <version>3.1.0-SNAPSHOT</version>
+    <version>3.1.1-SNAPSHOT</version>
 
     <dependencies>
         <dependency>
@@ -212,10 +212,10 @@
             <artifactId>super-core-web-swagger</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>vip.isass</groupId>-->
-<!--            <artifactId>super-core-web-security</artifactId>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>vip.isass</groupId>-->
+        <!--            <artifactId>super-core-web-security</artifactId>-->
+        <!--        </dependency>-->
 
         <dependency>
             <groupId>vip.isass</groupId>
@@ -223,15 +223,6 @@
         </dependency>
 
         <!-- end isass-core -->
-
-        <!-- start isass-api -->
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>isass-api-component</artifactId>
-        </dependency>
-
-        <!-- end isass-api -->
 
         <!-- spring 监控 -->
 
@@ -245,12 +236,6 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
-        <dependency>
-            <groupId>com.netflix.hystrix</groupId>
-            <artifactId>hystrix-javanica</artifactId>
-            <version>${hystrix-javanica.version}</version>
-        </dependency>
     </dependencies>
 
     <build>
@@ -261,18 +246,5 @@
             </resource>
         </resources>
     </build>
-
-    <repositories>
-        <repository>
-            <id>alimaven</id>
-            <name>aliyun maven</name>
-            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>
-        </repository>
-
-        <repository>
-            <id>center-snapshots</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-        </repository>
-    </repositories>
 
 </project>

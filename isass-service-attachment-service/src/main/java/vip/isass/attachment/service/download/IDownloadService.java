@@ -170,8 +170,8 @@
 package vip.isass.attachment.service.download;
 
 import org.springframework.core.annotation.Order;
-import vip.isass.api.service.attachment.IAttachmentDownloadService;
 import vip.isass.attachment.api.model.enums.AttachmentEnum;
+import vip.isass.attachment.api.service.IAttachmentDownloadService;
 import vip.isass.core.support.api.ApiOrder;
 
 /**
