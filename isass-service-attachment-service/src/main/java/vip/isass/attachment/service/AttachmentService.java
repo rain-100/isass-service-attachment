@@ -170,6 +170,7 @@
 package vip.isass.attachment.service;
 
 import lombok.NonNull;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -182,6 +183,7 @@ import vip.isass.attachment.db.v1.repository.V1AttachmentMpRepository;
 import vip.isass.attachment.service.download.IDownloadService;
 import vip.isass.attachment.service.upload.IUploadService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
+import vip.isass.core.support.api.ApiOrder;
 
 import javax.annotation.Resource;
 import java.io.IOException;
@@ -198,6 +200,7 @@ import java.util.stream.Collectors;
  * @author isass
  */
 @Service
+@Order(ApiOrder.LOCAL_SERVICE)
 public class AttachmentService implements IAttachmentService {
 
     @Resource
