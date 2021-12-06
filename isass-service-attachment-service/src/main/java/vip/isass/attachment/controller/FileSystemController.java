@@ -7,7 +7,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -84,12 +83,18 @@ public class FileSystemController {
         // 处理+号
         path = StrUtil.replace(path, "RjiaR", "+");
 
-        Resource fileSystemResource = new FileSystemResource(path);
+        FileSystemResource fileSystemResource = new FileSystemResource(path);
+        if (!fileSystemResource.exists()) {
+            return ResponseEntity.notFound().build();
+        }
+
         File file = fileSystemResource.getFile();
+        if (file.isDirectory()) {
+            return ResponseEntity.notFound().build();
+        }
         String contentType = getContentType(file);
-        return fileSystemResource.exists()
-                ? ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(new FileSystemResource(path))
-                : ResponseEntity.notFound().build();
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(fileSystemResource);
+
     }
 
     private String getContentType(File file) {
