@@ -1,9 +1,0 @@
-#!groovy
-
-library 'jenkinsfile-library'
-
-def map = [:]
-map.put('SERVICE_NAME','isass-service-attachment-springboot')
-map.put('SERVER_PORTS','20320')
-map.put('JAR_PATH','./isass-service-attachment-springboot/target')
-jenkinsfile.call(map)

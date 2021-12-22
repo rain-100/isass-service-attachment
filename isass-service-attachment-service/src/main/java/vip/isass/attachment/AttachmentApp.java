@@ -167,21 +167,18 @@
  *
  */
 
-package vip.isass.attachment.springboot;
+package vip.isass.attachment;
 
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.ComponentScan;
 
-/**
- * @author Rain
- */
-@ComponentScan("vip.isass")
-@SpringBootApplication
-public class AttachmentSpringbootApp {
+@SpringCloudApplication
+@ComponentScan({"vip.isass.core", "vip.isass.attachment"})
+public class AttachmentApp {
 
-    public static void main(String[] args) throws Exception {
-        SpringApplication.run(AttachmentSpringbootApp.class, args);
+    public static void main(String[] args) {
+        SpringApplication.run(AttachmentApp.class, args);
     }
 
 }

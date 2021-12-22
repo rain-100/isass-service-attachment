@@ -8,11 +8,13 @@ spring:
   cloud:
     nacos:
       discovery:
-        registerEnabled: false
+        enabled: true
+        registerEnabled: true
         server-addr: dev.nacos.isass.vip:80
         metadata:
           service-name-cn: ${info.service-name-cn:}
       config:
+        enabled: true
         serverAddr: dev.nacos.isass.vip:80
         fileExtension: yaml
         shared-configs:
@@ -25,10 +27,6 @@ spring:
       ignoredInterfaces:
         - docker0
         - veth.*
-
-info:
-  company: isass
-  name: ${spring.application.name}
 
 jasypt:
   encryptor:

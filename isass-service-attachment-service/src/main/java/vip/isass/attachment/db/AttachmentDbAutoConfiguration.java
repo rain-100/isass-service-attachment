@@ -167,21 +167,15 @@
  *
  */
 
-package vip.isass.attachment.springcloud;
+package vip.isass.attachment.db;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
-import org.springframework.context.annotation.ComponentScan;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.context.annotation.Configuration;
 
 /**
  * @author Rain
  */
-@ComponentScan("vip.isass")
-@SpringCloudApplication
-public class AttachmentSpringcloudApp {
-
-    public static void main(String[] args) throws Exception {
-        SpringApplication.run(AttachmentSpringcloudApp.class, args);
-    }
-
+@Configuration
+@MapperScan(basePackages = "vip.isass.attachment.db.**.mapper")
+public class AttachmentDbAutoConfiguration {
 }

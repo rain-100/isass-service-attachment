@@ -177,27 +177,24 @@
     <parent>
         <groupId>vip.isass</groupId>
         <artifactId>super</artifactId>
-        <version>super.3.1.1-SNAPSHOT</version>
+        <version>super.3.2.1-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment</artifactId>
-    <version>3.1.1-SNAPSHOT</version>
+    <version>3.2.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
         <module>isass-service-attachment-api</module>
-        <module>isass-service-attachment-db</module>
         <module>isass-service-attachment-service</module>
-        <module>isass-service-attachment-springboot</module>
-        <module>isass-service-attachment-springcloud</module>
     </modules>
 
     <properties>
         <service-name>attachment-service</service-name>
         <service-name-cn>附件管理服务</service-name-cn>
 
-        <isass-service-attachment.version>3.1.1-SNAPSHOT</isass-service-attachment.version>
+        <isass-service-attachment.version>3.2.1-SNAPSHOT</isass-service-attachment.version>
     </properties>
 
     <dependencyManagement>
@@ -205,12 +202,6 @@
             <dependency>
                 <groupId>vip.isass</groupId>
                 <artifactId>isass-service-attachment-api</artifactId>
-                <version>${isass-service-attachment.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>vip.isass</groupId>
-                <artifactId>isass-service-attachment-db</artifactId>
                 <version>${isass-service-attachment.version}</version>
             </dependency>
 
