@@ -9,7 +9,7 @@ spring:
     nacos:
       discovery:
         enabled: true
-        registerEnabled: true
+        registerEnabled: false
         server-addr: dev.nacos.isass.vip:80
         metadata:
           service-name-cn: ${info.service-name-cn:}
