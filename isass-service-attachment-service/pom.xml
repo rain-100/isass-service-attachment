@@ -194,11 +194,6 @@
 
         <dependency>
             <groupId>vip.isass</groupId>
-            <artifactId>super-core</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
             <artifactId>super-core-web</artifactId>
         </dependency>
 
