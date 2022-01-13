@@ -177,8 +177,6 @@ import org.springframework.context.annotation.ComponentScan;
  * 需要使用 @ComponentScan 指定加载 vip.isass.core，
  * 不能等到 core 的 spring.factories 自动加载，避免 spring 先加载了第三方 jar 包的 bean，
  * 使 isass.core 包失效, 第三方的 ConditionalOnMissingBean 也无效
- *
- * @author isass
  */
 @SpringCloudApplication
 @ComponentScan({"vip.isass.core", "vip.isass.attachment"})

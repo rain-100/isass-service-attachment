@@ -173,9 +173,6 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-/**
- * 在上层微服务采用单体架构的模式启动的情况下（激活了 monolith），启动 vip.isass.auth 的 basePackage 扫描
- */
 @Profile("monolith")
 @Configuration
 @ComponentScan(value = {"vip.isass.attachment"})

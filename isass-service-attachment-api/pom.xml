@@ -189,11 +189,6 @@
             <groupId>vip.isass</groupId>
             <artifactId>super-core-web-rpc-feign</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-extension</artifactId>
-        </dependency>
     </dependencies>
 
     <build>
