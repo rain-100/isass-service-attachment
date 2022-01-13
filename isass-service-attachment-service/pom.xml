@@ -190,21 +190,16 @@
             <artifactId>isass-service-attachment-api</artifactId>
         </dependency>
 
-        <!-- start isass-core -->
+        <!-- region isass-core -->
 
         <dependency>
             <groupId>vip.isass</groupId>
-            <artifactId>super-core-web</artifactId>
+            <artifactId>super-core-web-security</artifactId>
         </dependency>
 
         <dependency>
             <groupId>vip.isass</groupId>
             <artifactId>super-core-web-swagger</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-web-security</artifactId>
         </dependency>
 
         <dependency>
@@ -222,9 +217,9 @@
             <artifactId>super-core-database-mybatisplus-mysql</artifactId>
         </dependency>
 
-        <!-- end isass-core -->
+        <!-- endregion -->
 
-        <!-- spring 监控 -->
+        <!-- region spring 系列 -->
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -251,6 +246,8 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
         </dependency>
+
+        <!-- endregion -->
     </dependencies>
 
     <build>
@@ -280,15 +277,6 @@
                         <version>${super-core.version}</version>
                     </dependency>
                 </dependencies>
-            </plugin>
-
-            <!-- 可执行包和 bin 包不发布到 maven 仓库 -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-deploy-plugin</artifactId>
-                <configuration>
-                    <skip>true</skip>
-                </configuration>
             </plugin>
         </plugins>
 
