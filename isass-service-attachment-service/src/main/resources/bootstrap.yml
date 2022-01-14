@@ -13,6 +13,7 @@ spring:
         server-addr: dev.nacos.isass.vip:80
         metadata:
           service-name-cn: ${info.service-name-cn:}
+          version: @project.version@
       config:
         enabled: true
         serverAddr: dev.nacos.isass.vip:80
