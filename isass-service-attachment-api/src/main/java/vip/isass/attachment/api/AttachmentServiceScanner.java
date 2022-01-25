@@ -169,12 +169,12 @@
 
 package vip.isass.attachment.api;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 
-@Profile("monolith")
 @Configuration
+@ConditionalOnProperty(value = "start.microservice.enabled", havingValue = "false")
 @ComponentScan(value = {"vip.isass.attachment"})
 public class AttachmentServiceScanner {
 
