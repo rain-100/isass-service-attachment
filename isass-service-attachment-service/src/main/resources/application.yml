@@ -1,0 +1,102 @@
+#########################################
+##########                     ##########
+##########       default       ##########
+##########                     ##########
+#########################################
+info:
+  name: ${spring.application.name}
+  package: @project.groupId@
+  service-name-cn: @service-name-cn@
+  version: @project.version@
+
+spring:
+  application:
+    #应用名称
+    name: @service-name@
+  http:
+    encoding:
+      force-response: true
+
+  # 限制上传文件的大小
+  servlet:
+    multipart:
+      max-file-size: 10GB
+      max-request-size: 10GB
+
+  datasource:
+    dynamic:
+      p6spy: true
+      primary: master
+      hikari:
+        max-pool-size: 20
+        min-idle: 5
+        is-auto-commit: true
+        idle-timeout: 600000
+        connection-timeout: 10000
+        max-lifetime: 900000
+        connection-test-query: SELECT 1
+
+  flyway:
+    #  当迁移时发现目标schema非空，而且带有没有元数据的表时，是否自动执行基准迁移，默认false.
+    baseline-on-migrate: true
+    baseline-version: 0.1
+    locations: classpath:db/mysql
+    url: ${spring.datasource.dynamic.datasource.master.url:}
+    user: ${spring.datasource.mysql.master.username:}
+    password: ${spring.datasource.mysql.master.password:}
+
+security:
+  jwt:
+    secret: FtvTa6nt4vfDFVST
+  ms:
+    secret: FtvTa6nt4vfDFVST
+
+server:
+  max-http-header-size: 10MB
+
+management:
+  endpoint:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      base-path: /${spring.application.name}/actuator
+      exposure:
+        include: "*"
+
+## 开启Swagger的Basic认证功能,默认是false
+knife4j:
+  # markdowns: classpath:markdown/*
+  basic:
+    enable: false
+    username: isass
+    password: isass123456!
+
+feign:
+  httpclient:
+    connection-timeout: 8000
+  compression:
+    request:
+      min-request-size: 204800
+
+ribbon:
+  # 连接超时
+  ConnectTimeout: 2000
+  # 响应超时
+  ReadTimeout: 8000
+
+logging:
+  level:
+    com:
+      ulisesbocchio:
+        jasyptspringboot:
+          EncryptablePropertySourceConverter: error
+
+#########################################
+##########                     ##########
+##########      dev-rain       ##########
+##########                     ##########
+#########################################
+---
+spring:
+  profiles: dev-rain

@@ -6,6 +6,15 @@
 spring:
   #数据库配置
   datasource:
+    dynamic:
+      datasource:
+        master:
+          type: com.zaxxer.hikari.HikariDataSource
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${spring.datasource.mysql.master.host}:${spring.datasource.mysql.master.port}/${spring.datasource.mysql.master.database}?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE
+          username: ${spring.datasource.mysql.master.username}
+          password: ${spring.datasource.mysql.master.password}
+
     mysql:
       master:
         host: 127.0.0.1
@@ -26,9 +35,6 @@ spring:
         max-idle: 8
         max-active: 8
         max-wait: 5000ms
-
-  application:
-    name: @service-name@
 
 # url 访问权限鉴权策略，支持3个配置：NONE、AUTHENTICATED、ROLE
 # NONE：不开启权限管理，所有请求都能访问（除了个别接口，代码里使用了token获取用户的信息）
@@ -61,6 +67,7 @@ logging:
 
     vip:
       isass:
+        attachment: debug
         core:
           web:
             log:
@@ -73,12 +80,8 @@ logging:
           pool:
             HikariPool: error # 数据库连接池日志级别
 
-info:
-  package: @project.groupId@
-  service-name-cn: @service-name-cn@
-  version: @project.version@
-
-baseStoreDir: /data/attachment/
+attachment-service:
+  baseStoreDir: /data/attachment/
 
 #########################################
 ##########                     ##########
