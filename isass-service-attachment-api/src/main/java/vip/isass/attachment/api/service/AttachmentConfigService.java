@@ -190,7 +190,7 @@ public class AttachmentConfigService {
     private String baseStoreDir;
 
     @Resource
-    private void setBaseStoreDir(@Value("${baseStoreDir:}") String baseStoreDir) {
+    private void setBaseStoreDir(@Value("${attachment-service.baseStoreDir:}") String baseStoreDir) {
         if (baseStoreDir.isEmpty()) {
             baseStoreDir = "/data/attachment/";
         } else {
