@@ -55,6 +55,13 @@ spring:
         connection-timeout: 10000
         max-lifetime: 900000
         connection-test-query: SELECT 1
+      datasource:
+        master:
+          type: com.zaxxer.hikari.HikariDataSource
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${spring.datasource.mysql.master.host}:${spring.datasource.mysql.master.port}/${spring.datasource.mysql.master.database}?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE
+          username: ${spring.datasource.mysql.master.username}
+          password: ${spring.datasource.mysql.master.password}
 
   flyway:
     #  当迁移时发现目标schema非空，而且带有没有元数据的表时，是否自动执行基准迁移，默认false.
