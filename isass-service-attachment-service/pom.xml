@@ -217,6 +217,11 @@
             <artifactId>super-core-database-mybatisplus-mysql</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>super-core-database-dameng</artifactId>
+        </dependency>
+
         <!-- endregion -->
 
         <!-- region spring 系列 -->
