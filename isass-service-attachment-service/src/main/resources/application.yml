@@ -67,10 +67,6 @@ spring:
     #  当迁移时发现目标schema非空，而且带有没有元数据的表时，是否自动执行基准迁移，默认false.
     baseline-on-migrate: true
     baseline-version: 0.1
-    locations: classpath:db/mysql
-    url: ${spring.datasource.dynamic.datasource.master.url:}
-    user: ${spring.datasource.mysql.master.username:}
-    password: ${spring.datasource.mysql.master.password:}
 
 security:
   jwt:
