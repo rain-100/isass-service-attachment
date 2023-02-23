@@ -248,18 +248,6 @@
             </snapshots>
             <url>https://oss.sonatype.org/content/repositories/snapshots</url>
         </repository>
-
-        <repository>
-            <id>center</id>
-            <name>center</name>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </repository>
     </repositories>
 
     <distributionManagement>
