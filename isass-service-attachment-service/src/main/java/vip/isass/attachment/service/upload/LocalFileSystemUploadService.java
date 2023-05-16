@@ -172,6 +172,7 @@ package vip.isass.attachment.service.upload;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.IdUtil;
@@ -190,6 +191,7 @@ import vip.isass.core.support.LocalDateTimeUtil;
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -211,11 +213,14 @@ public class LocalFileSystemUploadService implements IUploadService {
     @Override
     public Attachment upload(MultipartFile multipartFile) throws IOException {
         String originalFilename = multipartFile.getOriginalFilename();
-        String extName = FileUtil.extName(originalFilename);
+        String extName = FileNameUtil.extName(originalFilename);
 
         String fileName = IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
-        String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
-        String storageRelativePath = "/" + dateDir + "/" + fileName;
+        LocalDateTime now = LocalDateTimeUtil.now();
+        String storageRelativePath = "/" + now.getYear() +
+                "/" + now.getMonthValue() +
+                "/" + now.getDayOfMonth() +
+                "/" + fileName;
 
         String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
         FileUtil.mkParentDirs(absPath);
@@ -249,9 +254,9 @@ public class LocalFileSystemUploadService implements IUploadService {
     @Override
     public List<String> uploadZipFile(MultipartFile multipartFile) throws IOException {
         String originalFilename = multipartFile.getOriginalFilename();
-        String extName = FileUtil.extName(originalFilename);
+        String extName = FileNameUtil.extName(originalFilename);
 
-        Assert.isTrue("zip".equals(extName.toLowerCase()), "必须为zip文件");
+        Assert.isTrue("zip".equalsIgnoreCase(extName), "必须为zip文件");
 
         String fileName = IdUtil.fastSimpleUUID();
         String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
