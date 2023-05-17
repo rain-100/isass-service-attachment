@@ -386,13 +386,4 @@ public class FileSystemService {
         }
     }
 
-    public static void main(String[] args) {
-        String path = "/a/b";
-        Path path1 = Paths.get(path);
-        System.out.println(FileUtil.mkParentDirs(path));
-        System.out.println(path1.getFileName());
-        FileNameUtil.extName(path);
-        System.out.println(Files.isDirectory(path1));
-    }
-
 }
