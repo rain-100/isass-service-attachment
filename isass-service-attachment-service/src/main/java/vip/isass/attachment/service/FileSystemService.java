@@ -170,7 +170,6 @@
 package vip.isass.attachment.service;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.io.file.PathUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.thread.ThreadUtil;
@@ -202,6 +201,7 @@ import java.util.concurrent.TimeUnit;
  * @author : rain
  * @date : 2023/5/12
  */
+@Slf4j
 @Service
 public class FileSystemService {
 
@@ -211,15 +211,18 @@ public class FileSystemService {
 
     /**
      * 初始化线程池。
-     * 如果并行度参数为 -1，则自动设置为 cpu 的核数，且自动取值区间为最低 8，最高 50
+     * 如果并行度参数为 -1，则自动设置为 cpu 的核数2倍，且自动取值区间为最低 8，最高 100
      *
      * @param parallelism 并行度，用户设置线程池的核心线程数
      */
     @Resource
     private void setupExecutor(@Value("${attachment-service.fileCopier.parallelism:-1}") int parallelism) {
+        if (parallelism < -1) {
+            throw new IllegalArgumentException("config error, must be greater than or equal to -1. key: attachment-service.fileCopier.parallelism");
+        }
         if (parallelism == -1) {
-            parallelism = Math.max(8, Runtime.getRuntime().availableProcessors());
-            parallelism = Math.min(50, parallelism);
+            parallelism = Math.max(8, Runtime.getRuntime().availableProcessors() * 2);
+            parallelism = Math.min(100, parallelism);
         }
         EXECUTOR = new ThreadPoolExecutor(
                 parallelism,//核心线程数量
@@ -312,6 +315,8 @@ public class FileSystemService {
 
         private int dirFoundCount;
 
+        private long totalFileSize;
+
         @Override
         public void run() {
             try {
@@ -326,6 +331,7 @@ public class FileSystemService {
             if (Files.isDirectory(sourcePath)) {
                 Assert.isFalse(targetPath.startsWith(sourcePath), "target path must not be a sub directory of the source path");
                 scanLoop(sourcePath, targetPath.resolve(sourcePath.getFileName().toString()));
+                log();
             } else {
                 PathUtil.copyFile(sourcePath, targetPath);
             }
@@ -357,6 +363,12 @@ public class FileSystemService {
             }
 
             fileFoundCount++;
+            try {
+                totalFileSize += Files.size(sourcePath);
+            } catch (IOException e) {
+                log.error("read file size error. path: {}", sourcePath, e);
+            }
+
             EXECUTOR.submit(() -> {
                 try {
                     Files.copy(sourcePath, targetPath);
@@ -375,9 +387,10 @@ public class FileSystemService {
             if (SystemClock.now() - lastLogTimestamp < logInterval) {
                 return;
             }
-            log.info("dirFoundCount: {}, fileScanCount: {}, working thread size: {}, waiting copy queue size: {}, cost: {}s",
+            log.info("dirFoundCount: {}, fileScanCount: {}, total file size: {}, working thread size: {}, waiting copy queue size: {}, cost: {}s",
                     dirFoundCount,
                     fileFoundCount,
+                    totalFileSize,
                     EXECUTOR.getActiveCount(),
                     EXECUTOR.getQueue().size(),
                     TimeUnit.MILLISECONDS.toSeconds(now - startTimestamp)
