@@ -209,6 +209,23 @@ public class FileSystemService {
 
     private static ThreadPoolExecutor EXECUTOR;
 
+    private Path baseDirPath;
+
+    @Resource
+    public void setupBaseDirPath(@Value("${attachment-service.fileSystem.baseDir:/data}") String baseDir) {
+        baseDirPath = Paths.get(baseDir);
+
+        if (Files.exists(baseDirPath)) {
+            Assert.isTrue(Files.isDirectory(baseDirPath),
+                    "config[attachment-service.fileSystem.baseDir]='{}' must be directory, please check",
+                    baseDir);
+        } else {
+            baseDirPath.toFile().mkdirs();
+        }
+        baseDirPath = baseDirPath.toAbsolutePath().normalize();
+        log.info("fileSystem baseDir is '{}'", baseDirPath);
+    }
+
     /**
      * 初始化线程池。
      * 如果并行度参数为 -1，则自动设置为 cpu 的核数2倍，且自动取值区间为最低 8，最高 100
@@ -216,7 +233,7 @@ public class FileSystemService {
      * @param parallelism 并行度，用户设置线程池的核心线程数
      */
     @Resource
-    private void setupExecutor(@Value("${attachment-service.fileCopier.parallelism:-1}") int parallelism) {
+    private void setupExecutor(@Value("${attachment-service.fileSystem.fileCopier.parallelism:-1}") int parallelism) {
         if (parallelism < -1) {
             throw new IllegalArgumentException("config error, must be greater than or equal to -1. key: attachment-service.fileCopier.parallelism");
         }
@@ -236,35 +253,37 @@ public class FileSystemService {
         EXECUTOR.allowCoreThreadTimeOut(true);
     }
 
-    public List<FileVo> findSystemFiles(String path) throws FileNotFoundException {
-        File[] files;
-        if (StrUtil.isBlank(path)) {
-            files = isWindows ? File.listRoots() : new File("/").listFiles();
+    public List<FileVo> findSystemFiles(String pathStr) throws IOException {
+        Path path;
+        if (StrUtil.isBlank(pathStr)) {
+            path = baseDirPath;
         } else {
-            files = new File(path).listFiles();
+            path = Paths.get(pathStr);
+            Assert.isTrue(path.startsWith(baseDirPath), "no permission");
         }
 
-        if (files == null) {
-            throw new FileNotFoundException(path);
-        }
-        List<FileVo> dirFileVos = new ArrayList<>(files.length);
+        Assert.isTrue(Files.exists(path), "file not found: {}", pathStr);
+        Assert.isTrue(Files.isDirectory(path), "path must be directory");
+
+        List<FileVo> dirFileVos = new ArrayList<>();
         List<FileVo> fileFileVos = new ArrayList<>();
-        for (File f : files) {
-            FileVo fileVo = new FileVo()
-                    .setName(f.getName())
-                    .setPath(f.getAbsolutePath().replaceAll("\\\\", "/"))
-                    .setDirectoryFlag(f.isDirectory())
-                    .setExt(FileUtil.extName(f.getName()))
-                    .setLastModified(f.lastModified());
-            if (StrUtil.isBlank(fileVo.getName())) {
-                fileVo.setName(fileVo.getPath());
-            }
-            if (fileVo.getDirectoryFlag()) {
-                dirFileVos.add(fileVo);
-            } else {
-                fileFileVos.add(fileVo.setLength(f.length()));
+        try (DirectoryStream<Path> paths = Files.newDirectoryStream(path)) {
+            for (Path loopPath : paths) {
+                File f = loopPath.toFile();
+                FileVo fileVo = new FileVo()
+                        .setName(f.getName())
+                        .setPath(f.getAbsolutePath().replaceAll("\\\\", "/"))
+                        .setDirectoryFlag(f.isDirectory())
+                        .setExt(FileUtil.extName(f.getName()))
+                        .setLastModified(f.lastModified());
+                if (fileVo.getDirectoryFlag()) {
+                    dirFileVos.add(fileVo);
+                } else {
+                    fileFileVos.add(fileVo.setLength(f.length()));
+                }
             }
         }
+
         dirFileVos.addAll(fileFileVos);
         return dirFileVos;
     }

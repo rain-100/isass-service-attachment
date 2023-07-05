@@ -20,6 +20,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -34,7 +35,7 @@ public class FileSystemController {
 
     @ApiOperation("获取服务器文件列表")
     @GetMapping("/attachment-service/fileSystem")
-    public Resp<List<FileVo>> findSystemFiles(@RequestParam(value = "path", required = false) String path) throws FileNotFoundException {
+    public Resp<List<FileVo>> findSystemFiles(@RequestParam(value = "path", required = false) String path) throws IOException {
         return Resp.bizSuccess(fileSystemService.findSystemFiles(path));
     }
 
