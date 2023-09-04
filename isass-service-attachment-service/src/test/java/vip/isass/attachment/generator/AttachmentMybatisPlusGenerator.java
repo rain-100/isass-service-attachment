@@ -171,6 +171,7 @@ package vip.isass.attachment.generator;
 import com.baomidou.mybatisplus.annotation.DbType;
 import vip.isass.core.database.generator.MybatisPlusGenerator;
 import vip.isass.core.database.generator.MybatisPlusGeneratorMeta;
+import vip.isass.core.database.generator.V2MybatisPlusGenerator;
 
 import java.io.File;
 import java.io.IOException;
@@ -178,21 +179,24 @@ import java.io.IOException;
 public class AttachmentMybatisPlusGenerator {
 
     public static void main(String[] args) throws IOException {
-        File directory = new File("../");
-        System.out.println(directory.getCanonicalPath());
-
+        String path = "./target/generator";
         MybatisPlusGeneratorMeta meta = new MybatisPlusGeneratorMeta()
-                .setOutputDir("./target/generator".replace("/", File.separator))
-                .setDataSourceUrl("jdbc:mysql://172.25.21.59:3306/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE")
+                .setOutputDir(path.replace("/", File.separator))
+                .setDbType(DbType.MYSQL)
+                .setDataSourceUrl("jdbc:mysql://172.25.21.59:3306/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE")
                 .setDataSourceUserName("root")
                 .setDataSourcePassword("suntek")
-                .setDbType(DbType.MYSQL)
-                .setTablePrefix(new String[]{"att"})
+                .setTablePrefix(new String[]{"att_"})
                 .setPackageName("vip.isass")
                 .setModuleName("attachment")
                 .setControllerPrefix("/attachment-service")
-                .setExcludeTables(new String[]{"flyway_schema_history"});
+                //                .setExcludeTables(new String[]{"flyway_schema_history"})
+                .setIncludeTables(new String[]{
+                        "att_attachment"
+                });
 
-        MybatisPlusGenerator.generate(meta);
+        V2MybatisPlusGenerator.generate(meta);
+
+        System.out.println("文件生成目录：" + new File(path).getCanonicalPath());
     }
 }

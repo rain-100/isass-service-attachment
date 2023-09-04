@@ -170,6 +170,7 @@
 package vip.isass.attachment.v1.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
@@ -193,6 +194,7 @@ import java.util.List;
  */
 @Slf4j
 @RestController
+@Api(tags = "v1附件")
 public class V1AttachmentController implements IController<Attachment> {
 
     @Resource
