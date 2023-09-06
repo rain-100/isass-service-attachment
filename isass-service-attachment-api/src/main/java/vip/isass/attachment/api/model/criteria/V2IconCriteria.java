@@ -682,5 +682,209 @@ public class V2IconCriteria
 
     // endregion
 
+    // region width
+
+    @Transient
+    @ApiModelProperty("宽度(px)")
+    public Integer getWidth() {
+        return getEquals(V2Icon.WIDTH, Integer.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconCriteria setWidth(Integer width) {
+        return equals(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, width);
+    }
+
+    public V2IconCriteria setOrWidth(Integer orWidth) {
+        return orEquals(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidth);
+    }
+
+    public V2IconCriteria setWidthNotEqual(Integer widthNotEqual) {
+        return notEquals(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widthNotEqual);
+    }
+
+    public V2IconCriteria setOrWidthNotEqual(Integer orWidthNotEqual) {
+        return orNotEquals(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidthNotEqual);
+    }
+
+    public V2IconCriteria setWidthIn(Collection<Integer> widths) {
+        return in(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widths);
+    }
+
+    public V2IconCriteria setOrWidthIn(Collection<Integer> widths) {
+        return orIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widths);
+    }
+
+    public V2IconCriteria setWidthNotIn(Collection<Integer> widths) {
+        return notIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widths);
+    }
+
+    public V2IconCriteria setOrWidthNotIn(Collection<Integer> widths) {
+        return orNotIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widths);
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setWidthIn(Integer... widths) {
+        return in(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, CollUtil.newArrayList(widths));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrWidthIn(Integer... widths) {
+        return orIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, CollUtil.newArrayList(widths));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setWidthNotIn(Integer... widths) {
+        return notIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, CollUtil.newArrayList(widths));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrWidthNotIn(Integer... widths) {
+        return orNotIn(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, CollUtil.newArrayList(widths));
+    }
+
+    // endregion
+
+    // region 数字类型字段拥有的条件
+
+    public V2IconCriteria setWidthLessThan(Integer widthLessThan) {
+        return lessThan(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widthLessThan);
+    }
+
+    public V2IconCriteria setOrWidthLessThan(Integer orWidthLessThan) {
+        return orLessThan(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidthLessThan);
+    }
+
+    public V2IconCriteria setWidthLessThanEqual(Integer widthLessThanEqual) {
+        return lessThanEqual(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widthLessThanEqual);
+    }
+
+    public V2IconCriteria setOrWidthLessThanEqual(Integer orWidthLessThanEqual) {
+        return orLessThanEqual(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidthLessThanEqual);
+    }
+
+    public V2IconCriteria setWidthGreaterThan(Integer widthGreaterThan) {
+        return greaterThan(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widthGreaterThan);
+    }
+
+    public V2IconCriteria setOrWidthGreaterThan(Integer orWidthGreaterThan) {
+        return orGreaterThan(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidthGreaterThan);
+    }
+
+    public V2IconCriteria setWidthGreaterThanEqual(Integer widthGreaterThanEqual) {
+        return greaterThanEqual(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, widthGreaterThanEqual);
+    }
+
+    public V2IconCriteria setOrWidthGreaterThanEqual(Integer orWidthGreaterThanEqual) {
+        return orGreaterThanEqual(V2Icon.WIDTH, V2Icon.WIDTH_COLUMN_NAME, orWidthGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region height
+
+    @Transient
+    @ApiModelProperty("高度(px)")
+    public Integer getHeight() {
+        return getEquals(V2Icon.HEIGHT, Integer.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconCriteria setHeight(Integer height) {
+        return equals(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, height);
+    }
+
+    public V2IconCriteria setOrHeight(Integer orHeight) {
+        return orEquals(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeight);
+    }
+
+    public V2IconCriteria setHeightNotEqual(Integer heightNotEqual) {
+        return notEquals(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heightNotEqual);
+    }
+
+    public V2IconCriteria setOrHeightNotEqual(Integer orHeightNotEqual) {
+        return orNotEquals(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeightNotEqual);
+    }
+
+    public V2IconCriteria setHeightIn(Collection<Integer> heights) {
+        return in(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heights);
+    }
+
+    public V2IconCriteria setOrHeightIn(Collection<Integer> heights) {
+        return orIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heights);
+    }
+
+    public V2IconCriteria setHeightNotIn(Collection<Integer> heights) {
+        return notIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heights);
+    }
+
+    public V2IconCriteria setOrHeightNotIn(Collection<Integer> heights) {
+        return orNotIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heights);
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setHeightIn(Integer... heights) {
+        return in(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, CollUtil.newArrayList(heights));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrHeightIn(Integer... heights) {
+        return orIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, CollUtil.newArrayList(heights));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setHeightNotIn(Integer... heights) {
+        return notIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, CollUtil.newArrayList(heights));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrHeightNotIn(Integer... heights) {
+        return orNotIn(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, CollUtil.newArrayList(heights));
+    }
+
+    // endregion
+
+    // region 数字类型字段拥有的条件
+
+    public V2IconCriteria setHeightLessThan(Integer heightLessThan) {
+        return lessThan(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heightLessThan);
+    }
+
+    public V2IconCriteria setOrHeightLessThan(Integer orHeightLessThan) {
+        return orLessThan(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeightLessThan);
+    }
+
+    public V2IconCriteria setHeightLessThanEqual(Integer heightLessThanEqual) {
+        return lessThanEqual(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heightLessThanEqual);
+    }
+
+    public V2IconCriteria setOrHeightLessThanEqual(Integer orHeightLessThanEqual) {
+        return orLessThanEqual(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeightLessThanEqual);
+    }
+
+    public V2IconCriteria setHeightGreaterThan(Integer heightGreaterThan) {
+        return greaterThan(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heightGreaterThan);
+    }
+
+    public V2IconCriteria setOrHeightGreaterThan(Integer orHeightGreaterThan) {
+        return orGreaterThan(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeightGreaterThan);
+    }
+
+    public V2IconCriteria setHeightGreaterThanEqual(Integer heightGreaterThanEqual) {
+        return greaterThanEqual(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, heightGreaterThanEqual);
+    }
+
+    public V2IconCriteria setOrHeightGreaterThanEqual(Integer orHeightGreaterThanEqual) {
+        return orGreaterThanEqual(V2Icon.HEIGHT, V2Icon.HEIGHT_COLUMN_NAME, orHeightGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
 
 }

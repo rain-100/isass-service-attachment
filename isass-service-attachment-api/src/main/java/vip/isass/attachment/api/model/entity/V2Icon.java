@@ -245,6 +245,12 @@ public class V2Icon implements
     public transient static final String MODIFY_TIME = "modifyTime";
     public transient static final String MODIFY_TIME_COLUMN_NAME = "modify_time";
 
+    public transient static final String WIDTH = "width";
+    public transient static final String WIDTH_COLUMN_NAME = "width";
+
+    public transient static final String HEIGHT = "height";
+    public transient static final String HEIGHT_COLUMN_NAME = "height";
+
     /**
      * <p>
      * 主键
@@ -366,6 +372,26 @@ public class V2Icon implements
     @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
+    /**
+     * <p>
+     * 宽度(px)
+     * </p>
+     * 数据库字段名: width
+     * 数据库字段类型: int(11)
+     */
+    @ApiModelProperty("宽度(px)")
+    private Integer width;
+
+    /**
+     * <p>
+     * 高度(px)
+     * </p>
+     * 数据库字段名: height
+     * 数据库字段类型: int(11)
+     */
+    @ApiModelProperty("高度(px)")
+    private Integer height;
+
     @Override
     @Transient
     public String getIdColumnName() {
@@ -381,6 +407,8 @@ public class V2Icon implements
         setIconGroupId(randomLong());
         setOrderNum(randomInteger());
         setRemark(randomString());
+        setWidth(randomInteger());
+        setHeight(randomInteger());
         return this;
     }
 
