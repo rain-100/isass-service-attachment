@@ -173,11 +173,15 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vip.isass.attachment.api.model.criteria.V2IconCriteria;
 import vip.isass.attachment.api.model.criteria.V2IconGroupCriteria;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
 import vip.isass.attachment.api.service.IV2IconGroupService;
 import vip.isass.attachment.db.repository.V2IconGroupRepository;
 import vip.isass.core.structure.service.IV2LocalService;
+
+import javax.annotation.Resource;
 
 /**
  * <p>
@@ -197,5 +201,15 @@ public class V2IconGroupService implements IV2IconGroupService, IV2LocalService<
     @Getter
     @Autowired
     private V2IconGroupRepository repository;
+
+    @Resource
+    private V2IconService v2IconService;
+
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean deleteWithIcons(Long iconGroupId) {
+        v2IconService.deleteByCriteria(new V2IconCriteria().setIconGroupId(iconGroupId));
+        service.deleteById(iconGroupId);
+        return Boolean.TRUE;
+    }
 
 }

@@ -170,9 +170,12 @@
 package vip.isass.attachment.controller;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.criteria.V2IconGroupCriteria;
@@ -197,5 +200,11 @@ public class V2IconGroupController implements IV2IconGroupService, IV2Controller
     @Getter
     @Autowired
     private V2IconGroupService service;
+
+    @DeleteMapping("/{id}/icons")
+    @ApiOperation(value = "删除分组及其所有图标")
+    public Boolean deleteWithIcons(@PathVariable("id") Long id) {
+        return service.deleteWithIcons(id);
+    }
 
 }
