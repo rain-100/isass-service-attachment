@@ -175,14 +175,18 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.criteria.V2IconGroupCriteria;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
+import vip.isass.attachment.api.model.vo.IconVo;
 import vip.isass.attachment.api.service.IV2IconGroupService;
 import vip.isass.attachment.service.V2IconGroupService;
 import vip.isass.core.web.structure.IV2Controller;
+
+import java.util.List;
 
 /**
  * <p>
@@ -205,6 +209,12 @@ public class V2IconGroupController implements IV2IconGroupService, IV2Controller
     @ApiOperation(value = "删除分组及其所有图标")
     public Boolean deleteWithIcons(@PathVariable("id") Long id) {
         return service.deleteWithIcons(id);
+    }
+
+    @GetMapping("/allIcons/groupByIconGroup")
+    @ApiOperation(value = "查询所有图标并按图标分组进行分组")
+    public List<IconVo> findAllIconGroupByIconGroup() {
+        return service.findAllIconGroupByIconGroup();
     }
 
 }

@@ -176,12 +176,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.isass.attachment.api.model.criteria.V2IconCriteria;
 import vip.isass.attachment.api.model.criteria.V2IconGroupCriteria;
+import vip.isass.attachment.api.model.entity.V2Icon;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
+import vip.isass.attachment.api.model.vo.IconVo;
 import vip.isass.attachment.api.service.IV2IconGroupService;
 import vip.isass.attachment.db.repository.V2IconGroupRepository;
 import vip.isass.core.structure.service.IV2LocalService;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -212,4 +220,28 @@ public class V2IconGroupService implements IV2IconGroupService, IV2LocalService<
         return Boolean.TRUE;
     }
 
+    public List<IconVo> findAllIconGroupByIconGroup() {
+        List<V2IconGroup> iconGroups = service.findAll();
+        if (iconGroups.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<V2Icon> icons = v2IconService.findAll();
+        return iconGroups.stream()
+                .map(ig -> {
+                    IconVo iconVo = IconVo.builder()
+                            .iconGroup(ig)
+                            .icons(new ArrayList<>()).build();
+                    Iterator<V2Icon> iterator = icons.iterator();
+                    while (iterator.hasNext()) {
+                        V2Icon icon = iterator.next();
+                        if (ig.getId().equals(icon.getIconGroupId())) {
+                            iconVo.getIcons().add(icon);
+                            iterator.remove();
+                        }
+                    }
+                    iconVo.getIcons().sort(Comparator.comparingInt(V2Icon::getOrderNum));
+                    return iconVo;
+                })
+                .collect(Collectors.toList());
+    }
 }
