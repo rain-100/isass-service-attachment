@@ -274,6 +274,8 @@ public class FileSystemService {
                         .setName(f.getName())
                         .setPath(f.getAbsolutePath().replaceAll("\\\\", "/"))
                         .setDirectoryFlag(f.isDirectory())
+                        .setReadableFlag(f.canRead())
+                        .setSymbolicLinkFlag(Files.isSymbolicLink(loopPath))
                         .setExt(FileUtil.extName(f.getName()))
                         .setLastModified(f.lastModified());
                 if (fileVo.getDirectoryFlag()) {

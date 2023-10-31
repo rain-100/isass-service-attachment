@@ -17,6 +17,10 @@ public class FileVo {
 
     private Boolean directoryFlag;
 
+    private Boolean symbolicLinkFlag;
+
+    private Boolean readableFlag;
+
     private Long length;
 
     private String ext;
