@@ -164,130 +164,45 @@
  * apply, that proxy's public statement of acceptance of any version is
  * permanent authorization for you to choose that version for the
  * Library.
- *
  */
 
-package vip.isass.attachment.service.upload;
+package vip.isass.attachment.api.model.req;
 
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.file.FileNameUtil;
-import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.core.util.ZipUtil;
-import cn.hutool.crypto.digest.DigestUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import vip.isass.attachment.api.model.entity.Attachment;
-import vip.isass.attachment.api.model.enums.AttachmentEnum;
-import vip.isass.attachment.api.service.AttachmentConfigService;
-import vip.isass.attachment.v1.service.V1AttachmentService;
-import vip.isass.core.support.LocalDateTimeUtil;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.experimental.SuperBuilder;
 
-import javax.annotation.Resource;
-import java.io.File;
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-/**
- * @author Rain
- */
-@Slf4j
-@Service
-public class LocalFileSystemUploadService implements IUploadService {
-
-    @Resource
-    private V1AttachmentService v1AttachmentService;
-
-    @Resource
-    private AttachmentConfigService attachmentConfigService;
-
-    @Override
-    public Attachment upload(MultipartFile multipartFile) throws IOException {
-        String originalFilename = multipartFile.getOriginalFilename();
-        String extName = FileNameUtil.extName(originalFilename);
-
-        String fileName = IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
-        LocalDateTime now = LocalDateTimeUtil.now();
-        String storageRelativePath = "/" + now.getYear() +
-                "/" + now.getMonthValue() +
-                "/" + now.getDayOfMonth() +
-                "/" + fileName;
-
-        String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
-        FileUtil.mkParentDirs(absPath);
-        File dest = new File(absPath);
-        multipartFile.transferTo(dest);
-
-        Attachment attachment = new Attachment().randomId();
-        attachment
-                .setOriginalFileName(originalFilename)
-                .setExtName(extName)
-                .setFileName(fileName)
-                .setFileSize(dest.length())
-                .setMd5(DigestUtil.md5Hex(dest))
-                .setStorageRelativePath(storageRelativePath)
-                .setStorageMode(getStorageMode().getCode())
-                .setUrl("/attachment-service/download/" + attachment.getId());
-        v1AttachmentService.add(attachment);
-        return attachment;
-    }
-
-    @Override
-    public AttachmentEnum.StorageMode getStorageMode() {
-        return AttachmentEnum.StorageMode.LOCAL_FILE_SYSTEM;
-    }
+@Getter
+@Setter
+@ToString
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
+public class DownloadPackReq {
 
     /**
-     * 上传zip文件
-     *
-     * @return 文件列表名称
+     * 业务类型，不同业务类型下的 bizId 允许重复
      */
-    @Override
-    public List<String> uploadZipFile(MultipartFile multipartFile) throws IOException {
-        String originalFilename = multipartFile.getOriginalFilename();
-        String extName = FileNameUtil.extName(originalFilename);
+    private String bizType;
 
-        Assert.isTrue("zip".equalsIgnoreCase(extName), "必须为zip文件");
+    /**
+     * 业务 id，同一业务类型下的 bizId 会作为压缩包的唯一标识，复用压缩包
+     */
+    private String bizId;
 
-        String fileName = IdUtil.fastSimpleUUID();
-        String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
-        String storageRelativePath = "/" + dateDir + "/" + fileName;
+    /**
+     * 文件名，下载文件时，浏览器会自动命名文件
+     */
+    private String fileName;
 
-        String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath + (StrUtil.isBlank(extName) ? "" : "." + extName);
-        FileUtil.mkParentDirs(absPath);
-        File dest = new File(absPath);
-        multipartFile.transferTo(dest);
-
-        //解压文件
-        File outFileDir = new File(attachmentConfigService.getBaseStoreDir() + storageRelativePath);
-        File unzipFile = ZipUtil.unzip(dest, outFileDir);
-
-        List<String> fileNameList = listFileName(unzipFile);
-        fileNameList = fileNameList.stream()
-                .map(file -> "/attachment-service/fileSystem" +
-                        attachmentConfigService.getBaseStoreDir() +
-                        storageRelativePath +
-                        "/" +
-                        file)
-                .collect(Collectors.toList());
-        return fileNameList;
-    }
-
-    private List<String> listFileName(File file) {
-        Assert.notNull(file, "file");
-        File[] files = file.listFiles();
-        return ArrayUtil.isEmpty(files)
-                ? Collections.emptyList()
-                : Stream.of(files).filter(File::isFile).map(File::getName).collect(Collectors.toList());
-    }
+    /**
+     * 需要被压缩的附件 id 列表
+     */
+    private List<String> attachmentIds;
 
 }

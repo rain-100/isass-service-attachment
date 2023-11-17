@@ -183,11 +183,15 @@ import java.io.File;
  * @author Rain
  */
 @Slf4j
+@Getter
 @Service
 public class AttachmentConfigService {
 
-    @Getter
     private String baseStoreDir;
+
+    private String cacheFileDir;
+
+    private String tempFileDir;
 
     @Resource
     private void setBaseStoreDir(@Value("${attachment-service.baseStoreDir:}") String baseStoreDir) {
@@ -199,9 +203,21 @@ public class AttachmentConfigService {
             }
         }
         String absolutePath = FileUtil.getAbsolutePath(baseStoreDir);
-        File mkdir = FileUtil.mkdir(absolutePath);
-        this.baseStoreDir = mkdir.getAbsolutePath();
-        log.info("已创建附件存储目录[{}]", this.baseStoreDir);
+        File baseStoreDirFile = FileUtil.mkdir(absolutePath);
+        this.baseStoreDir = baseStoreDirFile.getAbsolutePath();
+
+        File cacheDirFile = new File(baseStoreDirFile, "cache");
+        FileUtil.mkdir(cacheDirFile);
+        this.cacheFileDir = cacheDirFile.getAbsolutePath();
+
+        File tempDirFile = new File(baseStoreDirFile, "temp");
+        FileUtil.mkdir(tempDirFile);
+        this.tempFileDir = tempDirFile.getAbsolutePath();
+
+        log.info("已创建附件存储目录[{}], 缓存目录[{}], 临时文件目录[{}]",
+                this.baseStoreDir,
+                this.cacheFileDir,
+                this.tempFileDir);
     }
 
 }

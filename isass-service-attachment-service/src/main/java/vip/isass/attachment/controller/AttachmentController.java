@@ -174,9 +174,15 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.service.AttachmentService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.web.IController;
@@ -206,23 +212,15 @@ public class AttachmentController implements IController<Attachment> {
     @Resource
     private AttachmentService attachmentService;
 
+    // region upload
+
     @ApiOperation("附件上传")
     @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
-    public Resp<Attachment> uploadFile(@ModelAttribute MultipartFile multipartFile) throws IOException {
-        Attachment attachment = attachmentService.upload(multipartFile);
+    public Resp<Attachment> uploadFile(@RequestParam(required = false) String bizType,
+                                       @RequestParam(required = false) String bizId,
+                                       @ModelAttribute MultipartFile multipartFile) {
+        Attachment attachment = attachmentService.upload(bizType, bizId, multipartFile);
         return Resp.bizSuccess(attachment);
-    }
-
-    @ApiOperation("附件下载")
-    @GetMapping(value = "/attachment-service/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
-        return attachmentService.downloadByAttachmentId(attachmentId);
-    }
-
-    @ApiOperation("附件预览")
-    @GetMapping(value = "/attachment-service/preview/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
-        return attachmentService.previewByAttachmentId(attachmentId);
     }
 
     @ApiOperation("zip压缩文件上传")
@@ -231,5 +229,29 @@ public class AttachmentController implements IController<Attachment> {
         List<String> fileNames = attachmentService.uploadZip(multipartFile);
         return Resp.bizSuccess(fileNames);
     }
+
+    // endregion
+
+    // region download
+
+    @ApiOperation("附件下载")
+    @GetMapping(value = "/attachment-service/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return attachmentService.downloadByAttachmentId(attachmentId);
+    }
+
+    @ApiOperation(value = "打包下载", notes = "把多个文件打包成zip下载")
+    @GetMapping(value = "/attachment-service/download/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> downloadPack(@ModelAttribute DownloadPackReq req) {
+        return attachmentService.downloadPack(req);
+    }
+
+    @ApiOperation("附件预览")
+    @GetMapping(value = "/attachment-service/preview/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return attachmentService.previewByAttachmentId(attachmentId);
+    }
+
+    // endregion
 
 }

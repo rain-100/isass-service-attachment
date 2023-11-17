@@ -171,15 +171,22 @@ package vip.isass.attachment.api.feign;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.core.web.Resp;
 import vip.isass.core.web.rpc.feign.FeignEncoder;
 
-import java.io.IOException;
 import java.util.List;
 
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
@@ -188,10 +195,15 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 public interface AttachmentFeignClient {
 
     @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
-    Resp<Attachment> uploadFile(@RequestPart MultipartFile multipartFile) throws IOException;
+    Resp<Attachment> upload(@RequestParam(required = false) String bizType,
+                            @RequestParam(required = false) String bizId,
+                            @RequestPart MultipartFile multipartFile);
 
     @GetMapping(value = "/attachment-service/download/{attachmentId}")
     ResponseEntity<Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId);
+
+    @GetMapping(value = "/attachment-service/download/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    ResponseEntity<Resource> downloadPack(@ModelAttribute DownloadPackReq req);
 
     @GetMapping(value = "/attachment-service/v1/attachment/1", headers = FeignEncoder.CONTENT_TYPE_LOCALS_GET)
     Resp<Attachment> getAttachmentByCriteria(@ModelAttribute AttachmentCriteria criteria);
@@ -200,7 +212,7 @@ public interface AttachmentFeignClient {
     Resp<Integer> batchAdd(@RequestBody List<Attachment> entities);
 
     @PostMapping(value = "/attachment-service/uploadZip", consumes = MULTIPART_FORM_DATA_VALUE)
-    Resp<Attachment> uploadZip(@RequestParam(value = "file") MultipartFile multipartFile) throws IOException;
+    Resp<List<String>> uploadZip(@RequestParam(value = "file") MultipartFile multipartFile);
 
     @GetMapping(value = "/attachment-service/preview/{attachmentId}")
     ResponseEntity<Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId);

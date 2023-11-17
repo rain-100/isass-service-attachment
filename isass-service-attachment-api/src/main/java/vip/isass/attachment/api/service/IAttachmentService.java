@@ -169,16 +169,38 @@
 
 package vip.isass.attachment.api.service;
 
-import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.core.support.api.ApiService;
 
+import java.io.File;
 import java.util.List;
 
 public interface IAttachmentService extends ApiService {
 
-    Attachment getByCriteria(AttachmentCriteria criteria);
-
     Integer batchAdd(List<Attachment> entities);
+
+    // region upload
+
+    Attachment upload(String bizType, String bizId, MultipartFile multipartFile);
+
+    List<String> uploadZip(MultipartFile multipartFile);
+
+    // endregion
+
+    // region download
+
+    ResponseEntity<Resource> downloadByAttachmentId(String attachmentId);
+
+    File downloadAsTempFile(String attachmentId);
+
+    ResponseEntity<Resource> previewByAttachmentId(String attachmentId);
+
+    ResponseEntity<Resource> downloadPack(DownloadPackReq req);
+
+    // endregion
 
 }

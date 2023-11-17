@@ -169,8 +169,6 @@
 
 package vip.isass.attachment.api.feign;
 
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.lang.Assert;
@@ -182,17 +180,16 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.api.service.AttachmentConfigService;
-import vip.isass.attachment.api.service.IAttachmentDownloadService;
 import vip.isass.attachment.api.service.IAttachmentService;
-import vip.isass.attachment.api.service.IAttachmentUploadService;
 import vip.isass.core.exception.UnifiedException;
 import vip.isass.core.exception.code.StatusMessageEnum;
 import vip.isass.core.support.JsonUtil;
 import vip.isass.core.support.LocalDateTimeUtil;
 import vip.isass.core.support.api.ApiOrder;
+import vip.isass.core.support.api.ApiService;
 import vip.isass.core.web.Resp;
 
 import javax.annotation.Resource;
@@ -200,6 +197,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -208,7 +206,7 @@ import java.util.List;
 @Slf4j
 @Order(ApiOrder.FEIGN_SERVICE)
 @Service
-public class AttachmentFeignService implements IAttachmentUploadService, IAttachmentDownloadService, IAttachmentService {
+public class AttachmentFeignService implements IAttachmentService, ApiService {
 
     @Resource
     private AttachmentFeignClient attachmentFeignClient;
@@ -217,13 +215,23 @@ public class AttachmentFeignService implements IAttachmentUploadService, IAttach
     private AttachmentConfigService attachmentConfigService;
 
     @Override
-    public Attachment upload(MultipartFile multipartFile) throws IOException {
-        return attachmentFeignClient.uploadFile(multipartFile).dataIfSuccessOrException();
+    public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
+        return attachmentFeignClient.upload(bizType, bizId, multipartFile).dataIfSuccessOrException();
+    }
+
+    @Override
+    public List<String> uploadZip(MultipartFile multipartFile) {
+        return attachmentFeignClient.uploadZip(multipartFile).dataIfSuccessOrException();
     }
 
     @Override
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(String attachmentId) {
         return attachmentFeignClient.downloadByAttachmentId(attachmentId);
+    }
+
+    @Override
+    public ResponseEntity<org.springframework.core.io.Resource> downloadPack(DownloadPackReq req) {
+        return attachmentFeignClient.downloadPack(req);
     }
 
     @Override
@@ -245,14 +253,12 @@ public class AttachmentFeignService implements IAttachmentUploadService, IAttach
         MediaType contentType = responseEntity.getHeaders().getContentType();
 
         if (contentType != null && contentType.toString().contains(MediaType.APPLICATION_OCTET_STREAM_VALUE)) {
-            String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
+            LocalDateTime now = LocalDateTimeUtil.now();
             String extName = FileUtil.extName(body.getFilename());
             String fileName = attachmentId + (StrUtil.isBlank(extName) ? "" : "." + extName);
-            String tempFilePath = StrUtil.format(
-                    "{}/{}/{}",
-                    attachmentConfigService.getBaseStoreDir() + "/temp",
-                    dateDir,
-                    fileName);
+            String tempFilePath = attachmentConfigService.getTempFileDir() +
+                    now.getYear() + "/" + now.getMonthValue() + "/" + now.getDayOfMonth() +
+                    "/" + fileName;
             log.debug("正在落盘临时文件[{}]", tempFilePath);
             File file = FileUtil.writeFromStream(
                     inputStream,
@@ -262,18 +268,13 @@ public class AttachmentFeignService implements IAttachmentUploadService, IAttach
         }
 
         String read = IoUtil.read(inputStream, StandardCharsets.UTF_8);
-        Resp<?> resp = null;
+        Resp<?> resp;
         try {
             resp = JsonUtil.NOT_NULL_INSTANCE.readValue(read, Resp.class);
         } catch (JsonProcessingException e) {
             throw new UnifiedException(StatusMessageEnum.ILLEGAL_ARGUMENT_ERROR);
         }
         throw new UnifiedException(resp.getStatus(), resp.getMessage());
-    }
-
-    @Override
-    public Attachment getByCriteria(AttachmentCriteria criteria) {
-        return attachmentFeignClient.getAttachmentByCriteria(criteria).dataIfSuccessOrException();
     }
 
     @Override

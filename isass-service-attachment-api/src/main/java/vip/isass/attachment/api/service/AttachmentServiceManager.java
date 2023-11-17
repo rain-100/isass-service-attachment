@@ -171,10 +171,14 @@ package vip.isass.attachment.api.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -188,13 +192,38 @@ public class AttachmentServiceManager implements IAttachmentService {
     private List<IAttachmentService> services;
 
     @Override
-    public Attachment getByCriteria(AttachmentCriteria criteria) {
-        return apply(services, s -> s.getByCriteria(criteria));
+    public Integer batchAdd(List<Attachment> entities) {
+        return apply(services, s -> s.batchAdd(entities));
     }
 
     @Override
-    public Integer batchAdd(List<Attachment> entities) {
-        return apply(services, s -> s.batchAdd(entities));
+    public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
+        return apply(services, s -> s.upload(bizType, bizId, multipartFile));
+    }
+
+    @Override
+    public List<String> uploadZip(MultipartFile multipartFile) {
+        return apply(services, s -> s.uploadZip(multipartFile));
+    }
+
+    @Override
+    public ResponseEntity<Resource> downloadByAttachmentId(String attachmentId) {
+        return apply(services, s -> s.downloadByAttachmentId(attachmentId));
+    }
+
+    @Override
+    public File downloadAsTempFile(String attachmentId) {
+        return apply(services, s -> s.downloadAsTempFile(attachmentId));
+    }
+
+    @Override
+    public ResponseEntity<Resource> previewByAttachmentId(String attachmentId) {
+        return apply(services, s -> s.previewByAttachmentId(attachmentId));
+    }
+
+    @Override
+    public ResponseEntity<Resource> downloadPack(DownloadPackReq req) {
+        return apply(services, s -> s.downloadPack(req));
     }
 
 }
