@@ -203,7 +203,9 @@ public interface AttachmentFeignClient {
     @GetMapping(value = "/attachment-service/download/{attachmentId}")
     ResponseEntity<Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId);
 
-    @GetMapping(value = "/attachment-service/download/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @GetMapping(value = "/attachment-service/download/pack",
+            produces = MediaType.APPLICATION_OCTET_STREAM_VALUE,
+            headers = FeignEncoder.CONTENT_TYPE_LOCALS_GET)
     ResponseEntity<Resource> downloadPack(@ModelAttribute DownloadPackReq req);
 
     @GetMapping(value = "/attachment-service/v1/attachment/1", headers = FeignEncoder.CONTENT_TYPE_LOCALS_GET)
