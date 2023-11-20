@@ -174,6 +174,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -253,5 +254,12 @@ public class AttachmentController implements IController<Attachment> {
     }
 
     // endregion
+
+    @ApiOperation(value = "删除附件", notes = "附件记录和文件都会被删除")
+    @DeleteMapping("/attachment-service/attachment/bizType/{bizType}/bizId/{bizId}")
+    public Resp<?> delete(@PathVariable("bizType") String bizType, @PathVariable("bizId") String bizId) {
+        attachmentService.delete(bizType, bizId);
+        return Resp.bizSuccess();
+    }
 
 }

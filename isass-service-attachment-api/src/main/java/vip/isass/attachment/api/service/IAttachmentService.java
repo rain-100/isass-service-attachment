@@ -183,6 +183,8 @@ public interface IAttachmentService extends ApiService {
 
     Integer batchAdd(List<Attachment> entities);
 
+    void delete(String bizType, String bizId);
+
     // region upload
 
     Attachment upload(String bizType, String bizId, MultipartFile multipartFile);

@@ -189,6 +189,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
@@ -203,6 +204,7 @@ import vip.isass.core.support.LocalDateTimeUtil;
 import vip.isass.core.support.api.ApiOrder;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -365,6 +367,28 @@ public class AttachmentService implements IAttachmentService {
     @Override
     public Integer batchAdd(List<Attachment> entities) {
         return v1AttachmentService.addBatch(entities).size();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(String bizType, String bizId) {
+        Assert.notBlank(bizType, "bizType 必填");
+        Assert.notBlank(bizId, "bizId 必填");
+        List<Attachment> attachments = v1AttachmentService.findByCriteria(new AttachmentCriteria()
+                .setSelectColumns(Attachment.ID_COLUMN_NAME, Attachment.STORAGE_RELATIVE_PATH)
+                .setBizType(bizType)
+                .setBizId(bizId));
+        if (attachments.isEmpty()) {
+            return;
+        }
+
+        v1AttachmentService.deleteByIds(attachments.stream().map(Attachment::getId).collect(Collectors.toList()));
+        for (Attachment attachment : attachments) {
+            if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
+                continue;
+            }
+            new File(attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath()).delete();
+        }
     }
 
     public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(String attachmentId) {

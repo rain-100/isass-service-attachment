@@ -282,4 +282,9 @@ public class AttachmentFeignService implements IAttachmentService, ApiService {
         return attachmentFeignClient.batchAdd(entities).dataIfSuccessOrException();
     }
 
+    @Override
+    public void delete(String bizType, String bizId) {
+        attachmentFeignClient.delete(bizType, bizId);
+    }
+
 }

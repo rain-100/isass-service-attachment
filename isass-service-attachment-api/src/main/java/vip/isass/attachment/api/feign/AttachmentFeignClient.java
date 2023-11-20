@@ -173,6 +173,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -216,5 +217,8 @@ public interface AttachmentFeignClient {
 
     @GetMapping(value = "/attachment-service/preview/{attachmentId}")
     ResponseEntity<Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId);
+
+    @DeleteMapping("/attachment-service/attachment/bizType/{bizType}/bizId/{bizId}")
+    Resp<?> delete(@PathVariable("bizType") String bizType, @PathVariable("bizId") String bizId);
 
 }

@@ -197,6 +197,11 @@ public class AttachmentServiceManager implements IAttachmentService {
     }
 
     @Override
+    public void delete(String bizType, String bizId) {
+        consume(services, s -> s.delete(bizType, bizId));
+    }
+
+    @Override
     public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
         return apply(services, s -> s.upload(bizType, bizId, multipartFile));
     }
