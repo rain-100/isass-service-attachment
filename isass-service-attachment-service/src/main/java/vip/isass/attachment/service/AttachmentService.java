@@ -454,23 +454,32 @@ public class AttachmentService implements IAttachmentService {
             return ResponseEntity.notFound().build();
         }
 
-        File[] files = attachments.stream()
-                .map(a -> new File(attachmentConfigService.getBaseStoreDir() + a.getStorageRelativePath()))
-                .filter(File::exists)
-                .toArray(File[]::new);
-        if (files.length == 0) {
+        String tempBaseDir = attachmentConfigService.getTempFileDir() +
+                "/pack/" + req.getBizType() + "/" + req.getBizId();
+        File zipFile = new File(tempBaseDir, req.getFileName());
+        File attachmentTempDirFile = new File(tempBaseDir, "files");
+        long fileCount = attachments.stream()
+                .filter(a -> {
+                    String filePath = attachmentConfigService.getBaseStoreDir() + a.getStorageRelativePath();
+                    File file = new File(filePath);
+                    if (file.exists()) {
+                        FileUtil.copy(file, new File(attachmentTempDirFile, a.getOriginalFileName()), false);
+                        return true;
+                    }
+                    return false;
+                })
+                .count();
+        if (fileCount == 0) {
             return ResponseEntity.notFound().build();
         }
 
-        String zipFileBaseStoragePath = attachmentConfigService.getTempFileDir() + "/pack/" + LongSequence.get();
-        File zipFile = new File(zipFileBaseStoragePath, req.getFileName());
-        ZipUtil.zip(zipFile, StandardCharsets.UTF_8, false, files);
+        ZipUtil.zip(zipFile, StandardCharsets.UTF_8, false, attachmentTempDirFile);
         Attachment zipFileAttachment = upload(
                 zipFile.getName(),
                 req.getBizType(),
                 req.getBizId(),
                 destFile -> FileUtil.move(zipFile, destFile, false));
-        FileUtil.del(zipFileBaseStoragePath);
+        FileUtil.del(tempBaseDir);
         return downloadAttachment(zipFileAttachment);
     }
 
