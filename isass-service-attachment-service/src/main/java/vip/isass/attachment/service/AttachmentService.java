@@ -458,6 +458,7 @@ public class AttachmentService implements IAttachmentService {
                 "/pack/" + req.getBizType() + "/" + req.getBizId();
         File zipFile = new File(tempBaseDir, req.getFileName());
         File attachmentTempDirFile = new File(tempBaseDir, "files");
+        // 为了压缩包内每个文件的名称能恢复到真实名称，需要复制一遍文件到临时目录
         long fileCount = attachments.stream()
                 .filter(a -> {
                     String filePath = attachmentConfigService.getBaseStoreDir() + a.getStorageRelativePath();
