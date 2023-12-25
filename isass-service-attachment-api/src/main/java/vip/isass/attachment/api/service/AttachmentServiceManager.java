@@ -202,8 +202,8 @@ public class AttachmentServiceManager implements IAttachmentService {
     }
 
     @Override
-    public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
-        return apply(services, s -> s.upload(bizType, bizId, multipartFile));
+    public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
+        return apply(services, s -> s.upload(bizType, bizId, fileName, multipartFile));
     }
 
     @Override

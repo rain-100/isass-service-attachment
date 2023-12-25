@@ -215,8 +215,8 @@ public class AttachmentFeignService implements IAttachmentService, ApiService {
     private AttachmentConfigService attachmentConfigService;
 
     @Override
-    public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
-        return attachmentFeignClient.upload(bizType, bizId, multipartFile).dataIfSuccessOrException();
+    public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
+        return attachmentFeignClient.upload(bizType, bizId, fileName, multipartFile).dataIfSuccessOrException();
     }
 
     @Override

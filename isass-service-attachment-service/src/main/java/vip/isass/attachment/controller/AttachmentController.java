@@ -219,8 +219,9 @@ public class AttachmentController implements IController<Attachment> {
     @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
     public Resp<Attachment> uploadFile(@RequestParam(required = false) String bizType,
                                        @RequestParam(required = false) String bizId,
+                                       @RequestParam(required = false) String fileName,
                                        @ModelAttribute MultipartFile multipartFile) {
-        Attachment attachment = attachmentService.upload(bizType, bizId, multipartFile);
+        Attachment attachment = attachmentService.upload(bizType, bizId, fileName, multipartFile);
         return Resp.bizSuccess(attachment);
     }
 

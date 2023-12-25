@@ -198,6 +198,7 @@ public interface AttachmentFeignClient {
     @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
     Resp<Attachment> upload(@RequestParam(required = false) String bizType,
                             @RequestParam(required = false) String bizId,
+                            @RequestParam(required = false) String fileName,
                             @RequestPart MultipartFile multipartFile);
 
     @GetMapping(value = "/attachment-service/download/{attachmentId}")

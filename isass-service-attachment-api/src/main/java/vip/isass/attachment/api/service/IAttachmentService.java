@@ -187,7 +187,7 @@ public interface IAttachmentService extends ApiService {
 
     // region upload
 
-    Attachment upload(String bizType, String bizId, MultipartFile multipartFile);
+    Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile);
 
     List<String> uploadZip(MultipartFile multipartFile);
 

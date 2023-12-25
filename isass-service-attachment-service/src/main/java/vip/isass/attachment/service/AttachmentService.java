@@ -199,12 +199,10 @@ import vip.isass.attachment.api.service.IAttachmentService;
 import vip.isass.attachment.db.repository.AttachmentMpRepository;
 import vip.isass.attachment.db.v1.repository.V1AttachmentMpRepository;
 import vip.isass.attachment.v1.service.V1AttachmentService;
-import vip.isass.core.sequence.impl.LongSequence;
 import vip.isass.core.support.LocalDateTimeUtil;
 import vip.isass.core.support.api.ApiOrder;
 
 import javax.annotation.Resource;
-import java.beans.Transient;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -251,8 +249,8 @@ public class AttachmentService implements IAttachmentService {
     }
 
     @SneakyThrows
-    public Attachment upload(String bizType, String bizId, MultipartFile multipartFile) {
-        String originalFilename = multipartFile.getOriginalFilename();
+    public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
+        String originalFilename = StrUtil.isBlank(fileName) ? multipartFile.getOriginalFilename() : fileName;
         return upload(originalFilename,
                 bizType,
                 bizId,
