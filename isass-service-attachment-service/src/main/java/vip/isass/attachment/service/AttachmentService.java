@@ -179,6 +179,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ZipUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import com.baomidou.lock.annotation.Lock4j;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -239,6 +240,9 @@ public class AttachmentService implements IAttachmentService {
 
     @Resource
     private AttachmentConfigService attachmentConfigService;
+
+    @Resource
+    private AttachmentService attachmentService;
 
     private String getNowDateDirPath() {
         LocalDateTime now = LocalDateTimeUtil.now();
@@ -429,25 +433,23 @@ public class AttachmentService implements IAttachmentService {
 
         // 如果压缩包记录大于1条，则把旧的删除
         if (attachments.size() > 1) {
-            attachments.sort(Comparator.comparing(Attachment::getModifyTime));
-            System.out.println(attachments.size());
-            List<Attachment> tobeDeleteAttachments = new ArrayList<>(attachments.size() - 1);
-            for (int i = 0; i < attachments.size() - 1; i++) {
-                System.out.println(i);
-                tobeDeleteAttachments.add(attachments.get(i));
-            }
-            v1AttachmentService.deleteByIds(tobeDeleteAttachments.stream()
-                    .map(Attachment::getId)
-                    .collect(Collectors.toList()));
-            tobeDeleteAttachments.forEach(a ->
-                    new File(attachmentConfigService.getBaseStoreDir() + a.getStorageRelativePath()).delete());
-            return downloadAttachment(attachments.get(attachments.size() - 1));
+            return attachmentService.deleteDuplicatePackFilesAndDownload(req);
         }
 
+        return attachmentService.createPackAndDownload(req);
+
+    }
+
+    @Lock4j(name = "atta:createPack", keys = "#req.bizId", acquireTimeout = 30_000, expire = 60_000)
+    public ResponseEntity<org.springframework.core.io.Resource> createPackAndDownload(DownloadPackReq req) {
         // 收集附件列表，创建压缩包
-        attachments = v1AttachmentService.findByCriteria(new AttachmentCriteria()
+        List<Attachment> attachments = v1AttachmentService.findByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME)
                 .setIdIn(req.getAttachmentIds().stream().filter(StrUtil::isNotBlank).collect(Collectors.toSet())));
+        if (attachments.size() == 1) {
+            return downloadAttachment(attachments.get(0));
+        }
+
         if (attachments.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
@@ -480,6 +482,40 @@ public class AttachmentService implements IAttachmentService {
                 destFile -> FileUtil.move(zipFile, destFile, false));
         FileUtil.del(tempBaseDir);
         return downloadAttachment(zipFileAttachment);
+    }
+
+    /**
+     * 删除重复的压缩包
+     *
+     * @param req 打包下载请求
+     */
+    @Lock4j(name = "atta:deleteDuplicatePack", keys = "#req.bizId", acquireTimeout = 3_000, expire = 30_000)
+    public ResponseEntity<org.springframework.core.io.Resource> deleteDuplicatePackFilesAndDownload(DownloadPackReq req) {
+        List<Attachment> attachments = v1AttachmentService.findByCriteria(new AttachmentCriteria()
+                .setSelectColumns(Attachment.ID, Attachment.STORAGE_RELATIVE_PATH,
+                        Attachment.ORIGINAL_FILE_NAME, Attachment.MODIFY_TIME)
+                .setBizType(req.getBizType())
+                .setBizId(req.getBizId()));
+        if (attachments.size() == 1) {
+            return downloadAttachment(attachments.get(0));
+        }
+
+        if (attachments.size() > 1) {
+            attachments.sort(Comparator.comparing(Attachment::getModifyTime));
+            List<Attachment> tobeDeleteAttachments = new ArrayList<>(attachments.size() - 1);
+            for (int i = 0; i < attachments.size() - 1; i++) {
+                System.out.println(i);
+                tobeDeleteAttachments.add(attachments.get(i));
+            }
+            v1AttachmentService.deleteByIds(tobeDeleteAttachments.stream()
+                    .map(Attachment::getId)
+                    .collect(Collectors.toList()));
+            tobeDeleteAttachments.forEach(a ->
+                    new File(attachmentConfigService.getBaseStoreDir() + a.getStorageRelativePath()).delete());
+            return downloadAttachment(attachments.get(attachments.size() - 1));
+        }
+
+        throw new RuntimeException("删除重复压缩包逻辑与预期不一致，请审查代码");
     }
 
     @Override
