@@ -1,2 +1,0 @@
-ALTER TABLE att_icon ADD width INT NOT NULL DEFAULT 0 COMMENT '宽度(px)';
-ALTER TABLE att_icon ADD height INT NOT NULL DEFAULT 0 COMMENT '高度(px)';
