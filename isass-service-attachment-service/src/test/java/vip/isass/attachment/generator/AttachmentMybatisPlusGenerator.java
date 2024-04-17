@@ -192,7 +192,8 @@ public class AttachmentMybatisPlusGenerator {
                 .setControllerPrefix("/attachment-service")
                 //                .setExcludeTables(new String[]{"flyway_schema_history"})
                 .setIncludeTables(new String[]{
-                        "att_icon"
+                        "att_icon",
+                        "att_icon_group"
                 });
 
         V2MybatisPlusGenerator.generate(meta);

@@ -290,6 +290,202 @@ public class V2IconGroupCriteria
 
     // endregion
 
+    // region bizType
+
+    @Transient
+    @ApiModelProperty("业务类型")
+    public String getBizType() {
+        return getEquals(V2IconGroup.BIZ_TYPE, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconGroupCriteria setBizType(String bizType) {
+        return equals(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizType);
+    }
+
+    public V2IconGroupCriteria setOrBizType(String orBizType) {
+        return orEquals(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, orBizType);
+    }
+
+    public V2IconGroupCriteria setBizTypeNotEqual(String bizTypeNotEqual) {
+        return notEquals(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypeNotEqual);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeNotEqual(String orBizTypeNotEqual) {
+        return orNotEquals(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, orBizTypeNotEqual);
+    }
+
+    public V2IconGroupCriteria setBizTypeIn(Collection<String> bizTypes) {
+        return in(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypes);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeIn(Collection<String> bizTypes) {
+        return orIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypes);
+    }
+
+    public V2IconGroupCriteria setBizTypeNotIn(Collection<String> bizTypes) {
+        return notIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypes);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeNotIn(Collection<String> bizTypes) {
+        return orNotIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypes);
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setBizTypeIn(String... bizTypes) {
+        return in(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, CollUtil.newArrayList(bizTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setOrBizTypeIn(String... bizTypes) {
+        return orIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, CollUtil.newArrayList(bizTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setBizTypeNotIn(String... bizTypes) {
+        return notIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, CollUtil.newArrayList(bizTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setOrBizTypeNotIn(String... bizTypes) {
+        return orNotIn(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, CollUtil.newArrayList(bizTypes));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2IconGroupCriteria setBizTypeLike(String bizTypeLike) {
+        return like(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypeLike);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeLike(String orBizTypeLike) {
+        return orLike(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, orBizTypeLike);
+    }
+
+    public V2IconGroupCriteria setBizTypeNotLike(String bizTypeNotLike) {
+        return notLike(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypeNotLike);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeNotLike(String orBizTypeNotLike) {
+        return orNotLike(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, orBizTypeNotLike);
+    }
+
+    public V2IconGroupCriteria setBizTypeStartWith(String bizTypeStartWith) {
+        return startWith(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, bizTypeStartWith);
+    }
+
+    public V2IconGroupCriteria setOrBizTypeStartWith(String orBizTypeStartWith) {
+        return orStartWith(V2IconGroup.BIZ_TYPE, V2IconGroup.BIZ_TYPE_COLUMN_NAME, orBizTypeStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region groupType
+
+    @Transient
+    @ApiModelProperty("组类型[枚举--1:PUBLIC:公开;2:FAVORITE:收藏;3:CUSTOM:自定义;4:CREATION:创作]")
+    public Integer getGroupType() {
+        return getEquals(V2IconGroup.GROUP_TYPE, Integer.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconGroupCriteria setGroupType(Integer groupType) {
+        return equals(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupType);
+    }
+
+    public V2IconGroupCriteria setOrGroupType(Integer orGroupType) {
+        return orEquals(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupType);
+    }
+
+    public V2IconGroupCriteria setGroupTypeNotEqual(Integer groupTypeNotEqual) {
+        return notEquals(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypeNotEqual);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeNotEqual(Integer orGroupTypeNotEqual) {
+        return orNotEquals(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupTypeNotEqual);
+    }
+
+    public V2IconGroupCriteria setGroupTypeIn(Collection<Integer> groupTypes) {
+        return in(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypes);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeIn(Collection<Integer> groupTypes) {
+        return orIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypes);
+    }
+
+    public V2IconGroupCriteria setGroupTypeNotIn(Collection<Integer> groupTypes) {
+        return notIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypes);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeNotIn(Collection<Integer> groupTypes) {
+        return orNotIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypes);
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setGroupTypeIn(Integer... groupTypes) {
+        return in(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, CollUtil.newArrayList(groupTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setOrGroupTypeIn(Integer... groupTypes) {
+        return orIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, CollUtil.newArrayList(groupTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setGroupTypeNotIn(Integer... groupTypes) {
+        return notIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, CollUtil.newArrayList(groupTypes));
+    }
+
+    @JsonIgnore
+    public V2IconGroupCriteria setOrGroupTypeNotIn(Integer... groupTypes) {
+        return orNotIn(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, CollUtil.newArrayList(groupTypes));
+    }
+
+    // endregion
+
+    // region 数字类型字段拥有的条件
+
+    public V2IconGroupCriteria setGroupTypeLessThan(Integer groupTypeLessThan) {
+        return lessThan(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypeLessThan);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeLessThan(Integer orGroupTypeLessThan) {
+        return orLessThan(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupTypeLessThan);
+    }
+
+    public V2IconGroupCriteria setGroupTypeLessThanEqual(Integer groupTypeLessThanEqual) {
+        return lessThanEqual(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypeLessThanEqual);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeLessThanEqual(Integer orGroupTypeLessThanEqual) {
+        return orLessThanEqual(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupTypeLessThanEqual);
+    }
+
+    public V2IconGroupCriteria setGroupTypeGreaterThan(Integer groupTypeGreaterThan) {
+        return greaterThan(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypeGreaterThan);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeGreaterThan(Integer orGroupTypeGreaterThan) {
+        return orGreaterThan(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupTypeGreaterThan);
+    }
+
+    public V2IconGroupCriteria setGroupTypeGreaterThanEqual(Integer groupTypeGreaterThanEqual) {
+        return greaterThanEqual(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, groupTypeGreaterThanEqual);
+    }
+
+    public V2IconGroupCriteria setOrGroupTypeGreaterThanEqual(Integer orGroupTypeGreaterThanEqual) {
+        return orGreaterThanEqual(V2IconGroup.GROUP_TYPE, V2IconGroup.GROUP_TYPE_COLUMN_NAME, orGroupTypeGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
     // region remark
 
     @Transient

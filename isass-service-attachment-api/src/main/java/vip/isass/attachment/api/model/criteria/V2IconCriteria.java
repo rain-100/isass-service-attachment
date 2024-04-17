@@ -290,6 +290,100 @@ public class V2IconCriteria
 
     // endregion
 
+    // region keyword
+
+    @Transient
+    @ApiModelProperty("关键字(空格隔开)")
+    public String getKeyword() {
+        return getEquals(V2Icon.KEYWORD, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconCriteria setKeyword(String keyword) {
+        return equals(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keyword);
+    }
+
+    public V2IconCriteria setOrKeyword(String orKeyword) {
+        return orEquals(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, orKeyword);
+    }
+
+    public V2IconCriteria setKeywordNotEqual(String keywordNotEqual) {
+        return notEquals(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywordNotEqual);
+    }
+
+    public V2IconCriteria setOrKeywordNotEqual(String orKeywordNotEqual) {
+        return orNotEquals(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, orKeywordNotEqual);
+    }
+
+    public V2IconCriteria setKeywordIn(Collection<String> keywords) {
+        return in(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywords);
+    }
+
+    public V2IconCriteria setOrKeywordIn(Collection<String> keywords) {
+        return orIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywords);
+    }
+
+    public V2IconCriteria setKeywordNotIn(Collection<String> keywords) {
+        return notIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywords);
+    }
+
+    public V2IconCriteria setOrKeywordNotIn(Collection<String> keywords) {
+        return orNotIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywords);
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setKeywordIn(String... keywords) {
+        return in(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, CollUtil.newArrayList(keywords));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrKeywordIn(String... keywords) {
+        return orIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, CollUtil.newArrayList(keywords));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setKeywordNotIn(String... keywords) {
+        return notIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, CollUtil.newArrayList(keywords));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrKeywordNotIn(String... keywords) {
+        return orNotIn(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, CollUtil.newArrayList(keywords));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2IconCriteria setKeywordLike(String keywordLike) {
+        return like(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywordLike);
+    }
+
+    public V2IconCriteria setOrKeywordLike(String orKeywordLike) {
+        return orLike(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, orKeywordLike);
+    }
+
+    public V2IconCriteria setKeywordNotLike(String keywordNotLike) {
+        return notLike(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywordNotLike);
+    }
+
+    public V2IconCriteria setOrKeywordNotLike(String orKeywordNotLike) {
+        return orNotLike(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, orKeywordNotLike);
+    }
+
+    public V2IconCriteria setKeywordStartWith(String keywordStartWith) {
+        return startWith(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, keywordStartWith);
+    }
+
+    public V2IconCriteria setOrKeywordStartWith(String orKeywordStartWith) {
+        return orStartWith(V2Icon.KEYWORD, V2Icon.KEYWORD_COLUMN_NAME, orKeywordStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
     // region iconUrl
 
     @Transient
@@ -480,6 +574,100 @@ public class V2IconCriteria
 
     public V2IconCriteria setOrIconGroupIdGreaterThanEqual(Long orIconGroupIdGreaterThanEqual) {
         return orGreaterThanEqual(V2Icon.ICON_GROUP_ID, V2Icon.ICON_GROUP_ID_COLUMN_NAME, orIconGroupIdGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region tag
+
+    @Transient
+    @ApiModelProperty("标签")
+    public String getTag() {
+        return getEquals(V2Icon.TAG, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconCriteria setTag(String tag) {
+        return equals(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tag);
+    }
+
+    public V2IconCriteria setOrTag(String orTag) {
+        return orEquals(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, orTag);
+    }
+
+    public V2IconCriteria setTagNotEqual(String tagNotEqual) {
+        return notEquals(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tagNotEqual);
+    }
+
+    public V2IconCriteria setOrTagNotEqual(String orTagNotEqual) {
+        return orNotEquals(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, orTagNotEqual);
+    }
+
+    public V2IconCriteria setTagIn(Collection<String> tags) {
+        return in(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tags);
+    }
+
+    public V2IconCriteria setOrTagIn(Collection<String> tags) {
+        return orIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tags);
+    }
+
+    public V2IconCriteria setTagNotIn(Collection<String> tags) {
+        return notIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tags);
+    }
+
+    public V2IconCriteria setOrTagNotIn(Collection<String> tags) {
+        return orNotIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tags);
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setTagIn(String... tags) {
+        return in(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, CollUtil.newArrayList(tags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrTagIn(String... tags) {
+        return orIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, CollUtil.newArrayList(tags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setTagNotIn(String... tags) {
+        return notIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, CollUtil.newArrayList(tags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrTagNotIn(String... tags) {
+        return orNotIn(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, CollUtil.newArrayList(tags));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2IconCriteria setTagLike(String tagLike) {
+        return like(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tagLike);
+    }
+
+    public V2IconCriteria setOrTagLike(String orTagLike) {
+        return orLike(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, orTagLike);
+    }
+
+    public V2IconCriteria setTagNotLike(String tagNotLike) {
+        return notLike(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tagNotLike);
+    }
+
+    public V2IconCriteria setOrTagNotLike(String orTagNotLike) {
+        return orNotLike(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, orTagNotLike);
+    }
+
+    public V2IconCriteria setTagStartWith(String tagStartWith) {
+        return startWith(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, tagStartWith);
+    }
+
+    public V2IconCriteria setOrTagStartWith(String orTagStartWith) {
+        return orStartWith(V2Icon.TAG, V2Icon.TAG_COLUMN_NAME, orTagStartWith);
     }
 
     // endregion

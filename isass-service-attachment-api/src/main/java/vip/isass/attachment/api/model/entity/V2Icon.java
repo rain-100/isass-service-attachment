@@ -215,11 +215,17 @@ public class V2Icon implements
     public transient static final String ICON_NAME = "iconName";
     public transient static final String ICON_NAME_COLUMN_NAME = "icon_name";
 
+    public transient static final String KEYWORD = "keyword";
+    public transient static final String KEYWORD_COLUMN_NAME = "KEYWORD";
+
     public transient static final String ICON_URL = "iconUrl";
     public transient static final String ICON_URL_COLUMN_NAME = "icon_url";
 
     public transient static final String ICON_GROUP_ID = "iconGroupId";
     public transient static final String ICON_GROUP_ID_COLUMN_NAME = "icon_group_id";
+
+    public transient static final String TAG = "tag";
+    public transient static final String TAG_COLUMN_NAME = "TAG";
 
     public transient static final String ORDER_NUM = "orderNum";
     public transient static final String ORDER_NUM_COLUMN_NAME = "order_num";
@@ -273,6 +279,16 @@ public class V2Icon implements
 
     /**
      * <p>
+     * 关键字(空格隔开)
+     * </p>
+     * 数据库字段名: KEYWORD
+     * 数据库字段类型: varchar(128)
+     */
+    @ApiModelProperty("关键字(空格隔开)")
+    private String keyword;
+
+    /**
+     * <p>
      * 图标url
      * </p>
      * 数据库字段名: icon_url
@@ -291,6 +307,16 @@ public class V2Icon implements
     @ApiModelProperty("图标分组id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long iconGroupId;
+
+    /**
+     * <p>
+     * 标签
+     * </p>
+     * 数据库字段名: TAG
+     * 数据库字段类型: varchar(32)
+     */
+    @ApiModelProperty("标签")
+    private String tag;
 
     /**
      * <p>
@@ -403,8 +429,10 @@ public class V2Icon implements
         IV2IdEntity.super.randomEntity();
         IV2TraceEntity.super.randomEntity();
         setIconName(randomString());
+        setKeyword(randomString());
         setIconUrl(randomString());
         setIconGroupId(randomLong());
+        setTag(randomString());
         setOrderNum(randomInteger());
         setRemark(randomString());
         setWidth(randomInteger());

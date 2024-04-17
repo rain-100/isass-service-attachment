@@ -169,6 +169,9 @@
 
 package vip.isass.attachment.api.model.entity;
 
+import cn.hutool.core.util.RandomUtil;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -213,6 +216,12 @@ public class V2IconGroup implements
     public transient static final String ICON_GROUP_NAME = "iconGroupName";
     public transient static final String ICON_GROUP_NAME_COLUMN_NAME = "icon_group_name";
 
+    public transient static final String BIZ_TYPE = "bizType";
+    public transient static final String BIZ_TYPE_COLUMN_NAME = "BIZ_TYPE";
+
+    public transient static final String GROUP_TYPE = "groupType";
+    public transient static final String GROUP_TYPE_COLUMN_NAME = "GROUP_TYPE";
+
     public transient static final String REMARK = "remark";
     public transient static final String REMARK_COLUMN_NAME = "remark";
 
@@ -253,6 +262,26 @@ public class V2IconGroup implements
      */
     @ApiModelProperty("图标分组名称")
     private String iconGroupName;
+
+    /**
+     * <p>
+     * 业务类型
+     * </p>
+     * 数据库字段名: BIZ_TYPE
+     * 数据库字段类型: varchar(64)
+     */
+    @ApiModelProperty("业务类型")
+    private String bizType;
+
+    /**
+     * <p>
+     * 组类型[枚举--1:PUBLIC:公开;2:FAVORITE:收藏;3:CUSTOM:自定义;4:CREATION:创作]
+     * </p>
+     * 数据库字段名: GROUP_TYPE
+     * 数据库字段类型: tinyint(4)
+     */
+    @ApiModelProperty("组类型[枚举--1:PUBLIC:公开;2:FAVORITE:收藏;3:CUSTOM:自定义;4:CREATION:创作]")
+    private GroupType groupType;
 
     /**
      * <p>
@@ -324,6 +353,52 @@ public class V2IconGroup implements
     @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
+    public enum GroupType {
+
+        PUBLIC(1, "公开"),
+        FAVORITE(2, "收藏"),
+        CUSTOM(3, "自定义"),
+        CREATION(4, "创作");
+
+        private final Integer code;
+
+        @Getter
+        private final String desc;
+
+        GroupType(Integer code, String desc) {
+            this.code = code;
+            this.desc = desc;
+        }
+
+        @JsonValue
+        public Integer getCode() {
+            return code;
+        }
+
+        @JsonCreator
+        public static GroupType parseFromCode(Integer code) {
+            for (GroupType groupType : GroupType.values()) {
+                if (groupType.code.equals(code)) {
+                    return groupType;
+                }
+            }
+            return null;
+        }
+
+        public static GroupType parseFromCodeOrException(Integer code) {
+            GroupType groupType = parseFromCode(code);
+            if (groupType == null) {
+                throw new IllegalArgumentException("不支持的参数：GroupType.code: " + code);
+            }
+            return groupType;
+        }
+
+        public static GroupType random() {
+            return values()[RandomUtil.randomInt(GroupType.values().length)];
+        }
+
+    }
+
     @Override
     @Transient
     public String getIdColumnName() {
@@ -335,6 +410,8 @@ public class V2IconGroup implements
         IV2IdEntity.super.randomEntity();
         IV2TraceEntity.super.randomEntity();
         setIconGroupName(randomString());
+        setBizType(randomString());
+        setGroupType(GroupType.random());
         setRemark(randomString());
         return this;
     }
