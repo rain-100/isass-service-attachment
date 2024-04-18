@@ -230,6 +230,9 @@ public class V2Icon implements
     public transient static final String ORDER_NUM = "orderNum";
     public transient static final String ORDER_NUM_COLUMN_NAME = "order_num";
 
+    public transient static final String SHOW_FLAG = "showFlag";
+    public transient static final String SHOW_FLAG_COLUMN_NAME = "SHOW_FLAG";
+
     public transient static final String REMARK = "remark";
     public transient static final String REMARK_COLUMN_NAME = "remark";
 
@@ -327,6 +330,16 @@ public class V2Icon implements
      */
     @ApiModelProperty("排序")
     private Integer orderNum;
+
+    /**
+     * <p>
+     * 是否显示
+     * </p>
+     * 数据库字段名: SHOW_FLAG
+     * 数据库字段类型: tinyint(1)
+     */
+    @ApiModelProperty("是否显示")
+    private Boolean showFlag;
 
     /**
      * <p>
@@ -434,6 +447,7 @@ public class V2Icon implements
         setIconGroupId(randomLong());
         setTag(randomString());
         setOrderNum(randomInteger());
+        setShowFlag(randomBoolean());
         setRemark(randomString());
         setWidth(randomInteger());
         setHeight(randomInteger());

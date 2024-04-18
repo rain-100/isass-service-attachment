@@ -776,6 +776,72 @@ public class V2IconCriteria
 
     // endregion
 
+    // region showFlag
+
+    @Transient
+    @ApiModelProperty("是否显示")
+    public Boolean getShowFlag() {
+        return getEquals(V2Icon.SHOW_FLAG, Boolean.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2IconCriteria setShowFlag(Boolean showFlag) {
+        return equals(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlag);
+    }
+
+    public V2IconCriteria setOrShowFlag(Boolean orShowFlag) {
+        return orEquals(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, orShowFlag);
+    }
+
+    public V2IconCriteria setShowFlagNotEqual(Boolean showFlagNotEqual) {
+        return notEquals(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlagNotEqual);
+    }
+
+    public V2IconCriteria setOrShowFlagNotEqual(Boolean orShowFlagNotEqual) {
+        return orNotEquals(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, orShowFlagNotEqual);
+    }
+
+    public V2IconCriteria setShowFlagIn(Collection<Boolean> showFlags) {
+        return in(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlags);
+    }
+
+    public V2IconCriteria setOrShowFlagIn(Collection<Boolean> showFlags) {
+        return orIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlags);
+    }
+
+    public V2IconCriteria setShowFlagNotIn(Collection<Boolean> showFlags) {
+        return notIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlags);
+    }
+
+    public V2IconCriteria setOrShowFlagNotIn(Collection<Boolean> showFlags) {
+        return orNotIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, showFlags);
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setShowFlagIn(Boolean... showFlags) {
+        return in(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, CollUtil.newArrayList(showFlags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrShowFlagIn(Boolean... showFlags) {
+        return orIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, CollUtil.newArrayList(showFlags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setShowFlagNotIn(Boolean... showFlags) {
+        return notIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, CollUtil.newArrayList(showFlags));
+    }
+
+    @JsonIgnore
+    public V2IconCriteria setOrShowFlagNotIn(Boolean... showFlags) {
+        return orNotIn(V2Icon.SHOW_FLAG, V2Icon.SHOW_FLAG_COLUMN_NAME, CollUtil.newArrayList(showFlags));
+    }
+
+    // endregion
+
+    // endregion
+
     // region remark
 
     @Transient
