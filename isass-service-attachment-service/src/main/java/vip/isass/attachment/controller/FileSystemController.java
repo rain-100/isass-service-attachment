@@ -8,9 +8,11 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.FileSystemService;
 import vip.isass.core.support.FileUtil;
@@ -25,6 +27,12 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
+
+/**
+ * 文件系统服务
+ * 基于绝对路径
+ */
 @Slf4j
 @RestController
 @Api(tags = "文件系统")
@@ -32,6 +40,15 @@ public class FileSystemController {
 
     @Resource
     private FileSystemService fileSystemService;
+
+    @ApiOperation("文件上传")
+    @PostMapping(value = "/attachment-service/fileSystem/upload/", consumes = MULTIPART_FORM_DATA_VALUE)
+    public Resp<?> uploadFile(@RequestParam("dir") String dir,
+                              @RequestParam(value = "fileName", required = false) String fileName,
+                              @ModelAttribute MultipartFile multipartFile) {
+        fileSystemService.upload(dir, fileName, multipartFile);
+        return Resp.bizSuccess();
+    }
 
     @ApiOperation("获取服务器文件列表")
     @GetMapping("/attachment-service/fileSystem")

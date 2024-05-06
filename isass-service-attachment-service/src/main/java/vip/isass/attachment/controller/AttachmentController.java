@@ -197,7 +197,8 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 /**
  * <p>
- * 附件 controller
+ * 附件(对象存储) controller
+ * 「OSS」Object Storage Service,对象存储服务，没有目录结构
  * </p>
  *
  * @author isass

@@ -180,7 +180,9 @@ import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.vo.FileVo;
+import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.core.support.SystemClock;
 
 import javax.annotation.Resource;
@@ -210,6 +212,9 @@ public class FileSystemService {
     private static ThreadPoolExecutor EXECUTOR;
 
     private Path baseDirPath;
+
+    @Resource
+    private AttachmentConfigService attachmentConfigService;
 
     @Resource
     public void setupBaseDirPath(@Value("${attachment-service.fileSystem.baseDir:/data}") String baseDir) {
@@ -310,6 +315,22 @@ public class FileSystemService {
                 .targetPath(targetPath)
                 .ignoreHidden(ignoreHidden)
                 .build());
+    }
+
+    public void upload(String dir, String fileName, MultipartFile multipartFile) {
+        String originalFilename = StrUtil.isBlank(fileName)
+                ? multipartFile.getOriginalFilename()
+                : fileName;
+        Assert.notBlank(originalFilename, "获取文件名失败，请检查参数");
+        dir = StrUtil.appendIfMissing(dir, "/", "/", "\\");
+        String storePath = baseDirPath.toString() + "/attachment/localStore/" + dir + originalFilename;
+        FileUtil.mkParentDirs(storePath);
+        File dest = new File(storePath);
+        try {
+            multipartFile.transferTo(dest);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
