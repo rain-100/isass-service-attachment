@@ -256,7 +256,11 @@ public class AttachmentFeignService implements IAttachmentService, ApiService {
             LocalDateTime now = LocalDateTimeUtil.now();
             String extName = FileUtil.extName(body.getFilename());
             String fileName = attachmentId + (StrUtil.isBlank(extName) ? "" : "." + extName);
-            String tempFilePath = attachmentConfigService.getTempFileDir() +
+            String tempFilePath = attachmentConfigService.getTempFileDir();
+            if (!StrUtil.endWithAny("/", "\\")) {
+                tempFilePath = tempFilePath + "/";
+            }
+            tempFilePath = tempFilePath +
                     now.getYear() + "/" + now.getMonthValue() + "/" + now.getDayOfMonth() +
                     "/" + fileName;
             log.debug("正在落盘临时文件[{}]", tempFilePath);
