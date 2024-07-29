@@ -200,6 +200,10 @@
         <maven.compiler.target>1.8</maven.compiler.target>
         <maven.compiler.encoding>UTF-8</maven.compiler.encoding>
 
+        <!-- docker image url format:
+        ${docker.registry}/${docker.namespace}/${docker.image-name}:${docker.image-tag} -->
+        <docker.namespace>isass</docker.namespace>
+
         <!-- end build properties -->
 
         <service-name>attachment-service</service-name>
@@ -252,15 +256,15 @@
 
     <distributionManagement>
         <repository>
-            <id>${repository.distribution.releases.id}</id>
-            <name>${repository.distribution.releases.name}</name>
-            <url>${repository.distribution.releases.url}</url>
+            <id>${distribution.releases.id}</id>
+            <name>${distribution.releases.name}</name>
+            <url>${distribution.releases.url}</url>
         </repository>
 
         <snapshotRepository>
-            <id>${repository.distribution.snapshot.id}</id>
-            <name>${repository.distribution.snapshot.name}</name>
-            <url>${repository.distribution.snapshot.url}</url>
+            <id>${distribution.snapshot.id}</id>
+            <name>${distribution.snapshot.name}</name>
+            <url>${distribution.snapshot.url}</url>
         </snapshotRepository>
     </distributionManagement>
 </project>
