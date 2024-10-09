@@ -87,7 +87,7 @@ knife4j:
     enable: false
     username: isass
     password: isass123456!
-
+  enable: true
 feign:
   httpclient:
     connection-timeout: 8000

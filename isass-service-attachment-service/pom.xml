@@ -222,6 +222,11 @@
             <artifactId>super-core-database-dameng</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>super-core-database-kingbase</artifactId>
+        </dependency>
+
         <!-- endregion -->
 
         <!-- region spring 系列 -->
