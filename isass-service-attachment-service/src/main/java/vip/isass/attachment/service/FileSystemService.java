@@ -228,7 +228,7 @@ public class FileSystemService {
             baseDirPath.toFile().mkdirs();
         }
         baseDirPath = baseDirPath.toAbsolutePath().normalize();
-        log.info("fileSystem baseDir is '{}'", baseDirPath);
+        log.info("file system baseDir is '{}'", baseDirPath);
     }
 
     /**

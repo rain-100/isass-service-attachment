@@ -216,7 +216,7 @@ public class FileBrowseService {
             baseDirPath.toFile().mkdirs();
         }
         baseDirPath = baseDirPath.toAbsolutePath().normalize();
-        log.info("fileSystem baseDir is '{}'", baseDirPath);
+        log.info("file browser baseDir is '{}'", baseDirPath);
     }
 
     /**
