@@ -41,7 +41,7 @@ public class FileBrowseController {
         return Resp.bizSuccess(fileBrowseService.findFiles(referenceFile, path));
     }
 
-    @ApiOperation("预览服务器文件")
+    @ApiOperation("下载文件")
     @GetMapping("/attachment-service/fileBrowse/**")
     public ResponseEntity<FileSystemResource> previewFile(HttpServletRequest request) throws Exception {
         String path = request.getRequestURI();
@@ -55,7 +55,6 @@ public class FileBrowseController {
 
         // 处理+号
         path = StrUtil.replace(path, "RjiaR", "+");
-
 
         org.springframework.core.io.Resource resource = fileBrowseService.getFileResource(path);
 

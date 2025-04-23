@@ -56,7 +56,7 @@ public class FileSystemController {
         return Resp.bizSuccess(fileSystemService.findSystemFiles(path));
     }
 
-    @ApiOperation("下载服务器文件")
+    @ApiOperation(value = "下载服务器文件", notes = "因可以访问服务器所有文件，存在安全风险，请尽量别用，使用\"文件浏览\"-\"下载文件\"代替")
     @GetMapping("/attachment-service/fileSystem/**")
     public ResponseEntity<FileSystemResource> getFileResource(HttpServletRequest request) throws Exception {
         String path = request.getRequestURI();
