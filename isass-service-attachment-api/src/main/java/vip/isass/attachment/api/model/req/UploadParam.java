@@ -187,11 +187,23 @@ public class UploadParam {
     @ApiParam("文件名。不填则自动从原始文件提取")
     private String fileName;
 
+    @ApiParam("保存目录参考文件，如果是文件夹，则保存到该目录。如果是文件，则保存到同级目录")
+    private String referenceFile;
+
     @ApiParam("文件落盘时，是否保持文件名不变。在后续需要基于此文件生成其他文件，或与其他相关文件有目录结构要求的场景下使用。例如地图瓦片、三维模型展示等")
     private Boolean keepFileName;
 
     private String bizType;
 
     private String bizId;
+
+    @ApiParam("是否允许秒传。如果允许且服务器已保存有文件，则直接返回该附件实体，其他用于写入文件的参数均无效。如果文件可能需要修改内容时，请勿使用秒传，否则会影响他人上传的文件。默认false")
+    private Boolean allowInstantTransmission;
+
+    @ApiParam("秒传时需要填写文件的 md5")
+    private String md5;
+
+    @ApiParam("秒传时需要填写文件的大小(字节)")
+    private Long fileSize;
 
 }

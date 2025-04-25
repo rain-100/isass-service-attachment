@@ -208,7 +208,8 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -248,14 +249,6 @@ public class AttachmentService implements IAttachmentService {
     @Resource
     private AttachmentService attachmentService;
 
-    private String getNowDateDirPath() {
-        LocalDateTime now = LocalDateTimeUtil.now();
-        return "/" + now.getYear() +
-                "/" + now.getMonthValue() +
-                "/" + now.getDayOfMonth() +
-                "/";
-    }
-
     @SneakyThrows
     public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
         return uploadByParam(UploadParam.builder()
@@ -287,27 +280,39 @@ public class AttachmentService implements IAttachmentService {
      */
     private Attachment upload(UploadParam uploadParam, Consumer<File> writeFileProcessor) {
         Assert.notNull(uploadParam.getFileName(), "fileName 必填");
-        String extName = FileNameUtil.extName(uploadParam.getFileName());
-        String uuid = IdUtil.fastSimpleUUID();
-        String nowDateDirPath = getNowDateDirPath();
-        String storageRelativePath;
-        String fileName;
-        String fileUrl;
-        Attachment attachment = new Attachment().randomId();
-        if (Boolean.TRUE.equals(uploadParam.getKeepFileName())) {
-            fileName = uploadParam.getFileName();
-            storageRelativePath = nowDateDirPath + attachment.getId() + "/" + fileName;
-            fileUrl = FILE_BROWSE_URL_PREFIX + storageRelativePath;
-        } else {
-            fileName = uuid + (StrUtil.isBlank(extName) ? "" : "." + extName);
-            storageRelativePath = nowDateDirPath + fileName;
-            fileUrl = DOWNLOAD_URL_PREFIX + attachment.getId();
+
+        Attachment attachment = getInstantTransmissionAttachment(uploadParam);
+        if (attachment != null) {
+            return attachment;
         }
 
-        String fileStorePath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
-        FileUtil.mkParentDirs(fileStorePath);
-        File dest = new File(fileStorePath);
+        attachment = new Attachment().randomId();
+
+        // 保存目录
+        String saveDir = attachmentConfigService.getSaveDir(uploadParam);
+        FileUtil.mkdir(saveDir);
+
+        // 文件名
+        String extName = FileNameUtil.extName(uploadParam.getFileName());
+        String fileName = Boolean.TRUE.equals(uploadParam.getKeepFileName())
+                ? uploadParam.getFileName()
+                : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
+
+        // 完整文件路径
+        String fileStorePath = saveDir + "/" + fileName;
+
+        // 写入文件
+        Path path = Paths.get(fileStorePath);
+        File dest = path.toAbsolutePath().toFile();
         writeFileProcessor.accept(dest);
+
+        // 文件相对路径
+        String storageRelativePath = attachmentConfigService.eraseBaseStoreDir(path);
+
+        // 访问连接
+        String fileAccessUrl = Boolean.TRUE.equals(uploadParam.getKeepFileName())
+                ? FILE_BROWSE_URL_PREFIX + storageRelativePath
+                : DOWNLOAD_URL_PREFIX + attachment.getId();
 
         attachment
                 .setBizType(uploadParam.getBizType())
@@ -319,9 +324,22 @@ public class AttachmentService implements IAttachmentService {
                 .setMd5(DigestUtil.md5Hex(dest))
                 .setStorageRelativePath(storageRelativePath)
                 .setStorageMode(1)
-                .setUrl(fileUrl);
+                .setUrl(fileAccessUrl);
         v1AttachmentService.add(attachment);
         return attachment;
+    }
+
+    private Attachment getInstantTransmissionAttachment(UploadParam uploadParam) {
+        if (!Boolean.TRUE.equals(uploadParam.getAllowInstantTransmission())) {
+            return null;
+        }
+
+        Assert.notBlank(uploadParam.getMd5(), "开启秒传功能必需填写 md5");
+        Assert.notNull(uploadParam.getFileSize(), "开启秒传功能必需填写 fileSize");
+
+        return v1AttachmentService.getByCriteria(new AttachmentCriteria()
+                .setMd5(uploadParam.getMd5())
+                .setFileSize(uploadParam.getFileSize()));
     }
 
     @SneakyThrows

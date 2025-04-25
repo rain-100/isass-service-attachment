@@ -3,6 +3,7 @@ package vip.isass.attachment.controller;
 import cn.hutool.core.util.StrUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -35,10 +36,10 @@ public class FileBrowseController {
 
     @ApiOperation("获取文件列表")
     @GetMapping("/attachment-service/fileBrowse")
-    public Resp<List<FileVo>> findSystemFiles(
-            @RequestParam(value = "referenceFile", required = false) String referenceFile,
-            @RequestParam(value = "path", required = false) String path) {
-        return Resp.bizSuccess(fileBrowseService.findFiles(referenceFile, path));
+    public Resp<List<FileVo>> listFiles(
+            @RequestParam(value = "referenceFile", required = false) @ApiParam("参考文件或文件夹。如果是文件夹，则 path 是它的子目录。如果是文件，则 path 是该文件所在目录的子目录") String referenceFile,
+            @RequestParam(value = "path", required = false) @ApiParam("目标文件夹") String path) {
+        return Resp.bizSuccess(fileBrowseService.listFiles(referenceFile, path));
     }
 
     @ApiOperation("下载文件")

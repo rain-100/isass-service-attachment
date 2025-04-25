@@ -170,13 +170,23 @@
 package vip.isass.attachment.api.service;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.CharUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import vip.isass.attachment.api.model.req.UploadParam;
+import vip.isass.core.sequence.impl.LongSequence;
+import vip.isass.core.support.LocalDateTimeUtil;
 
 import javax.annotation.Resource;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
 
 /**
  * @author Rain
@@ -192,10 +202,13 @@ public class AttachmentConfigService {
 
     private String tempFileDir;
 
+    private Path baseStoreDirPath;
+
     @Resource
     private void setBaseStoreDir(@Value("${attachment-service.baseStoreDir:}") String baseStoreDir) {
         this.baseStoreDir = adjustBaseStoreDir(baseStoreDir);
         FileUtil.mkdir(this.baseStoreDir);
+        this.baseStoreDirPath = Paths.get(this.baseStoreDir).toAbsolutePath();
 
         this.cacheFileDir = this.baseStoreDir + "cache/";
         FileUtil.mkdir(this.cacheFileDir);
@@ -218,6 +231,72 @@ public class AttachmentConfigService {
             }
             return FileUtil.normalize(baseStoreDir);
         }
+    }
+
+    public boolean hasPermission(Path absolutePath) {
+        return absolutePath.startsWith(baseStoreDirPath);
+    }
+
+    public boolean hasPermission(String absolutePath) {
+        return hasPermission(Paths.get(absolutePath));
+    }
+
+    public void checkPermission(String absolutePath) {
+        checkPermission(Paths.get(absolutePath));
+    }
+
+    public void checkPermission(Path absolutePath) {
+        Assert.isTrue(hasPermission(absolutePath), "no permission to access this directory");
+    }
+
+    private String getNowDateDirPath() {
+        LocalDateTime now = LocalDateTimeUtil.now();
+        return "/" + now.getYear() +
+                "/" + now.getMonthValue() +
+                "/" + now.getDayOfMonth() +
+                "/";
+    }
+
+    /**
+     * 获取文件需要保存的目录
+     */
+    public String getSaveDir(UploadParam uploadParam) {
+        if (StrUtil.isNotBlank(uploadParam.getReferenceFile())) {
+            String pathStr = baseStoreDir;
+            pathStr += uploadParam.getReferenceFile();
+            Path tempPath = Paths.get(pathStr).toAbsolutePath();
+
+            checkPermission(tempPath);
+            if (Files.exists(tempPath)) {
+                return Files.isDirectory(tempPath)
+                        ? tempPath + "/"
+                        : tempPath.getParent().toString() + "/";
+            }
+
+            if (StrUtil.endWithAny(pathStr, "/", "\\")) {
+                return tempPath + "/";
+            }
+
+            String extName = FileUtil.extName(pathStr);
+            if (StrUtil.isNotBlank(extName)) {
+                // 有扩展名，但是文件不存在
+                return tempPath.getParent().toString() + "/";
+            }
+
+            return tempPath.toString();
+        }
+
+        return Boolean.TRUE.equals(uploadParam.getKeepFileName())
+                ? baseStoreDir + getNowDateDirPath() + LongSequence.get() + "/"
+                : baseStoreDir + getNowDateDirPath();
+    }
+
+    public String eraseBaseStoreDir(Path absolutePath) {
+        return FileUtil.normalize(StrUtil.removePrefix(absolutePath.toAbsolutePath().toString(), baseStoreDirPath.toString()));
+    }
+
+    public String eraseBaseStoreDir(File absoluteFile) {
+        return FileUtil.normalize(StrUtil.removePrefix(absoluteFile.getAbsolutePath(), baseStoreDirPath.toString()));
     }
 
 }

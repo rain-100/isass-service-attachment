@@ -211,18 +211,33 @@ public class FileBrowseService {
     /**
      * 根据参考文件作为基础路径，获取指定文件
      *
-     * @param referenceFile 参考文件或文件夹(相对路径)
-     * @param pathStr       目标文件夹(相对路径)
+     * @param referenceFile 参考文件或文件夹。如果是文件夹，则 path 是它的子目录。如果是文件，则 path 是该文件所在目录的子目录
+     * @param path          目标文件夹
      * @return 文件列表
      */
     @SneakyThrows
-    public List<FileVo> findFiles(String referenceFile, String pathStr) {
-        referenceFile = StrUtil.nullToEmpty(referenceFile);
-        pathStr = StrUtil.nullToEmpty(pathStr);
-        Assert.isFalse(pathStr.startsWith("/") || pathStr.startsWith("\\"), "pathStr must be relative path");
+    public List<FileVo> listFiles(String referenceFile, String path) {
+        // 直接字符串拼接，支持入参以/开始的路径。 path.resolve(xxx)，如果xxx是绝对路径，则返回结果直接变成xxx，而非 path 的子目录，造成文件夹越权
+        String pathStr = baseDirPath.toString();
+        if (StrUtil.isNotBlank(referenceFile)) {
+            pathStr += referenceFile;
+            Path tempPath = Paths.get(pathStr);
+            if (!Files.exists(tempPath)) {
+                return Collections.emptyList();
+            }
 
-        Path resolve = baseDirPath.resolve(referenceFile);
-        Path dirPath = resolve.resolve(pathStr);
+            if (!Files.isDirectory(tempPath)) {
+                pathStr = tempPath.getParent().toString();
+            }
+        }
+
+        if (StrUtil.isNotBlank(path)) {
+            pathStr = pathStr + "/" + path;
+        }
+        Path dirPath = Paths.get(pathStr).toAbsolutePath().normalize();
+
+        attachmentConfigService.checkPermission(dirPath);
+
         if (!Files.isDirectory(dirPath)) {
             return Collections.emptyList();
         }
@@ -234,7 +249,7 @@ public class FileBrowseService {
                 File f = loopPath.toFile();
                 FileVo fileVo = new FileVo()
                         .setName(f.getName())
-                        .setPath(f.getAbsolutePath().replaceAll("\\\\", "/"))
+                        .setPath(attachmentConfigService.eraseBaseStoreDir(f))
                         .setDirectoryFlag(f.isDirectory())
                         .setReadableFlag(f.canRead())
                         .setSymbolicLinkFlag(Files.isSymbolicLink(loopPath))
