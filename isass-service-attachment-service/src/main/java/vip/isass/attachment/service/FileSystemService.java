@@ -213,22 +213,11 @@ public class FileSystemService {
 
     private Path baseDirPath;
 
-    @Resource
     private AttachmentConfigService attachmentConfigService;
 
-    @Resource
-    public void setupBaseDirPath(@Value("${attachment-service.fileSystem.baseDir:/data}") String baseDir) {
-        baseDirPath = Paths.get(baseDir);
-
-        if (Files.exists(baseDirPath)) {
-            Assert.isTrue(Files.isDirectory(baseDirPath),
-                    "config[attachment-service.fileSystem.baseDir]='{}' must be directory, please check",
-                    baseDir);
-        } else {
-            baseDirPath.toFile().mkdirs();
-        }
-        baseDirPath = baseDirPath.toAbsolutePath().normalize();
-        log.info("file system baseDir is '{}'", baseDirPath);
+    public FileSystemService(AttachmentConfigService attachmentConfigService) {
+        this.attachmentConfigService = attachmentConfigService;
+        this.baseDirPath = Paths.get(attachmentConfigService.getBaseStoreDir()).toAbsolutePath();
     }
 
     /**
@@ -263,7 +252,7 @@ public class FileSystemService {
         if (StrUtil.isBlank(pathStr)) {
             path = baseDirPath;
         } else {
-            path = Paths.get(pathStr);
+            path = Paths.get(pathStr).toAbsolutePath().normalize();
             Assert.isTrue(path.startsWith(baseDirPath), "no permission");
         }
 

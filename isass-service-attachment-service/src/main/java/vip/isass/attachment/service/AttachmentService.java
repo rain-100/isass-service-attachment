@@ -195,6 +195,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
+import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.api.service.IAttachmentService;
 import vip.isass.attachment.db.repository.AttachmentMpRepository;
@@ -205,6 +206,7 @@ import vip.isass.core.support.api.ApiOrder;
 
 import javax.annotation.Resource;
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -228,6 +230,8 @@ import java.util.stream.Stream;
 public class AttachmentService implements IAttachmentService {
 
     private static final String DOWNLOAD_URL_PREFIX = "/attachment-service/download/";
+
+    private static final String FILE_BROWSE_URL_PREFIX = "/attachment-service/fileBrowse";
 
     @Resource
     private V1AttachmentService v1AttachmentService;
@@ -254,42 +258,68 @@ public class AttachmentService implements IAttachmentService {
 
     @SneakyThrows
     public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
-        String originalFilename = StrUtil.isBlank(fileName) ? multipartFile.getOriginalFilename() : fileName;
-        return upload(originalFilename,
-                bizType,
-                bizId,
-                f -> {
-                    try {
-                        multipartFile.transferTo(f);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+        return uploadByParam(UploadParam.builder()
+                        .fileName(fileName)
+                        .bizType(bizType)
+                        .bizId(bizId)
+                        .build(),
+                multipartFile);
     }
 
-    private Attachment upload(String originalFilename, String bizType, String bizId, Consumer<File> fileProcessor) {
-        Assert.notNull(originalFilename, "originalFilename 必填");
-        String extName = FileNameUtil.extName(originalFilename);
-        String fileName = IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
-        String storageRelativePath = getNowDateDirPath() + fileName;
+    @SneakyThrows
+    public Attachment uploadByParam(UploadParam uploadParam, MultipartFile multipartFile) {
+        if (StrUtil.isBlank(uploadParam.getFileName())) {
+            uploadParam.setFileName(multipartFile.getOriginalFilename());
+        }
 
-        String storePath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
-        FileUtil.mkParentDirs(storePath);
-        File dest = new File(storePath);
-        fileProcessor.accept(dest);
+        return upload(uploadParam, f -> {
+            try {
+                multipartFile.transferTo(f);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 
+    /**
+     * @param writeFileProcessor file: 等待写入的文件路径
+     * @return 保持成功的附件实体
+     */
+    private Attachment upload(UploadParam uploadParam, Consumer<File> writeFileProcessor) {
+        Assert.notNull(uploadParam.getFileName(), "fileName 必填");
+        String extName = FileNameUtil.extName(uploadParam.getFileName());
+        String uuid = IdUtil.fastSimpleUUID();
+        String nowDateDirPath = getNowDateDirPath();
+        String storageRelativePath;
+        String fileName;
+        String fileUrl;
         Attachment attachment = new Attachment().randomId();
+        if (Boolean.TRUE.equals(uploadParam.getKeepFileName())) {
+            fileName = uploadParam.getFileName();
+            storageRelativePath = nowDateDirPath + attachment.getId() + "/" + fileName;
+            fileUrl = FILE_BROWSE_URL_PREFIX + storageRelativePath;
+        } else {
+            fileName = uuid + (StrUtil.isBlank(extName) ? "" : "." + extName);
+            storageRelativePath = nowDateDirPath + fileName;
+            fileUrl = DOWNLOAD_URL_PREFIX + attachment.getId();
+        }
+
+        String fileStorePath = attachmentConfigService.getBaseStoreDir() + storageRelativePath;
+        FileUtil.mkParentDirs(fileStorePath);
+        File dest = new File(fileStorePath);
+        writeFileProcessor.accept(dest);
+
         attachment
-                .setBizType(bizType)
-                .setBizId(bizId)
-                .setOriginalFileName(originalFilename)
+                .setBizType(uploadParam.getBizType())
+                .setBizId(uploadParam.getBizId())
+                .setOriginalFileName(uploadParam.getFileName())
                 .setExtName(extName)
                 .setFileName(fileName)
                 .setFileSize(dest.length())
                 .setMd5(DigestUtil.md5Hex(dest))
                 .setStorageRelativePath(storageRelativePath)
                 .setStorageMode(1)
-                .setUrl(DOWNLOAD_URL_PREFIX + attachment.getId());
+                .setUrl(fileUrl);
         v1AttachmentService.add(attachment);
         return attachment;
     }
@@ -476,9 +506,11 @@ public class AttachmentService implements IAttachmentService {
 
         ZipUtil.zip(zipFile, StandardCharsets.UTF_8, false, attachmentTempDirFile);
         Attachment zipFileAttachment = upload(
-                zipFile.getName(),
-                req.getBizType(),
-                req.getBizId(),
+                UploadParam.builder()
+                        .fileName(zipFile.getName())
+                        .bizType(req.getBizType())
+                        .bizId(req.getBizId())
+                        .build(),
                 destFile -> FileUtil.move(zipFile, destFile, false));
         FileUtil.del(tempBaseDir);
         return downloadAttachment(zipFileAttachment);

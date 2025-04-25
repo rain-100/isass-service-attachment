@@ -171,6 +171,7 @@ package vip.isass.attachment.controller;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -184,6 +185,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
+import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.service.AttachmentService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.web.IController;
@@ -216,13 +218,25 @@ public class AttachmentController implements IController<Attachment> {
 
     // region upload
 
-    @ApiOperation("附件上传")
+    /**
+     * 使用 uploadFileByParam 代替
+     */
+    @Deprecated
+    @ApiOperation(value = "附件上传", hidden = true)
     @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
     public Resp<Attachment> uploadFile(@RequestParam(required = false) String bizType,
                                        @RequestParam(required = false) String bizId,
                                        @RequestParam(required = false) String fileName,
                                        @ModelAttribute MultipartFile multipartFile) {
         Attachment attachment = attachmentService.upload(bizType, bizId, fileName, multipartFile);
+        return Resp.bizSuccess(attachment);
+    }
+
+    @ApiOperation("附件上传")
+    @PostMapping(value = "/attachment-service/upload/param", consumes = MULTIPART_FORM_DATA_VALUE)
+    public Resp<Attachment> uploadFileByParam(@ModelAttribute UploadParam uploadParam,
+                                              @ModelAttribute @ApiParam(required = true) MultipartFile file) {
+        Attachment attachment = attachmentService.uploadByParam(uploadParam, file);
         return Resp.bizSuccess(attachment);
     }
 

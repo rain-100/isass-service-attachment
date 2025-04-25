@@ -174,7 +174,6 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.vo.FileVo;
@@ -204,19 +203,9 @@ public class FileBrowseService {
     @Resource
     private AttachmentConfigService attachmentConfigService;
 
-    @Resource
-    public void setupBaseDirPath(@Value("${attachment-service.fileSystem.baseDir:/data}") String baseDir) {
-        baseDirPath = Paths.get(baseDir);
-
-        if (Files.exists(baseDirPath)) {
-            Assert.isTrue(Files.isDirectory(baseDirPath),
-                    "config[attachment-service.fileSystem.baseDir]='{}' must be directory, please check",
-                    baseDir);
-        } else {
-            baseDirPath.toFile().mkdirs();
-        }
-        baseDirPath = baseDirPath.toAbsolutePath().normalize();
-        log.info("file browser baseDir is '{}'", baseDirPath);
+    public FileBrowseService(AttachmentConfigService attachmentConfigService) {
+        this.attachmentConfigService = attachmentConfigService;
+        this.baseDirPath = Paths.get(attachmentConfigService.getBaseStoreDir()).toAbsolutePath();
     }
 
     /**
@@ -232,7 +221,8 @@ public class FileBrowseService {
         pathStr = StrUtil.nullToEmpty(pathStr);
         Assert.isFalse(pathStr.startsWith("/") || pathStr.startsWith("\\"), "pathStr must be relative path");
 
-        Path dirPath = Paths.get((baseDirPath + "/" + referenceFile)).resolve(pathStr);
+        Path resolve = baseDirPath.resolve(referenceFile);
+        Path dirPath = resolve.resolve(pathStr);
         if (!Files.isDirectory(dirPath)) {
             return Collections.emptyList();
         }

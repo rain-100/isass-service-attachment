@@ -177,7 +177,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.io.File;
 
 /**
  * @author Rain
@@ -195,29 +194,30 @@ public class AttachmentConfigService {
 
     @Resource
     private void setBaseStoreDir(@Value("${attachment-service.baseStoreDir:}") String baseStoreDir) {
-        if (baseStoreDir.isEmpty()) {
-            baseStoreDir = "/data/attachment/";
-        } else {
-            if (!(baseStoreDir.endsWith(CharUtil.SLASH + "") || baseStoreDir.endsWith(CharUtil.BACKSLASH + ""))) {
-                baseStoreDir = baseStoreDir + "/";
-            }
-        }
-        String absolutePath = FileUtil.getAbsolutePath(baseStoreDir);
-        File baseStoreDirFile = FileUtil.mkdir(absolutePath);
-        this.baseStoreDir = baseStoreDirFile.getAbsolutePath();
+        this.baseStoreDir = adjustBaseStoreDir(baseStoreDir);
+        FileUtil.mkdir(this.baseStoreDir);
 
-        File cacheDirFile = new File(baseStoreDirFile, "cache");
-        FileUtil.mkdir(cacheDirFile);
-        this.cacheFileDir = cacheDirFile.getAbsolutePath();
+        this.cacheFileDir = this.baseStoreDir + "cache/";
+        FileUtil.mkdir(this.cacheFileDir);
 
-        File tempDirFile = new File(baseStoreDirFile, "temp");
-        FileUtil.mkdir(tempDirFile);
-        this.tempFileDir = tempDirFile.getAbsolutePath();
+        this.tempFileDir = this.baseStoreDir + "temp/";
+        FileUtil.mkdir(this.tempFileDir);
 
         log.info("已创建附件存储目录[{}], 缓存目录[{}], 临时文件目录[{}]",
                 this.baseStoreDir,
                 this.cacheFileDir,
                 this.tempFileDir);
+    }
+
+    public static final String adjustBaseStoreDir(String baseStoreDir) {
+        if (baseStoreDir.isEmpty()) {
+            return "/data/attachment/";
+        } else {
+            if (!(baseStoreDir.endsWith(CharUtil.SLASH + "") || baseStoreDir.endsWith(CharUtil.BACKSLASH + ""))) {
+                baseStoreDir = baseStoreDir + "/";
+            }
+            return FileUtil.normalize(baseStoreDir);
+        }
     }
 
 }
