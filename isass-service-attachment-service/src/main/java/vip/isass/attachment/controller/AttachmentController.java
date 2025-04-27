@@ -180,11 +180,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
+import vip.isass.attachment.api.model.req.InstantTransmissionReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.service.AttachmentService;
 import vip.isass.attachment.v1.service.V1AttachmentService;
@@ -237,6 +239,13 @@ public class AttachmentController implements IController<Attachment> {
     public Resp<Attachment> uploadFileByParam(@ModelAttribute UploadParam uploadParam,
                                               @ModelAttribute @ApiParam(required = true) MultipartFile file) {
         Attachment attachment = attachmentService.uploadByParam(uploadParam, file);
+        return Resp.bizSuccess(attachment);
+    }
+
+    @ApiOperation(value = "秒传", notes = "使用秒传，文件会被多人持有。如果后续需要修改此文件内容,请勿使用秒传，否则影响他人使用")
+    @PostMapping(value = "/attachment-service/instantTransmission")
+    public Resp<Attachment> instantTransmission(@RequestBody InstantTransmissionReq req) {
+        Attachment attachment = attachmentService.instantTransmission(req);
         return Resp.bizSuccess(attachment);
     }
 

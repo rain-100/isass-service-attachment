@@ -197,13 +197,4 @@ public class UploadParam {
 
     private String bizId;
 
-    @ApiParam("是否允许秒传。如果允许且服务器已保存有文件，则直接返回该附件实体，其他用于写入文件的参数均无效。如果文件可能需要修改内容时，请勿使用秒传，否则会影响他人上传的文件。默认false")
-    private Boolean allowInstantTransmission;
-
-    @ApiParam("秒传时需要填写文件的 md5")
-    private String md5;
-
-    @ApiParam("秒传时需要填写文件的大小(字节)")
-    private Long fileSize;
-
 }

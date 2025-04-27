@@ -195,6 +195,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
+import vip.isass.attachment.api.model.req.InstantTransmissionReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.api.service.IAttachmentService;
@@ -281,12 +282,7 @@ public class AttachmentService implements IAttachmentService {
     private Attachment upload(UploadParam uploadParam, Consumer<File> writeFileProcessor) {
         Assert.notNull(uploadParam.getFileName(), "fileName 必填");
 
-        Attachment attachment = getInstantTransmissionAttachment(uploadParam);
-        if (attachment != null) {
-            return attachment;
-        }
-
-        attachment = new Attachment().randomId();
+        Attachment attachment = new Attachment().randomId();
 
         // 保存目录
         String saveDir = attachmentConfigService.getSaveDir(uploadParam);
@@ -327,19 +323,6 @@ public class AttachmentService implements IAttachmentService {
                 .setUrl(fileAccessUrl);
         v1AttachmentService.add(attachment);
         return attachment;
-    }
-
-    private Attachment getInstantTransmissionAttachment(UploadParam uploadParam) {
-        if (!Boolean.TRUE.equals(uploadParam.getAllowInstantTransmission())) {
-            return null;
-        }
-
-        Assert.notBlank(uploadParam.getMd5(), "开启秒传功能必需填写 md5");
-        Assert.notNull(uploadParam.getFileSize(), "开启秒传功能必需填写 fileSize");
-
-        return v1AttachmentService.getByCriteria(new AttachmentCriteria()
-                .setMd5(uploadParam.getMd5())
-                .setFileSize(uploadParam.getFileSize()));
     }
 
     @SneakyThrows
@@ -583,4 +566,27 @@ public class AttachmentService implements IAttachmentService {
                 false);
     }
 
+    public Attachment instantTransmission(InstantTransmissionReq req) {
+        Assert.notBlank(req.getFileName(), "fileName 必填");
+        Assert.notBlank(req.getMd5(), "md5 ");
+        Assert.notNull(req.getFileSize(), "fileSize 必填");
+
+        Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
+                .setMd5(req.getMd5())
+                .setFileSize(req.getFileSize()));
+        if (attachment == null) {
+            return null;
+        }
+
+        attachment.setId(null);
+        attachment.setOriginalFileName(req.getFileName());
+        attachment.setCreateUserId(null);
+        attachment.setCreateUserName(null);
+        attachment.setCreateTime(null);
+        attachment.setModifyUserId(null);
+        attachment.setModifyUserName(null);
+        attachment.setModifyTime(null);
+        v1AttachmentService.add(attachment);
+        return attachment;
+    }
 }
