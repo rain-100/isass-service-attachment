@@ -9,6 +9,9 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class FileVo {
 
+    /**
+     * file 的路径
+     */
     private String path;
 
     private String name;

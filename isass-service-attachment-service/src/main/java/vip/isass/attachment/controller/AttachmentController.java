@@ -194,7 +194,6 @@ import vip.isass.core.web.IController;
 import vip.isass.core.web.Resp;
 
 import javax.annotation.Resource;
-import java.io.IOException;
 import java.util.List;
 
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
@@ -251,8 +250,8 @@ public class AttachmentController implements IController<Attachment> {
 
     @ApiOperation("zip压缩文件上传")
     @PostMapping(value = "/attachment-service/upload/zip", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Resp<List<String>> uploadZip(@RequestParam(value = "file") MultipartFile multipartFile) throws IOException {
-        List<String> fileNames = attachmentService.uploadZip(multipartFile);
+    public Resp<List<String>> uploadZip(@ModelAttribute(value = "file") MultipartFile file) {
+        List<String> fileNames = attachmentService.uploadZip(file);
         return Resp.bizSuccess(fileNames);
     }
 

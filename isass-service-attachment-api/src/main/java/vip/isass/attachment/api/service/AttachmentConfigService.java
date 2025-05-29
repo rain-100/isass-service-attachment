@@ -183,7 +183,6 @@ import vip.isass.core.support.LocalDateTimeUtil;
 
 import javax.annotation.Resource;
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
@@ -251,52 +250,28 @@ public class AttachmentConfigService {
 
     private String getNowDateDirPath() {
         LocalDateTime now = LocalDateTimeUtil.now();
-        return "/" + now.getYear() +
-                "/" + now.getMonthValue() +
-                "/" + now.getDayOfMonth() +
-                "/";
+        return now.getYear() + "/" + now.getMonthValue() + "/" + now.getDayOfMonth() + "/";
     }
 
     /**
      * 获取文件需要保存的目录
      */
     public String getSaveDir(UploadParam uploadParam) {
-        if (StrUtil.isNotBlank(uploadParam.getReferenceFile())) {
-            String pathStr = baseStoreDir;
-            pathStr += uploadParam.getReferenceFile();
-            Path tempPath = Paths.get(pathStr).toAbsolutePath();
-
-            checkPermission(tempPath);
-            if (Files.exists(tempPath)) {
-                return Files.isDirectory(tempPath)
-                        ? tempPath + "/"
-                        : tempPath.getParent().toString() + "/";
-            }
-
-            if (StrUtil.endWithAny(pathStr, "/", "\\")) {
-                return tempPath + "/";
-            }
-
-            String extName = FileUtil.extName(pathStr);
-            if (StrUtil.isNotBlank(extName)) {
-                // 有扩展名，但是文件不存在
-                return tempPath.getParent().toString() + "/";
-            }
-
-            return tempPath.toString();
-        }
-
         return Boolean.TRUE.equals(uploadParam.getKeepFileName())
-                ? baseStoreDir + getNowDateDirPath() + LongSequence.get() + "/"
-                : baseStoreDir + getNowDateDirPath();
+                ? getNowDateDirPath() + LongSequence.get() + "/"
+                : getNowDateDirPath();
     }
 
     public String eraseBaseStoreDir(Path absolutePath) {
-        return FileUtil.normalize(StrUtil.removePrefix(absolutePath.toAbsolutePath().toString(), baseStoreDirPath.toString()));
+        return eraseBaseStoreDir(absolutePath.toAbsolutePath().toString());
     }
 
     public String eraseBaseStoreDir(File absoluteFile) {
-        return FileUtil.normalize(StrUtil.removePrefix(absoluteFile.getAbsolutePath(), baseStoreDirPath.toString()));
+        return eraseBaseStoreDir(absoluteFile.getAbsolutePath());
+    }
+
+    public String eraseBaseStoreDir(String absolutePath) {
+        return FileUtil.normalize(StrUtil.removePrefix(absolutePath, baseStoreDirPath.toString()));
     }
 
 }

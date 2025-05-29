@@ -169,6 +169,7 @@
 
 package vip.isass.attachment;
 
+import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.context.ApplicationPidFileWriter;
 import org.springframework.cloud.client.SpringCloudApplication;
@@ -179,6 +180,7 @@ import org.springframework.context.annotation.ComponentScan;
  * 不能等到 core 的 spring.factories 自动加载，避免 spring 先加载了第三方 jar 包的 bean，
  * 使 isass.core 包失效, 第三方的 ConditionalOnMissingBean 也无效
  */
+@EnableFileStorage
 @SpringCloudApplication
 @ComponentScan({"vip.isass.core", "vip.isass.attachment"})
 public class AttachmentApp {
