@@ -348,11 +348,17 @@ public class AttachmentService implements IAttachmentService {
 
         List<String> fileNameList = listFileName(unzipFile);
         fileNameList = fileNameList.stream()
-                .map(file -> FILE_BROWSE_URL_PREFIX +
-                        "/" +
-                        storageRelativePath +
-                        "/" +
-                        file)
+                .map(file -> {
+                    if (file.endsWith("/")) {
+                        return storageRelativePath + "/" + file;
+                    }
+
+                    return FILE_BROWSE_URL_PREFIX +
+                            "/" +
+                            storageRelativePath +
+                            "/" +
+                            file;
+                })
                 .collect(Collectors.toList());
         return fileNameList;
     }
@@ -360,9 +366,12 @@ public class AttachmentService implements IAttachmentService {
     private List<String> listFileName(File file) {
         Assert.notNull(file, "file");
         File[] files = file.listFiles();
-        return ArrayUtil.isEmpty(files)
-                ? Collections.emptyList()
-                : Stream.of(files).filter(File::isFile).map(File::getName).collect(Collectors.toList());
+        if (ArrayUtil.isEmpty(files)) {
+            return Collections.emptyList();
+        }
+        return Stream.of(files)
+                .map(f -> f.getName() + (f.isDirectory() ? "/" : ""))
+                .collect(Collectors.toList());
     }
 
     public AttachmentResourceVo getResource(String attachmentId) {
@@ -441,12 +450,14 @@ public class AttachmentService implements IAttachmentService {
         return getDownloadResponseEntity(resourceVo);
     }
 
-    public ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(@NonNull GetAttachmentReq getAttachmentReq) {
+    public ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(@NonNull GetAttachmentReq
+                                                                                                  getAttachmentReq) {
         AttachmentResourceVo resourceVo = getResource(getAttachmentReq);
         return getDownloadResponseEntity(resourceVo);
     }
 
-    private ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(AttachmentResourceVo resourceVo) {
+    private ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(AttachmentResourceVo
+                                                                                                   resourceVo) {
         if (resourceVo == null) {
             return ResponseEntity.notFound().build();
         }
@@ -463,7 +474,8 @@ public class AttachmentService implements IAttachmentService {
         return bodyBuilder.body(new ByteArrayResource(resourceVo.getData()));
     }
 
-    private ResponseEntity<org.springframework.core.io.Resource> getPreviewResponseEntity(AttachmentResourceVo resourceVo) {
+    private ResponseEntity<org.springframework.core.io.Resource> getPreviewResponseEntity(AttachmentResourceVo
+                                                                                                  resourceVo) {
         if (resourceVo == null) {
             return ResponseEntity.notFound().build();
         }
@@ -595,7 +607,8 @@ public class AttachmentService implements IAttachmentService {
      * @param req 打包下载请求
      */
     @Lock4j(name = "atta:deleteDuplicatePack", keys = "#req.bizId", acquireTimeout = 3_000, expire = 30_000)
-    public ResponseEntity<org.springframework.core.io.Resource> deleteDuplicatePackFilesAndDownload(DownloadPackReq req) {
+    public ResponseEntity<org.springframework.core.io.Resource> deleteDuplicatePackFilesAndDownload(DownloadPackReq
+                                                                                                            req) {
         List<Attachment> attachments = v1AttachmentService.findByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.ID, Attachment.FILE_SIZE, Attachment.ORIGINAL_FILE_NAME,
                         Attachment.STORAGE_RELATIVE_PATH, Attachment.URL, Attachment.MODIFY_TIME)
