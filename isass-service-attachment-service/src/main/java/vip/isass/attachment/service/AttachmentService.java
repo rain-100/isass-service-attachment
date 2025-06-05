@@ -169,6 +169,7 @@
 
 package vip.isass.attachment.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -187,6 +188,8 @@ import org.dromara.x.file.storage.core.Downloader;
 import org.dromara.x.file.storage.core.FileInfo;
 import org.dromara.x.file.storage.core.FileStorageService;
 import org.dromara.x.file.storage.core.get.RemoteFileInfo;
+import org.dromara.x.file.storage.core.platform.FileStorage;
+import org.dromara.x.file.storage.core.platform.LocalPlusFileStorage;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ContentDisposition;
@@ -196,6 +199,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.UploadAttachmentResp;
 import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
@@ -216,6 +220,7 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -239,6 +244,8 @@ public class AttachmentService implements IAttachmentService {
     public static final String DOWNLOAD_URL_PREFIX = "/attachment-service/download/";
 
     public static final String FILE_BROWSE_URL_PREFIX = "/attachment-service/fileBrowse";
+
+    private static LocalPlusFileStorage LOCAL_PLUS_STORAGE = null;
 
     @Resource
     private V1AttachmentService v1AttachmentService;
@@ -269,7 +276,7 @@ public class AttachmentService implements IAttachmentService {
     }
 
     @SneakyThrows
-    public Attachment uploadByParam(UploadParam uploadParam, MultipartFile multipartFile) {
+    public UploadAttachmentResp uploadByParam(UploadParam uploadParam, MultipartFile multipartFile) {
         if (StrUtil.isBlank(uploadParam.getFileName())) {
             uploadParam.setFileName(multipartFile.getOriginalFilename());
         }
@@ -280,13 +287,16 @@ public class AttachmentService implements IAttachmentService {
     /**
      * @return 保持成功的附件实体
      */
-    private Attachment upload(UploadParam uploadParam, Object source) {
+    private UploadAttachmentResp upload(UploadParam uploadParam, Object source) {
+        if (Boolean.TRUE.equals(uploadParam.getAutoUnzip())) {
+            FileStorage fileStorage = fileStorageService.getFileStorage(
+                    StrUtil.blankToDefault(uploadParam.getPlatform(), fileStorageService.getProperties().getDefaultPlatform()));
+            Assert.isTrue(fileStorage instanceof LocalPlusFileStorage, "存储平台不是本地存储，不支持自动解压功能");
+        }
+
         Assert.notNull(uploadParam.getFileName(), "fileName 必填");
 
         Attachment attachment = new Attachment().randomId();
-
-        // 保存目录
-        String saveDir = attachmentConfigService.getSaveDir(uploadParam);
 
         // 文件名
         String extName = FileNameUtil.extName(uploadParam.getFileName());
@@ -294,6 +304,13 @@ public class AttachmentService implements IAttachmentService {
                 ? uploadParam.getFileName()
                 : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
 
+        // 保存目录
+        String saveDir = attachmentConfigService.getSaveDir(uploadParam);
+        if (Boolean.TRUE.equals(uploadParam.getAutoUnzip()) && "zip".equalsIgnoreCase(extName)) {
+            saveDir = saveDir + attachment.getId() + "/";
+        }
+
+        final String dir = saveDir;
         attachment
                 .setBizType(uploadParam.getBizType())
                 .setBizId(uploadParam.getBizId())
@@ -313,7 +330,52 @@ public class AttachmentService implements IAttachmentService {
                 .setAttr(Dict.of("attachment", attachment, "uploadParam", uploadParam))
                 .upload();
 
-        return attachment;
+        // 判断是否需要自动解压
+        if (!Boolean.TRUE.equals(uploadParam.getAutoUnzip())
+                || !"zip".equalsIgnoreCase(extName)) {
+            return BeanUtil.toBean(attachment, UploadAttachmentResp.class);
+        }
+
+        if (LOCAL_PLUS_STORAGE == null) {
+            LOCAL_PLUS_STORAGE = fileStorageService.getFileStorage(
+                    StrUtil.blankToDefault(upload.getPlatform(), fileStorageService.getProperties().getDefaultPlatform()));
+        }
+
+        // 压缩包路径
+        Path zipPath = Paths.get(LOCAL_PLUS_STORAGE.getStoragePath(), upload.getBasePath(), upload.getPath(), upload.getFilename());
+
+        // 解压文件
+        File outFileDir = zipPath.getParent().resolve(FileNameUtil.mainName(saveFileName)).toFile();
+        File unzipFile = zipPath.toFile();
+        try {
+            outFileDir.mkdirs();
+            unzipFile = ZipUtil.unzip(unzipFile, outFileDir);
+        } catch (IllegalArgumentException e) {
+            // 在 windows 压缩的 zip 文件，解压会报错，需要指定 gbk 解压
+            if ("MALFORMED".equals(e.getMessage())) {
+                unzipFile = ZipUtil.unzip(unzipFile, outFileDir, Charset.forName("GBK"));
+            } else {
+                throw e;
+            }
+        }
+
+        List<String> fileNameList = listFileName(unzipFile);
+        fileNameList = fileNameList.stream()
+                .map(file -> {
+                    if (file.endsWith("/")) {
+                        return getPath(dir, file) + "/";
+                    }
+
+                    return getPath(FILE_BROWSE_URL_PREFIX, dir, file);
+                })
+                .collect(Collectors.toList());
+        UploadAttachmentResp resp = BeanUtil.toBean(attachment, UploadAttachmentResp.class);
+        resp.setUnzipFiles(fileNameList);
+        return resp;
+    }
+
+    private static String getPath(String path, String... more) {
+        return Paths.get(path, more).normalize().toString().replaceAll("\\\\", "/");
     }
 
     @SneakyThrows

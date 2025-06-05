@@ -184,6 +184,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.UploadAttachmentResp;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.api.model.req.InstantTransmissionReq;
@@ -235,10 +236,10 @@ public class AttachmentController implements IController<Attachment> {
 
     @ApiOperation("附件上传")
     @PostMapping(value = "/attachment-service/upload/param", consumes = MULTIPART_FORM_DATA_VALUE)
-    public Resp<Attachment> uploadFileByParam(@ModelAttribute UploadParam uploadParam,
-                                              @ModelAttribute @ApiParam(required = true) MultipartFile file) {
-        Attachment attachment = attachmentService.uploadByParam(uploadParam, file);
-        return Resp.bizSuccess(attachment);
+    public Resp<UploadAttachmentResp> uploadFileByParam(@ModelAttribute UploadParam uploadParam,
+                                                        @ModelAttribute @ApiParam(required = true) MultipartFile file) {
+        UploadAttachmentResp resp = attachmentService.uploadByParam(uploadParam, file);
+        return Resp.bizSuccess(resp);
     }
 
     @ApiOperation(value = "秒传", notes = "使用秒传，文件会被多人持有。如果后续需要修改此文件内容,请勿使用秒传，否则影响他人使用")

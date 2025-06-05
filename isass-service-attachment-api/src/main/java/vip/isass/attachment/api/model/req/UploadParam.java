@@ -197,4 +197,7 @@ public class UploadParam {
 
     private String bizId;
 
+    @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip")
+    private Boolean autoUnzip;
+
 }
