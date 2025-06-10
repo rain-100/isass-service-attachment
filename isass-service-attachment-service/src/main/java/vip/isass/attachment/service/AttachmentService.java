@@ -240,31 +240,31 @@ import java.util.stream.Stream;
 @Service
 @Order(ApiOrder.LOCAL_SERVICE)
 public class AttachmentService implements IAttachmentService {
-
+    
     public static final String DOWNLOAD_URL_PREFIX = "/attachment-service/download/";
-
+    
     public static final String FILE_BROWSE_URL_PREFIX = "/attachment-service/fileBrowse";
-
+    
     private static LocalPlusFileStorage LOCAL_PLUS_STORAGE = null;
-
+    
     @Resource
     private V1AttachmentService v1AttachmentService;
-
+    
     @Resource
     private V1AttachmentMpRepository v1MpRepository;
-
+    
     @Resource
     private AttachmentMpRepository mpRepository;
-
+    
     @Resource
     private AttachmentConfigService attachmentConfigService;
-
+    
     @Resource
     private AttachmentService attachmentService;
-
+    
     @Resource
     private FileStorageService fileStorageService;
-
+    
     @SneakyThrows
     public Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile) {
         return uploadByParam(UploadParam.builder()
@@ -274,42 +274,46 @@ public class AttachmentService implements IAttachmentService {
                         .build(),
                 multipartFile);
     }
-
+    
     @SneakyThrows
     public UploadAttachmentResp uploadByParam(UploadParam uploadParam, MultipartFile multipartFile) {
         if (StrUtil.isBlank(uploadParam.getFileName())) {
             uploadParam.setFileName(multipartFile.getOriginalFilename());
         }
-
+        
         return upload(uploadParam, multipartFile);
     }
-
+    
     /**
      * @return 保持成功的附件实体
      */
     private UploadAttachmentResp upload(UploadParam uploadParam, Object source) {
+        String extName = FileNameUtil.extName(uploadParam.getFileName());
+        if (Boolean.TRUE.equals(uploadParam.getAutoUnzip()) && "zip".equalsIgnoreCase(extName)) {
+            uploadParam.setKeepFileName(true);
+        }
+        
         if (Boolean.TRUE.equals(uploadParam.getAutoUnzip())) {
             FileStorage fileStorage = fileStorageService.getFileStorage(
                     StrUtil.blankToDefault(uploadParam.getPlatform(), fileStorageService.getProperties().getDefaultPlatform()));
             Assert.isTrue(fileStorage instanceof LocalPlusFileStorage, "存储平台不是本地存储，不支持自动解压功能");
         }
-
+        
         Assert.notNull(uploadParam.getFileName(), "fileName 必填");
-
+        
         Attachment attachment = new Attachment().randomId();
-
+        
         // 文件名
-        String extName = FileNameUtil.extName(uploadParam.getFileName());
         String saveFileName = Boolean.TRUE.equals(uploadParam.getKeepFileName())
                 ? uploadParam.getFileName()
                 : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
-
+        
         // 保存目录
         String saveDir = attachmentConfigService.getSaveDir(uploadParam);
         if (Boolean.TRUE.equals(uploadParam.getAutoUnzip()) && "zip".equalsIgnoreCase(extName)) {
             saveDir = saveDir + attachment.getId() + "/";
         }
-
+        
         final String dir = saveDir;
         attachment
                 .setBizType(uploadParam.getBizType())
@@ -318,7 +322,7 @@ public class AttachmentService implements IAttachmentService {
                 .setExtName(extName)
                 .setFileName(saveFileName)
                 .setStorageMode(1);
-
+        
         FileInfo upload = fileStorageService
                 .of(source)
                 .setPlatform(StrUtil.isNotBlank(uploadParam.getPlatform()), uploadParam.getPlatform())
@@ -329,23 +333,23 @@ public class AttachmentService implements IAttachmentService {
                 .setHashCalculatorMd5()
                 .setAttr(Dict.of("attachment", attachment, "uploadParam", uploadParam))
                 .upload();
-
+        
         // 判断是否需要自动解压
         if (!Boolean.TRUE.equals(uploadParam.getAutoUnzip())
                 || !"zip".equalsIgnoreCase(extName)) {
             return BeanUtil.toBean(attachment, UploadAttachmentResp.class);
         }
-
+        
         if (LOCAL_PLUS_STORAGE == null) {
             LOCAL_PLUS_STORAGE = fileStorageService.getFileStorage(
                     StrUtil.blankToDefault(upload.getPlatform(), fileStorageService.getProperties().getDefaultPlatform()));
         }
-
+        
         // 压缩包路径
         Path zipPath = Paths.get(LOCAL_PLUS_STORAGE.getStoragePath(), upload.getBasePath(), upload.getPath(), upload.getFilename());
-
+        
         // 解压文件
-        File outFileDir = zipPath.getParent().resolve(FileNameUtil.mainName(saveFileName)).toFile();
+        File outFileDir = zipPath.getParent().toFile();
         File unzipFile = zipPath.toFile();
         try {
             outFileDir.mkdirs();
@@ -358,14 +362,14 @@ public class AttachmentService implements IAttachmentService {
                 throw e;
             }
         }
-
+        
         List<String> fileNameList = listFileName(unzipFile);
         fileNameList = fileNameList.stream()
                 .map(file -> {
                     if (file.endsWith("/")) {
                         return getPath(dir, file) + "/";
                     }
-
+                    
                     return getPath(FILE_BROWSE_URL_PREFIX, dir, file);
                 })
                 .collect(Collectors.toList());
@@ -373,27 +377,27 @@ public class AttachmentService implements IAttachmentService {
         resp.setUnzipFiles(fileNameList);
         return resp;
     }
-
+    
     private static String getPath(String path, String... more) {
         return Paths.get(path, more).normalize().toString().replaceAll("\\\\", "/");
     }
-
+    
     @SneakyThrows
     public List<String> uploadZip(MultipartFile multipartFile) {
         String originalFilename = multipartFile.getOriginalFilename();
         String extName = FileNameUtil.extName(originalFilename);
-
+        
         Assert.isTrue("zip".equalsIgnoreCase(extName), "必须为zip文件");
-
+        
         String fileName = LongSequence.get().toString();
         String dateDir = attachmentConfigService.getSaveDir(UploadParam.builder().build());
         String storageRelativePath = dateDir + fileName;
-
+        
         String absPath = attachmentConfigService.getBaseStoreDir() + storageRelativePath + (StrUtil.isBlank(extName) ? "" : "." + extName);
         FileUtil.mkParentDirs(absPath);
         File dest = Paths.get(absPath).toAbsolutePath().toFile();
         multipartFile.transferTo(dest);
-
+        
         // 解压文件
         File outFileDir = new File(attachmentConfigService.getBaseStoreDir() + storageRelativePath);
         File unzipFile;
@@ -407,14 +411,14 @@ public class AttachmentService implements IAttachmentService {
                 throw e;
             }
         }
-
+        
         List<String> fileNameList = listFileName(unzipFile);
         fileNameList = fileNameList.stream()
                 .map(file -> {
                     if (file.endsWith("/")) {
                         return storageRelativePath + "/" + file;
                     }
-
+                    
                     return FILE_BROWSE_URL_PREFIX +
                             "/" +
                             storageRelativePath +
@@ -424,7 +428,7 @@ public class AttachmentService implements IAttachmentService {
                 .collect(Collectors.toList());
         return fileNameList;
     }
-
+    
     private List<String> listFileName(File file) {
         Assert.notNull(file, "file");
         File[] files = file.listFiles();
@@ -435,7 +439,7 @@ public class AttachmentService implements IAttachmentService {
                 .map(f -> f.getName() + (f.isDirectory() ? "/" : ""))
                 .collect(Collectors.toList());
     }
-
+    
     public AttachmentResourceVo getResource(String attachmentId) {
         Assert.notBlank(attachmentId, "attachmentId 必填");
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
@@ -443,7 +447,7 @@ public class AttachmentService implements IAttachmentService {
                 .setId(attachmentId));
         return getResource(attachment);
     }
-
+    
     public AttachmentResourceVo getResource(Attachment attachment) {
         if (attachment == null) {
             return null;
@@ -453,14 +457,14 @@ public class AttachmentService implements IAttachmentService {
                 .storagePath(attachment.getStorageRelativePath())
                 .build());
     }
-
+    
     public AttachmentResourceVo getResource(@NonNull GetAttachmentReq getAttachmentReq) {
         FileInfo fileInfo = getFileInfo(getAttachmentReq);
         if (fileInfo == null) {
             return null;
         }
         Downloader download = fileStorageService.download(fileInfo);
-
+        
         byte[] bytes = download.bytes();
         if (StrUtil.isBlank(fileInfo.getContentType())) {
             String contentType = fileStorageService.getContentTypeDetect().detect(bytes, fileInfo.getFilename());
@@ -473,11 +477,11 @@ public class AttachmentService implements IAttachmentService {
                 .data(bytes)
                 .build();
     }
-
+    
     public FileInfo getFileInfo(GetAttachmentReq getAttachmentReq) {
         String path = getAttachmentReq.getDirPath();
         String fileName = getAttachmentReq.getFileName();
-
+        
         if (StrUtil.isBlank(fileName)) {
             Assert.notBlank(getAttachmentReq.getStoragePath(), "fileName、storagePath 必填其一");
             path = StrUtil.subBefore(getAttachmentReq.getStoragePath(), "/", true);
@@ -488,42 +492,42 @@ public class AttachmentService implements IAttachmentService {
                 .setPath(path)
                 .setFilename(fileName)
                 .getFile();
-
+        
         if (remoteFileInfo == null) {
             return null;
         }
         return remoteFileInfo.toFileInfo();
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(String filePath) {
         AttachmentResourceVo resourceVo = getResource(GetAttachmentReq.builder()
                 .storagePath(filePath)
                 .build());
         return getDownloadResponseEntity(resourceVo);
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@NonNull String attachmentId) {
         AttachmentResourceVo resourceVo = getResource(attachmentId);
         return getDownloadResponseEntity(resourceVo);
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(Attachment attachment) {
         AttachmentResourceVo resourceVo = getResource(attachment);
         return getDownloadResponseEntity(resourceVo);
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(@NonNull GetAttachmentReq
                                                                                                   getAttachmentReq) {
         AttachmentResourceVo resourceVo = getResource(getAttachmentReq);
         return getDownloadResponseEntity(resourceVo);
     }
-
+    
     private ResponseEntity<org.springframework.core.io.Resource> getDownloadResponseEntity(AttachmentResourceVo
                                                                                                    resourceVo) {
         if (resourceVo == null) {
             return ResponseEntity.notFound().build();
         }
-
+        
         ContentDisposition disposition = ContentDisposition.builder("attachment")
                 .filename(resourceVo.getFileName(), StandardCharsets.UTF_8)
                 .build();
@@ -535,13 +539,13 @@ public class AttachmentService implements IAttachmentService {
         }
         return bodyBuilder.body(new ByteArrayResource(resourceVo.getData()));
     }
-
+    
     private ResponseEntity<org.springframework.core.io.Resource> getPreviewResponseEntity(AttachmentResourceVo
                                                                                                   resourceVo) {
         if (resourceVo == null) {
             return ResponseEntity.notFound().build();
         }
-
+        
         ResponseEntity.BodyBuilder bodyBuilder = ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE,
                         StrUtil.isBlank(resourceVo.getContentType())
@@ -552,17 +556,17 @@ public class AttachmentService implements IAttachmentService {
         }
         return bodyBuilder.body(new ByteArrayResource(resourceVo.getData()));
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(String attachmentId) {
         AttachmentResourceVo resourceVo = getResource(attachmentId);
         return getPreviewResponseEntity(resourceVo);
     }
-
+    
     @Override
     public Integer batchAdd(List<Attachment> entities) {
         return v1AttachmentService.addBatch(entities).size();
     }
-
+    
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(String bizType, String bizId) {
@@ -575,7 +579,7 @@ public class AttachmentService implements IAttachmentService {
         if (attachments.isEmpty()) {
             return;
         }
-
+        
         v1AttachmentService.deleteByIds(attachments.stream().map(Attachment::getId).collect(Collectors.toList()));
         for (Attachment attachment : attachments) {
             if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
@@ -587,7 +591,7 @@ public class AttachmentService implements IAttachmentService {
                             .build()));
         }
     }
-
+    
     public ResponseEntity<org.springframework.core.io.Resource> downloadPack(DownloadPackReq req) {
         Assert.notBlank(req.getBizType(), "bizType 必填");
         Assert.notBlank(req.getBizId(), "bizId 必填");
@@ -603,15 +607,15 @@ public class AttachmentService implements IAttachmentService {
         if (attachments.size() == 1) {
             return getDownloadResponseEntity(attachments.get(0));
         }
-
+        
         // 如果压缩包记录大于1条，则把旧的删除
         if (attachments.size() > 1) {
             return attachmentService.deleteDuplicatePackFilesAndDownload(req);
         }
-
+        
         return attachmentService.createPackAndDownload(req);
     }
-
+    
     @Lock4j(name = "atta:createPack", keys = "#req.bizId", acquireTimeout = 30_000, expire = 60_000)
     public ResponseEntity<org.springframework.core.io.Resource> createPackAndDownload(DownloadPackReq req) {
         // 收集附件列表，创建压缩包
@@ -622,11 +626,11 @@ public class AttachmentService implements IAttachmentService {
         if (attachments.size() == 1) {
             return getDownloadResponseEntity(attachments.get(0));
         }
-
+        
         if (attachments.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-
+        
         // 需要把所有文件复制复制到本地目录进行压缩
         String tempBaseDir = attachmentConfigService.getTempFileDir() +
                 "pack/" + LongSequence.get();
@@ -641,7 +645,7 @@ public class AttachmentService implements IAttachmentService {
                     if (!fileStorageService.exists(fileInfo)) {
                         return false;
                     }
-
+                    
                     Downloader download = fileStorageService.download(fileInfo);
                     download.file(new File(attachmentTempDirFile, a.getOriginalFileName()));
                     return true;
@@ -650,7 +654,7 @@ public class AttachmentService implements IAttachmentService {
         if (fileCount == 0) {
             return ResponseEntity.notFound().build();
         }
-
+        
         ZipUtil.zip(zipFile, StandardCharsets.UTF_8, false, attachmentTempDirFile);
         Attachment zipFileAttachment = upload(
                 UploadParam.builder()
@@ -662,7 +666,7 @@ public class AttachmentService implements IAttachmentService {
         FileUtil.del(tempBaseDir);
         return getDownloadResponseEntity(zipFileAttachment);
     }
-
+    
     /**
      * 删除重复的压缩包
      *
@@ -679,7 +683,7 @@ public class AttachmentService implements IAttachmentService {
         if (attachments.size() == 1) {
             return getDownloadResponseEntity(attachments.get(0));
         }
-
+        
         if (attachments.size() > 1) {
             attachments.sort(Comparator.comparing(Attachment::getModifyTime));
             List<Attachment> tobeDeleteAttachments = new ArrayList<>(attachments.size() - 1);
@@ -693,37 +697,37 @@ public class AttachmentService implements IAttachmentService {
             tobeDeleteAttachments.forEach(a -> fileStorageService.delete(a.getStorageRelativePath()));
             return getDownloadResponseEntity(attachments.get(attachments.size() - 1));
         }
-
+        
         throw new RuntimeException("删除重复压缩包逻辑与预期不一致，请审查代码");
     }
-
+    
     @Override
     public File downloadAsTempFile(String attachmentId) {
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
                 .setSelectColumns(Attachment.STORAGE_RELATIVE_PATH, Attachment.ORIGINAL_FILE_NAME, Attachment.EXT_NAME)
                 .setId(attachmentId));
-
+        
         String dateDir = DateUtil.format(LocalDateTimeUtil.nowDate(), DatePattern.PURE_DATE_FORMAT);
         String fileName = attachmentId + (StrUtil.isBlank(attachment.getExtName()) ? "" : "." + attachment.getExtName());
-
+        
         return FileUtil.copy(
                 attachmentConfigService.getBaseStoreDir() + attachment.getStorageRelativePath(),
                 attachmentConfigService.getTempFileDir() + dateDir + "/" + fileName,
                 false);
     }
-
+    
     public Attachment instantTransmission(InstantTransmissionReq req) {
         Assert.notBlank(req.getFileName(), "fileName 必填");
         Assert.notBlank(req.getMd5(), "md5 ");
         Assert.notNull(req.getFileSize(), "fileSize 必填");
-
+        
         Attachment attachment = v1AttachmentService.getByCriteria(new AttachmentCriteria()
                 .setMd5(req.getMd5())
                 .setFileSize(req.getFileSize()));
         if (attachment == null) {
             return null;
         }
-
+        
         attachment.setId(null);
         attachment.setOriginalFileName(req.getFileName());
         attachment.setBizId(req.getBizId());
