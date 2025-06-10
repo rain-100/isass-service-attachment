@@ -249,7 +249,7 @@ public class AttachmentController implements IController<Attachment> {
         return Resp.bizSuccess(attachment);
     }
 
-    @ApiOperation("zip压缩文件上传")
+    @ApiOperation(value = "zip压缩文件上传", hidden = true)
     @PostMapping(value = "/attachment-service/upload/zip", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Resp<List<String>> uploadZip(@ModelAttribute(value = "file") MultipartFile file) {
         List<String> fileNames = attachmentService.uploadZip(file);
