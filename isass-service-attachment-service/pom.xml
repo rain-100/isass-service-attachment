@@ -227,6 +227,15 @@
             <artifactId>super-core-database-kingbase</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>super-core-database-highgo</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>super-core-database-mybatisplus-highgo</artifactId>
+        </dependency>
         <!-- endregion -->
 
         <!-- region spring 系列 -->
