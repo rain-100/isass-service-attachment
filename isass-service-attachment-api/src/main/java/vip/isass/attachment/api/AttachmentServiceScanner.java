@@ -173,9 +173,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * 当使用单体启动时，把 api 包的上一级的包路径也纳入组件扫描范围
+ * 单体启动：start.mode=monolith
+ * 微服务启动：start.mode=microservice(或者其他非 monolith 值)
+ */
 @Configuration
-@ConditionalOnProperty(value = "start.microservice.enabled", havingValue = "false")
 @ComponentScan(value = {"vip.isass.attachment"})
+@ConditionalOnProperty(value = "start.mode", havingValue = "monolith")
 public class AttachmentServiceScanner {
 
 }

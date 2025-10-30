@@ -44,6 +44,9 @@
 
 ## 开发环境首次启动准备工作
 
+* 单体启动：start.mode=monolith
+* 微服务启动：start.mode=microservice(或者其他非 monolith 值)
+
 ###  idea 设置的 vm 参数
 ``` 
 -Xms512M
@@ -51,8 +54,8 @@
 -XX:MetaspaceSize=512M
 -XX:MaxMetaspaceSize=2048M
 -Dspring.profiles.active=dev-yourname
--Dstart.microservice.enabled=true
 -DWRITE_LOG_TO_FILE=false
+-Dstart.mode=microservice
 -Dspring.cloud.nacos.discovery.enabled=true
 -Dspring.cloud.nacos.discovery.server-addr=http://ip:port
 -Dspring.cloud.nacos.config.enabled=true

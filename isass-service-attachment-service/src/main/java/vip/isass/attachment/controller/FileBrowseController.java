@@ -54,7 +54,7 @@ public class FileBrowseController {
         path = StrUtil.replace(path, "+", "RjiaR");
 
         // url解码
-        path = URLDecoder.decode(path, StandardCharsets.UTF_8.name());
+        path = URLDecoder.decode(path, StandardCharsets.UTF_8);
 
         // 处理+号
         path = StrUtil.replace(path, "RjiaR", "+");
