@@ -168,7 +168,6 @@
 
 package vip.isass.attachment.api.model.req;
 
-import io.swagger.annotations.ApiParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -184,20 +183,32 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class UploadParam {
 
-    @ApiParam("存储平台")
+    /**
+     * 存储平台
+     *
+     */
     private String platform;
 
-    @ApiParam("文件名。不填则自动从原始文件提取")
+    /**
+     * 文件名。不填则自动从原始文件提取
+     *
+     */
     private String fileName;
 
-    @ApiParam("文件落盘时，是否保持文件名不变。在后续需要基于此文件生成其他文件，或与其他相关文件有目录结构要求的场景下使用。例如地图瓦片、三维模型展示等")
+    /**
+     * 文件落盘时，是否保持文件名不变。在后续需要基于此文件生成其他文件，或与其他相关文件有目录结构要求的场景下使用。例如地图瓦片、三维模型展示等
+     *
+     */
     private Boolean keepFileName;
 
     private String bizType;
 
     private String bizId;
 
-    @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip")
+    /**
+     * 如果是压缩包，是否自动解压缩，支持格式：zip
+     *
+     */
     private Boolean autoUnzip;
 
 }

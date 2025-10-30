@@ -176,13 +176,13 @@
     <!-- 父项目信息 -->
     <parent>
         <groupId>vip.isass</groupId>
-        <artifactId>super</artifactId>
-        <version>super.3.4.0-SNAPSHOT</version>
+        <artifactId>isass-framework-parent</artifactId>
+        <version>4.0.0-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment</artifactId>
-    <version>3.4.0-SNAPSHOT</version>
+    <version>4.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -193,12 +193,12 @@
     <properties>
         <!-- start build properties -->
 
-        <java.version>1.8</java.version>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
         <maven.compiler.encoding>UTF-8</maven.compiler.encoding>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
 
         <!-- docker image url format:
         ${docker.registry}/${docker.namespace}/${docker.image-name}:${docker.image-tag} -->
@@ -209,7 +209,7 @@
         <service-name>attachment-service</service-name>
         <service-name-cn>附件管理服务</service-name-cn>
 
-        <isass-service-attachment.version>3.4.0-SNAPSHOT</isass-service-attachment.version>
+        <isass-service-attachment.version>4.0.0-SNAPSHOT</isass-service-attachment.version>
     </properties>
 
     <dependencyManagement>
@@ -227,32 +227,6 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <repositories>
-        <repository>
-            <id>${repository.releases.id}</id>
-            <name>${repository.releases.name}</name>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <url>${repository.releases.url}</url>
-        </repository>
-
-        <repository>
-            <id>${repository.snapshot.id}</id>
-            <name>${repository.snapshot.name}</name>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-            <url>${repository.snapshot.url}</url>
-        </repository>
-    </repositories>
 
     <distributionManagement>
         <repository>

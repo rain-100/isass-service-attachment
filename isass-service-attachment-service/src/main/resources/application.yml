@@ -33,10 +33,6 @@ spring:
   application:
     #应用名称
     name: @service-name@
-  http:
-    encoding:
-      force-response: true
-
   # 限制上传文件的大小
   servlet:
     multipart:
@@ -68,12 +64,15 @@ security:
     secret: FtvTa6nt4vfDFVST
 
 server:
-  max-http-header-size: 10MB
+  servlet:
+    encoding:
+      force-response: true
+  max-http-request-header-size: 10MB
 
 management:
   endpoint:
     env:
-      enabled: true
+      access: read_only
   endpoints:
     web:
       base-path: /${spring.application.name}/actuator
@@ -108,11 +107,30 @@ logging:
         jasyptspringboot:
           EncryptablePropertySourceConverter: error
 
+
 #########################################
 ##########                     ##########
-##########      dev-rain       ##########
+##########       dev-rain      ##########
 ##########                     ##########
 #########################################
 ---
 spring:
-  profiles: dev-rain
+  config:
+    activate:
+      on-profile: dev-rain
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          type: com.zaxxer.hikari.HikariDataSource
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://mysql.dev.pcitech.online:30030/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE&allowPublicKeyRetrieval=true
+          username: root
+          password: 123456
+  data:
+    redis:
+      host: redis.dev.pcitech.online
+      port: 30020
+      password: Suntek@123
+      database: 0
+

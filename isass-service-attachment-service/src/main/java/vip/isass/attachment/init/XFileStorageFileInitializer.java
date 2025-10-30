@@ -168,6 +168,7 @@
 
 package vip.isass.attachment.init;
 
+import jakarta.annotation.Resource;
 import org.dromara.x.file.storage.core.FileStorageService;
 import org.dromara.x.file.storage.core.FileStorageServiceBuilder;
 import org.dromara.x.file.storage.core.platform.FileStorage;
@@ -176,7 +177,6 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 
-import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.concurrent.CopyOnWriteArrayList;
 

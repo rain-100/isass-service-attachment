@@ -73,7 +73,9 @@ spring:
 #########################################
 ---
 spring:
-  profiles: dev
+  config:
+    activate:
+      on-profile: dev
 
   cloud:
     nacos:
@@ -91,7 +93,9 @@ spring:
 #########################################
 ---
 spring:
-  profiles: test
+  config:
+    activate:
+      on-profile: test
 
   cloud:
     nacos:
@@ -109,7 +113,9 @@ spring:
 #########################################
 ---
 spring:
-  profiles: uat
+  config:
+    activate:
+      on-profile: uat
 
   cloud:
     nacos:
@@ -127,7 +133,9 @@ spring:
 #########################################
 ---
 spring:
-  profiles: prod
+  config:
+    activate:
+      on-profile: prod
 
   cloud:
     nacos:
@@ -145,7 +153,9 @@ spring:
 #########################################
 ---
 spring:
-  profiles: mirror
+  config:
+    activate:
+      on-profile: mirror
 
   cloud:
     nacos:

@@ -168,7 +168,6 @@
 
 package vip.isass.attachment.api.model.req;
 
-import io.swagger.annotations.ApiParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -184,13 +183,19 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class InstantTransmissionReq {
 
-    @ApiParam(value = "文件名", required = true)
+    /**
+     * 文件名
+     */
     private String fileName;
 
-    @ApiParam(value = "文件的 md5", required = true)
+    /**
+     * 文件的 md5
+     */
     private String md5;
 
-    @ApiParam(value = "文件的大小(字节)", required = true)
+    /**
+     * 文件的大小(字节)
+     */
     private Long fileSize;
 
     private String bizType;

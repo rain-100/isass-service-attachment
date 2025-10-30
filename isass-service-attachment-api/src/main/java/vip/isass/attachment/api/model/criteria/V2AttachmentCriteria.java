@@ -171,17 +171,15 @@ package vip.isass.attachment.api.model.criteria;
 
 import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModelProperty;
 import vip.isass.attachment.api.model.entity.V2Attachment;
-import vip.isass.core.structure.criteria.IV2Criteria;
-import vip.isass.core.structure.criteria.field.IV2IdCriteria;
-import vip.isass.core.structure.criteria.field.IV2TenantCriteria;
-import vip.isass.core.structure.criteria.field.IV2TraceCriteria;
-import vip.isass.core.structure.criteria.field.IV2VersionCriteria;
-import vip.isass.core.structure.criteria.impl.type.V2FullTypeCriteria;
+import vip.isass.framework.nocode.v2.criteria.IV2Criteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2IdCriteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2TenantCriteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2TraceCriteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2VersionCriteria;
+import vip.isass.framework.nocode.v2.criteria.impl.type.V2FullTypeCriteria;
 
 import java.beans.Transient;
-import java.time.LocalDateTime;
 import java.util.Collection;
 
 /**
@@ -203,7 +201,6 @@ public class V2AttachmentCriteria
     // region originalFileName
 
     @Transient
-    @ApiModelProperty("原始文件名")
     public String getOriginalFileName() {
         return getEquals(V2Attachment.ORIGINAL_FILE_NAME, String.class);
     }
@@ -297,7 +294,6 @@ public class V2AttachmentCriteria
     // region extName
 
     @Transient
-    @ApiModelProperty("扩展名")
     public String getExtName() {
         return getEquals(V2Attachment.EXT_NAME, String.class);
     }
@@ -391,7 +387,6 @@ public class V2AttachmentCriteria
     // region fileName
 
     @Transient
-    @ApiModelProperty("文件名")
     public String getFileName() {
         return getEquals(V2Attachment.FILE_NAME, String.class);
     }
@@ -485,7 +480,6 @@ public class V2AttachmentCriteria
     // region fileSize
 
     @Transient
-    @ApiModelProperty("文件大小")
     public Long getFileSize() {
         return getEquals(V2Attachment.FILE_SIZE, Long.class);
     }
@@ -587,7 +581,6 @@ public class V2AttachmentCriteria
     // region md5
 
     @Transient
-    @ApiModelProperty("md5值")
     public String getMd5() {
         return getEquals(V2Attachment.MD5, String.class);
     }
@@ -681,7 +674,6 @@ public class V2AttachmentCriteria
     // region bizType
 
     @Transient
-    @ApiModelProperty("业务类型")
     public String getBizType() {
         return getEquals(V2Attachment.BIZ_TYPE, String.class);
     }
@@ -775,7 +767,6 @@ public class V2AttachmentCriteria
     // region bizId
 
     @Transient
-    @ApiModelProperty("业务id")
     public String getBizId() {
         return getEquals(V2Attachment.BIZ_ID, String.class);
     }
@@ -869,7 +860,6 @@ public class V2AttachmentCriteria
     // region remark
 
     @Transient
-    @ApiModelProperty("备注")
     public String getRemark() {
         return getEquals(V2Attachment.REMARK, String.class);
     }
@@ -963,7 +953,6 @@ public class V2AttachmentCriteria
     // region storageRelativePath
 
     @Transient
-    @ApiModelProperty("存储相对路径")
     public String getStorageRelativePath() {
         return getEquals(V2Attachment.STORAGE_RELATIVE_PATH, String.class);
     }
@@ -1057,7 +1046,6 @@ public class V2AttachmentCriteria
     // region storageMode
 
     @Transient
-    @ApiModelProperty("存储方式。0为未知")
     public Integer getStorageMode() {
         return getEquals(V2Attachment.STORAGE_MODE, Integer.class);
     }
@@ -1159,7 +1147,6 @@ public class V2AttachmentCriteria
     // region url
 
     @Transient
-    @ApiModelProperty("附件下载url")
     public String getUrl() {
         return getEquals(V2Attachment.URL, String.class);
     }
@@ -1253,7 +1240,6 @@ public class V2AttachmentCriteria
     // region appName
 
     @Transient
-    @ApiModelProperty("应用名(微服务名)")
     public String getAppName() {
         return getEquals(V2Attachment.APP_NAME, String.class);
     }
@@ -1347,7 +1333,6 @@ public class V2AttachmentCriteria
     // region moduleName
 
     @Transient
-    @ApiModelProperty("模块名")
     public String getModuleName() {
         return getEquals(V2Attachment.MODULE_NAME, String.class);
     }

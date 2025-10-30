@@ -169,20 +169,19 @@
 
 package vip.isass.attachment.api.model.entity;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import vip.isass.core.structure.entity.IV2Entity;
-import vip.isass.core.structure.entity.IV2IdEntity;
-import vip.isass.core.structure.entity.IV2LogicDeleteEntity;
-import vip.isass.core.structure.entity.IV2TenantEntity;
-import vip.isass.core.structure.entity.IV2TraceEntity;
-import vip.isass.core.structure.entity.IV2VersionEntity;
+import vip.isass.framework.nocode.v2.entity.IV2Entity;
+import vip.isass.framework.nocode.v2.entity.IV2IdEntity;
+import vip.isass.framework.nocode.v2.entity.IV2LogicDeleteEntity;
+import vip.isass.framework.nocode.v2.entity.IV2TenantEntity;
+import vip.isass.framework.nocode.v2.entity.IV2TraceEntity;
+import vip.isass.framework.nocode.v2.entity.IV2VersionEntity;
 
 import java.beans.Transient;
 import java.time.LocalDateTime;
@@ -200,7 +199,6 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("v2附件")
 public class V2Attachment implements
         IV2IdEntity<String, V2Attachment>,
         IV2VersionEntity<V2Attachment>,
@@ -289,7 +287,6 @@ public class V2Attachment implements
      * 数据库字段名: id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("主键")
     private String id;
 
     /**
@@ -299,7 +296,6 @@ public class V2Attachment implements
      * 数据库字段名: original_file_name
      * 数据库字段类型: varchar(255)
      */
-    @ApiModelProperty("原始文件名")
     private String originalFileName;
 
     /**
@@ -309,7 +305,6 @@ public class V2Attachment implements
      * 数据库字段名: ext_name
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("扩展名")
     private String extName;
 
     /**
@@ -319,7 +314,6 @@ public class V2Attachment implements
      * 数据库字段名: file_name
      * 数据库字段类型: varchar(255)
      */
-    @ApiModelProperty("文件名")
     private String fileName;
 
     /**
@@ -329,7 +323,6 @@ public class V2Attachment implements
      * 数据库字段名: file_size
      * 数据库字段类型: bigint(11)
      */
-    @ApiModelProperty("文件大小")
     private Long fileSize;
 
     /**
@@ -339,7 +332,6 @@ public class V2Attachment implements
      * 数据库字段名: md5
      * 数据库字段类型: char(32)
      */
-    @ApiModelProperty("md5值")
     private String md5;
 
     /**
@@ -349,7 +341,6 @@ public class V2Attachment implements
      * 数据库字段名: biz_type
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("业务类型")
     private String bizType;
 
     /**
@@ -359,7 +350,6 @@ public class V2Attachment implements
      * 数据库字段名: biz_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("业务id")
     private String bizId;
 
     /**
@@ -369,7 +359,6 @@ public class V2Attachment implements
      * 数据库字段名: remark
      * 数据库字段类型: varchar(128)
      */
-    @ApiModelProperty("备注")
     private String remark;
 
     /**
@@ -379,7 +368,6 @@ public class V2Attachment implements
      * 数据库字段名: storage_relative_path
      * 数据库字段类型: varchar(255)
      */
-    @ApiModelProperty("存储相对路径")
     private String storageRelativePath;
 
     /**
@@ -389,7 +377,6 @@ public class V2Attachment implements
      * 数据库字段名: storage_mode
      * 数据库字段类型: tinyint(8)
      */
-    @ApiModelProperty("存储方式。0为未知")
     private Integer storageMode;
 
     /**
@@ -399,7 +386,6 @@ public class V2Attachment implements
      * 数据库字段名: url
      * 数据库字段类型: varchar(512)
      */
-    @ApiModelProperty("附件下载url")
     private String url;
 
     /**
@@ -409,7 +395,6 @@ public class V2Attachment implements
      * 数据库字段名: app_name
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("应用名(微服务名)")
     private String appName;
 
     /**
@@ -419,7 +404,6 @@ public class V2Attachment implements
      * 数据库字段名: module_name
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("模块名")
     private String moduleName;
 
     /**
@@ -429,7 +413,6 @@ public class V2Attachment implements
      * 数据库字段名: tenant_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("租户id")
     private String tenantId;
 
     /**
@@ -439,7 +422,6 @@ public class V2Attachment implements
      * 数据库字段名: version
      * 数据库字段类型: int(11)
      */
-    @ApiModelProperty("版本")
     private Integer version;
 
     /**
@@ -449,7 +431,6 @@ public class V2Attachment implements
      * 数据库字段名: delete_flag
      * 数据库字段类型: tinyint(1)
      */
-    @ApiModelProperty("删除标记")
     private Boolean deleteFlag;
 
     /**
@@ -459,7 +440,6 @@ public class V2Attachment implements
      * 数据库字段名: create_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的 id")
     private String createUserId;
 
     /**
@@ -469,7 +449,6 @@ public class V2Attachment implements
      * 数据库字段名: create_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的用户名")
     private String createUserName;
 
     /**
@@ -479,7 +458,6 @@ public class V2Attachment implements
      * 数据库字段名: create_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("创建时间")
     private LocalDateTime createTime;
 
     /**
@@ -489,7 +467,6 @@ public class V2Attachment implements
      * 数据库字段名: modify_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的 id")
     private String modifyUserId;
 
     /**
@@ -499,7 +476,6 @@ public class V2Attachment implements
      * 数据库字段名: modify_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的用户名")
     private String modifyUserName;
 
     /**
@@ -509,7 +485,6 @@ public class V2Attachment implements
      * 数据库字段名: modify_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
     @Override

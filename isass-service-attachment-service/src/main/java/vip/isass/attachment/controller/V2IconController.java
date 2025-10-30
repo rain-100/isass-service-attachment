@@ -169,17 +169,13 @@
 
 package vip.isass.attachment.controller;
 
-import io.swagger.annotations.Api;
+import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vip.isass.attachment.api.model.criteria.V2IconCriteria;
-import vip.isass.attachment.api.model.entity.V2Icon;
 import vip.isass.attachment.api.service.IV2IconService;
 import vip.isass.attachment.service.V2IconService;
-import vip.isass.core.web.structure.IV2Controller;
 
 /**
  * <p>
@@ -189,13 +185,12 @@ import vip.isass.core.web.structure.IV2Controller;
  * @author isass
  */
 @Slf4j
-@Api(tags = "v2图标")
 @RestController
 @RequestMapping(IV2IconService.URI_FIRST_PART)
-public class V2IconController implements IV2IconService, IV2Controller<V2Icon, V2IconCriteria> {
+public class V2IconController {
 
     @Getter
-    @Autowired
+    @Resource
     private V2IconService service;
 
 }

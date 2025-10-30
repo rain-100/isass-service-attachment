@@ -1,8 +1,8 @@
 package vip.isass.attachment.controller;
 
 import cn.hutool.core.util.StrUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -15,11 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.FileSystemService;
-import vip.isass.core.support.FileUtil;
-import vip.isass.core.web.Resp;
+import vip.isass.framework.common.service.Resp;
+import vip.isass.framework.common.util.FileUtil;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -35,13 +33,14 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
  */
 @Slf4j
 @RestController
-@Api(tags = "文件系统")
 public class FileSystemController {
 
     @Resource
     private FileSystemService fileSystemService;
 
-    @ApiOperation("文件上传")
+    /**
+     * 文件上传
+     */
     @PostMapping(value = "/attachment-service/fileSystem/upload/", consumes = MULTIPART_FORM_DATA_VALUE)
     public Resp<?> uploadFile(@RequestParam("dir") String dir,
                               @RequestParam(value = "fileName", required = false) String fileName,
@@ -50,15 +49,20 @@ public class FileSystemController {
         return Resp.bizSuccess();
     }
 
-    @ApiOperation("获取服务器文件列表")
+    /**
+     * 获取服务器文件列表
+     */
     @GetMapping("/attachment-service/fileSystem")
     public Resp<List<FileVo>> findSystemFiles(@RequestParam(value = "path", required = false) String path) throws IOException {
         return Resp.bizSuccess(fileSystemService.findSystemFiles(path));
     }
 
-    @ApiOperation(value = "下载服务器文件", notes = "因可以访问服务器所有文件，存在安全风险，请尽量别用，使用\"文件浏览\"-\"下载文件\"代替")
+    /**
+     * 下载服务器文件
+     * 因可以访问服务器所有文件，存在安全风险，请尽量别用，使用"文件浏览-下载文件"代替
+     */
     @GetMapping("/attachment-service/fileSystem/**")
-    public ResponseEntity<FileSystemResource> getFileResource(HttpServletRequest request) throws Exception {
+    public ResponseEntity<FileSystemResource> getFileResource(HttpServletRequest request) {
         String path = request.getRequestURI();
         path = path.replace("/attachment-service/fileSystem", "");
 
@@ -66,7 +70,7 @@ public class FileSystemController {
         path = StrUtil.replace(path, "+", "RjiaR");
 
         // url解码
-        path = URLDecoder.decode(path, StandardCharsets.UTF_8.name());
+        path = URLDecoder.decode(path, StandardCharsets.UTF_8);
 
         // 处理+号
         path = StrUtil.replace(path, "RjiaR", "+");
@@ -81,7 +85,9 @@ public class FileSystemController {
                 .body(new FileSystemResource(file));
     }
 
-    @ApiOperation("文件(夹)复制")
+    /**
+     * 文件(夹)复制
+     */
     @PostMapping("/attachment-service/fileSystem/copy")
     public Resp<?> copy(@RequestParam(value = "source") String source,
                         @RequestParam(value = "target") String target,

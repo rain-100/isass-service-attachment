@@ -168,7 +168,6 @@
 
 package vip.isass.attachment.api.model.req;
 
-import io.swagger.annotations.ApiParam;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -184,16 +183,24 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class GetAttachmentReq {
 
-    @ApiParam("原始文件名。非空时将作为下载文件的文件名")
+    /**
+     * 原始文件名。非空时将作为下载文件的文件名
+     */
     private String originalFileName;
 
-    @ApiParam("文件所在目录路径。结合 fileName 使用")
+    /**
+     * 文件所在目录路径。结合 fileName 使用
+     */
     private String dirPath;
 
-    @ApiParam("文件名")
+    /**
+     * 文件名
+     */
     private String fileName;
 
-    @ApiParam("存储路径。如果没有设置 fileName，则使用此字段")
+    /**
+     * 存储路径。如果没有设置 fileName，则使用此字段
+     */
     private String storagePath;
 
 }

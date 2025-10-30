@@ -172,22 +172,21 @@ package vip.isass.attachment.api.service;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
-import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
-import vip.isass.core.support.api.ApiService;
 
 import java.io.File;
 import java.util.List;
 
-public interface IAttachmentService extends ApiService {
+public interface IAttachmentService {
 
-    Integer batchAdd(List<Attachment> entities);
+    Integer batchAdd(List<V2Attachment> entities);
 
     void delete(String bizType, String bizId);
 
     // region upload
 
-    Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile);
+    V2Attachment upload(String bizType, String bizId, String fileName, MultipartFile multipartFile);
 
     List<String> uploadZip(MultipartFile multipartFile);
 

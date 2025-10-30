@@ -169,12 +169,14 @@
 
 package vip.isass.attachment.service;
 
+import cn.hutool.core.date.SystemClock;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.file.PathUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.system.OsInfo;
+import jakarta.annotation.Resource;
 import lombok.Builder;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -183,9 +185,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.api.service.AttachmentConfigService;
-import vip.isass.core.support.SystemClock;
 
-import javax.annotation.Resource;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;

@@ -169,9 +169,8 @@
 
 package vip.isass.attachment.service;
 
-import lombok.Getter;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vip.isass.attachment.api.model.criteria.V2IconCriteria;
@@ -180,10 +179,9 @@ import vip.isass.attachment.api.model.entity.V2Icon;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
 import vip.isass.attachment.api.model.vo.IconVo;
 import vip.isass.attachment.api.service.IV2IconGroupService;
-import vip.isass.attachment.db.repository.V2IconGroupRepository;
-import vip.isass.core.structure.service.IV2LocalService;
+import vip.isass.framework.nocode.v2.repository.IV2Repository;
+import vip.isass.framework.nocode.v2.service.IV2LocalService;
 
-import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -202,26 +200,23 @@ import java.util.stream.Collectors;
 @Service
 public class V2IconGroupService implements IV2IconGroupService, IV2LocalService<V2IconGroup, V2IconGroupCriteria> {
 
-    @Getter
-    @Autowired
-    private V2IconGroupService service;
-
-    @Getter
-    @Autowired
-    private V2IconGroupRepository repository;
-
     @Resource
     private V2IconService v2IconService;
+
+    @Override
+    public IV2Repository<V2IconGroup, V2IconGroupCriteria> getRepository() {
+        return null;
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public Boolean deleteWithIcons(Long iconGroupId) {
         v2IconService.deleteByCriteria(new V2IconCriteria().setIconGroupId(iconGroupId));
-        service.deleteById(iconGroupId);
+        deleteById(iconGroupId);
         return Boolean.TRUE;
     }
 
     public List<IconVo> findAllIconGroupByIconGroup() {
-        List<V2IconGroup> iconGroups = service.findAll();
+        List<V2IconGroup> iconGroups = findAll();
         if (iconGroups.isEmpty()) {
             return Collections.emptyList();
         }

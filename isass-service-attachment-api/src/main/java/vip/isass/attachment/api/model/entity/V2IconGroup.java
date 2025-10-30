@@ -172,17 +172,15 @@ package vip.isass.attachment.api.model.entity;
 import cn.hutool.core.util.RandomUtil;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import vip.isass.core.structure.entity.IV2Entity;
-import vip.isass.core.structure.entity.IV2IdEntity;
-import vip.isass.core.structure.entity.IV2TraceEntity;
+import vip.isass.framework.nocode.v2.entity.IV2Entity;
+import vip.isass.framework.nocode.v2.entity.IV2IdEntity;
+import vip.isass.framework.nocode.v2.entity.IV2TraceEntity;
 
 import java.beans.Transient;
 import java.time.LocalDateTime;
@@ -200,7 +198,6 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("v2图标分组")
 public class V2IconGroup implements
         IV2IdEntity<Long, V2IconGroup>,
         IV2TraceEntity<String, V2IconGroup>,
@@ -250,7 +247,6 @@ public class V2IconGroup implements
      * 数据库字段名: id
      * 数据库字段类型: bigint(20)
      */
-    @ApiModelProperty("主键")
     private Long id;
 
     /**
@@ -260,7 +256,6 @@ public class V2IconGroup implements
      * 数据库字段名: icon_group_name
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("图标分组名称")
     private String iconGroupName;
 
     /**
@@ -270,7 +265,6 @@ public class V2IconGroup implements
      * 数据库字段名: BIZ_TYPE
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("业务类型")
     private String bizType;
 
     /**
@@ -280,7 +274,6 @@ public class V2IconGroup implements
      * 数据库字段名: GROUP_TYPE
      * 数据库字段类型: tinyint(4)
      */
-    @ApiModelProperty("组类型[枚举--1:PUBLIC:公开;2:FAVORITE:收藏;3:CUSTOM:自定义;4:CREATION:创作]")
     private GroupType groupType;
 
     /**
@@ -290,7 +283,6 @@ public class V2IconGroup implements
      * 数据库字段名: remark
      * 数据库字段类型: varchar(256)
      */
-    @ApiModelProperty("备注")
     private String remark;
 
     /**
@@ -300,7 +292,6 @@ public class V2IconGroup implements
      * 数据库字段名: create_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的 id")
     private String createUserId;
 
     /**
@@ -310,7 +301,6 @@ public class V2IconGroup implements
      * 数据库字段名: create_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的用户名")
     private String createUserName;
 
     /**
@@ -320,7 +310,6 @@ public class V2IconGroup implements
      * 数据库字段名: create_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("创建时间")
     private LocalDateTime createTime;
 
     /**
@@ -330,7 +319,6 @@ public class V2IconGroup implements
      * 数据库字段名: modify_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的 id")
     private String modifyUserId;
 
     /**
@@ -340,7 +328,6 @@ public class V2IconGroup implements
      * 数据库字段名: modify_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的用户名")
     private String modifyUserName;
 
     /**
@@ -350,7 +337,6 @@ public class V2IconGroup implements
      * 数据库字段名: modify_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
     public enum GroupType {

@@ -169,22 +169,22 @@
 package vip.isass.attachment.api.model;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import vip.isass.attachment.api.model.entity.Attachment;
+import lombok.experimental.SuperBuilder;
+import vip.isass.attachment.api.model.entity.V2Attachment;
 
 import java.util.List;
 
 @Getter
 @Setter
 @ToString
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class UploadAttachmentResp extends Attachment {
+public class UploadAttachmentResp extends V2Attachment {
 
     /**
      * 解压后的第一级文件列表

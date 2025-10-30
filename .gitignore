@@ -186,3 +186,5 @@ target/
 
 # End of https://www.gitignore.io/api/java,eclipse,intellij,java-web
 rebel.xml
+
+application.pid

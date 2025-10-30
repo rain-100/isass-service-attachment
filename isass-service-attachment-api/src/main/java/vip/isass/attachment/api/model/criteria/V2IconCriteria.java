@@ -171,15 +171,13 @@ package vip.isass.attachment.api.model.criteria;
 
 import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModelProperty;
 import vip.isass.attachment.api.model.entity.V2Icon;
-import vip.isass.core.structure.criteria.IV2Criteria;
-import vip.isass.core.structure.criteria.field.IV2IdCriteria;
-import vip.isass.core.structure.criteria.field.IV2TraceCriteria;
-import vip.isass.core.structure.criteria.impl.type.V2FullTypeCriteria;
+import vip.isass.framework.nocode.v2.criteria.IV2Criteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2IdCriteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2TraceCriteria;
+import vip.isass.framework.nocode.v2.criteria.impl.type.V2FullTypeCriteria;
 
 import java.beans.Transient;
-import java.time.LocalDateTime;
 import java.util.Collection;
 
 /**
@@ -199,7 +197,6 @@ public class V2IconCriteria
     // region iconName
 
     @Transient
-    @ApiModelProperty("图标名称")
     public String getIconName() {
         return getEquals(V2Icon.ICON_NAME, String.class);
     }
@@ -293,7 +290,6 @@ public class V2IconCriteria
     // region keyword
 
     @Transient
-    @ApiModelProperty("关键字(空格隔开)")
     public String getKeyword() {
         return getEquals(V2Icon.KEYWORD, String.class);
     }
@@ -387,7 +383,6 @@ public class V2IconCriteria
     // region iconUrl
 
     @Transient
-    @ApiModelProperty("图标url")
     public String getIconUrl() {
         return getEquals(V2Icon.ICON_URL, String.class);
     }
@@ -481,7 +476,6 @@ public class V2IconCriteria
     // region iconGroupId
 
     @Transient
-    @ApiModelProperty("图标分组id")
     public Long getIconGroupId() {
         return getEquals(V2Icon.ICON_GROUP_ID, Long.class);
     }
@@ -583,7 +577,6 @@ public class V2IconCriteria
     // region tag
 
     @Transient
-    @ApiModelProperty("标签")
     public String getTag() {
         return getEquals(V2Icon.TAG, String.class);
     }
@@ -677,7 +670,6 @@ public class V2IconCriteria
     // region orderNum
 
     @Transient
-    @ApiModelProperty("排序")
     public Integer getOrderNum() {
         return getEquals(V2Icon.ORDER_NUM, Integer.class);
     }
@@ -779,7 +771,6 @@ public class V2IconCriteria
     // region showFlag
 
     @Transient
-    @ApiModelProperty("是否显示")
     public Boolean getShowFlag() {
         return getEquals(V2Icon.SHOW_FLAG, Boolean.class);
     }
@@ -845,7 +836,6 @@ public class V2IconCriteria
     // region remark
 
     @Transient
-    @ApiModelProperty("备注")
     public String getRemark() {
         return getEquals(V2Icon.REMARK, String.class);
     }
@@ -939,7 +929,6 @@ public class V2IconCriteria
     // region width
 
     @Transient
-    @ApiModelProperty("宽度(px)")
     public Integer getWidth() {
         return getEquals(V2Icon.WIDTH, Integer.class);
     }
@@ -1041,7 +1030,6 @@ public class V2IconCriteria
     // region height
 
     @Transient
-    @ApiModelProperty("高度(px)")
     public Integer getHeight() {
         return getEquals(V2Icon.HEIGHT, Integer.class);
     }

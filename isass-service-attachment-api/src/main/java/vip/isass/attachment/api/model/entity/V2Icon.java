@@ -171,17 +171,15 @@ package vip.isass.attachment.api.model.entity;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import vip.isass.core.structure.entity.IV2Entity;
-import vip.isass.core.structure.entity.IV2IdEntity;
-import vip.isass.core.structure.entity.IV2TraceEntity;
+import vip.isass.framework.nocode.v2.entity.IV2Entity;
+import vip.isass.framework.nocode.v2.entity.IV2IdEntity;
+import vip.isass.framework.nocode.v2.entity.IV2TraceEntity;
 
 import java.beans.Transient;
 import java.time.LocalDateTime;
@@ -199,7 +197,6 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel("v2图标")
 public class V2Icon implements
         IV2IdEntity<Long, V2Icon>,
         IV2TraceEntity<String, V2Icon>,
@@ -267,7 +264,6 @@ public class V2Icon implements
      * 数据库字段名: id
      * 数据库字段类型: bigint(20)
      */
-    @ApiModelProperty("主键")
     private Long id;
 
     /**
@@ -277,7 +273,6 @@ public class V2Icon implements
      * 数据库字段名: icon_name
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("图标名称")
     private String iconName;
 
     /**
@@ -287,7 +282,6 @@ public class V2Icon implements
      * 数据库字段名: KEYWORD
      * 数据库字段类型: varchar(128)
      */
-    @ApiModelProperty("关键字(空格隔开)")
     private String keyword;
 
     /**
@@ -297,7 +291,6 @@ public class V2Icon implements
      * 数据库字段名: icon_url
      * 数据库字段类型: varchar(1024)
      */
-    @ApiModelProperty("图标url")
     private String iconUrl;
 
     /**
@@ -307,7 +300,6 @@ public class V2Icon implements
      * 数据库字段名: icon_group_id
      * 数据库字段类型: bigint(20)
      */
-    @ApiModelProperty("图标分组id")
     @JsonSerialize(using = ToStringSerializer.class)
     private Long iconGroupId;
 
@@ -318,7 +310,6 @@ public class V2Icon implements
      * 数据库字段名: TAG
      * 数据库字段类型: varchar(32)
      */
-    @ApiModelProperty("标签")
     private String tag;
 
     /**
@@ -328,7 +319,6 @@ public class V2Icon implements
      * 数据库字段名: order_num
      * 数据库字段类型: int(11)
      */
-    @ApiModelProperty("排序")
     private Integer orderNum;
 
     /**
@@ -338,7 +328,6 @@ public class V2Icon implements
      * 数据库字段名: SHOW_FLAG
      * 数据库字段类型: tinyint(1)
      */
-    @ApiModelProperty("是否显示")
     private Boolean showFlag;
 
     /**
@@ -348,7 +337,6 @@ public class V2Icon implements
      * 数据库字段名: remark
      * 数据库字段类型: varchar(256)
      */
-    @ApiModelProperty("备注")
     private String remark;
 
     /**
@@ -358,7 +346,6 @@ public class V2Icon implements
      * 数据库字段名: create_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的 id")
     private String createUserId;
 
     /**
@@ -368,7 +355,6 @@ public class V2Icon implements
      * 数据库字段名: create_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("创建用户的用户名")
     private String createUserName;
 
     /**
@@ -378,7 +364,6 @@ public class V2Icon implements
      * 数据库字段名: create_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("创建时间")
     private LocalDateTime createTime;
 
     /**
@@ -388,7 +373,6 @@ public class V2Icon implements
      * 数据库字段名: modify_user_id
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的 id")
     private String modifyUserId;
 
     /**
@@ -398,7 +382,6 @@ public class V2Icon implements
      * 数据库字段名: modify_user_name
      * 数据库字段类型: varchar(64)
      */
-    @ApiModelProperty("修改用户的用户名")
     private String modifyUserName;
 
     /**
@@ -408,7 +391,6 @@ public class V2Icon implements
      * 数据库字段名: modify_time
      * 数据库字段类型: timestamp
      */
-    @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
     /**
@@ -418,7 +400,6 @@ public class V2Icon implements
      * 数据库字段名: width
      * 数据库字段类型: int(11)
      */
-    @ApiModelProperty("宽度(px)")
     private Integer width;
 
     /**
@@ -428,7 +409,6 @@ public class V2Icon implements
      * 数据库字段名: height
      * 数据库字段类型: int(11)
      */
-    @ApiModelProperty("高度(px)")
     private Integer height;
 
     @Override

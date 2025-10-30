@@ -175,8 +175,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2IconGroupCriteria;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
-import vip.isass.core.structure.service.IV2Service;
-import vip.isass.core.structure.service.IV2ServiceManager;
+import vip.isass.framework.nocode.v2.service.IV2Service;
+import vip.isass.framework.nocode.v2.service.IV2ServiceManager;
 
 import java.util.List;
 

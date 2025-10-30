@@ -171,15 +171,13 @@ package vip.isass.attachment.api.model.criteria;
 
 import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.annotations.ApiModelProperty;
 import vip.isass.attachment.api.model.entity.V2IconGroup;
-import vip.isass.core.structure.criteria.IV2Criteria;
-import vip.isass.core.structure.criteria.field.IV2IdCriteria;
-import vip.isass.core.structure.criteria.field.IV2TraceCriteria;
-import vip.isass.core.structure.criteria.impl.type.V2FullTypeCriteria;
+import vip.isass.framework.nocode.v2.criteria.IV2Criteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2IdCriteria;
+import vip.isass.framework.nocode.v2.criteria.field.IV2TraceCriteria;
+import vip.isass.framework.nocode.v2.criteria.impl.type.V2FullTypeCriteria;
 
 import java.beans.Transient;
-import java.time.LocalDateTime;
 import java.util.Collection;
 
 /**
@@ -199,7 +197,6 @@ public class V2IconGroupCriteria
     // region iconGroupName
 
     @Transient
-    @ApiModelProperty("图标分组名称")
     public String getIconGroupName() {
         return getEquals(V2IconGroup.ICON_GROUP_NAME, String.class);
     }
@@ -293,7 +290,6 @@ public class V2IconGroupCriteria
     // region bizType
 
     @Transient
-    @ApiModelProperty("业务类型")
     public String getBizType() {
         return getEquals(V2IconGroup.BIZ_TYPE, String.class);
     }
@@ -387,7 +383,6 @@ public class V2IconGroupCriteria
     // region groupType
 
     @Transient
-    @ApiModelProperty("组类型[枚举--1:PUBLIC:公开;2:FAVORITE:收藏;3:CUSTOM:自定义;4:CREATION:创作]")
     public Integer getGroupType() {
         return getEquals(V2IconGroup.GROUP_TYPE, Integer.class);
     }
@@ -489,7 +484,6 @@ public class V2IconGroupCriteria
     // region remark
 
     @Transient
-    @ApiModelProperty("备注")
     public String getRemark() {
         return getEquals(V2IconGroup.REMARK, String.class);
     }

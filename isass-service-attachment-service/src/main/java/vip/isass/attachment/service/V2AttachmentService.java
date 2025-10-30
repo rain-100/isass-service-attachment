@@ -169,15 +169,13 @@
 
 package vip.isass.attachment.service;
 
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.service.IV2AttachmentService;
-import vip.isass.attachment.db.repository.V2AttachmentRepository;
-import vip.isass.core.structure.service.IV2LocalService;
+import vip.isass.framework.nocode.v2.repository.IV2Repository;
+import vip.isass.framework.nocode.v2.service.IV2LocalService;
 
 /**
  * <p>
@@ -190,12 +188,9 @@ import vip.isass.core.structure.service.IV2LocalService;
 @Service
 public class V2AttachmentService implements IV2AttachmentService, IV2LocalService<V2Attachment, V2AttachmentCriteria> {
 
-    @Getter
-    @Autowired
-    private V2AttachmentService service;
-
-    @Getter
-    @Autowired
-    private V2AttachmentRepository repository;
+    @Override
+    public IV2Repository<V2Attachment, V2AttachmentCriteria> getRepository() {
+        return null;
+    }
 
 }

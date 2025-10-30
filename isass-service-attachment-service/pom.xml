@@ -177,12 +177,12 @@
     <parent>
         <groupId>vip.isass</groupId>
         <artifactId>isass-service-attachment</artifactId>
-        <version>3.4.0-SNAPSHOT</version>
+        <version>4.0.0-SNAPSHOT</version>
     </parent>
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment-service</artifactId>
-    <version>3.4.0-SNAPSHOT</version>
+    <version>4.0.0-SNAPSHOT</version>
 
     <dependencies>
         <dependency>
@@ -194,42 +194,32 @@
 
         <dependency>
             <groupId>vip.isass</groupId>
-            <artifactId>super-core-web-security</artifactId>
+            <artifactId>isass-framework-nocode-springboot-starter</artifactId>
+        </dependency>
+
+        <!--<dependency>-->
+        <!--    <groupId>vip.isass</groupId>-->
+        <!--    <artifactId>super-core-encryption</artifactId>-->
+        <!--</dependency>-->
+
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>isass-framework-build</artifactId>
         </dependency>
 
         <dependency>
             <groupId>vip.isass</groupId>
-            <artifactId>super-core-web-swagger</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-encryption</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-deploy</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-database-mybatisplus-mysql</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-database-dameng</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>vip.isass</groupId>
-            <artifactId>super-core-database-kingbase</artifactId>
+            <artifactId>isass-framework-database-mybatisplus</artifactId>
         </dependency>
 
         <!-- endregion -->
 
         <!-- region spring 系列 -->
+
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -245,16 +235,6 @@
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
         </dependency>
 
         <!-- endregion -->
@@ -273,6 +253,34 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-s3</artifactId>
+            <exclusions>
+                <!--
+                Spring-jcl 与传统的 commons-logging.jar 发生了冲突。
+                Spring-jcl 是 Spring 对 Commons Logging 的重写版本
+                当两者共存时，会产生冲突，因此需要移除传统的 commons-logging。
+                -->
+                <exclusion>
+                    <artifactId>commons-logging</artifactId>
+                    <groupId>commons-logging</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+        </dependency>
+
+        <!--springboot3 的配置属性变更了，启动时生成并打印一份报告，列出已废弃的属性名称，并在运行时临时迁移这些属性。-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-properties-migrator</artifactId>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 
@@ -299,8 +307,8 @@
                 <dependencies>
                     <dependency>
                         <groupId>vip.isass</groupId>
-                        <artifactId>super-core-deploy</artifactId>
-                        <version>${super-core.version}</version>
+                        <artifactId>isass-framework-build</artifactId>
+                        <version>${isass-framework.version}</version>
                     </dependency>
                 </dependencies>
             </plugin>

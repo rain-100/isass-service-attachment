@@ -169,15 +169,15 @@
 
 package vip.isass.attachment.service;
 
+import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2IconCriteria;
 import vip.isass.attachment.api.model.entity.V2Icon;
 import vip.isass.attachment.api.service.IV2IconService;
-import vip.isass.attachment.db.repository.V2IconRepository;
-import vip.isass.core.structure.service.IV2LocalService;
+import vip.isass.framework.nocode.v2.repository.IV2Repository;
+import vip.isass.framework.nocode.v2.service.IV2LocalService;
 
 /**
  * <p>
@@ -190,12 +190,8 @@ import vip.isass.core.structure.service.IV2LocalService;
 @Service
 public class V2IconService implements IV2IconService, IV2LocalService<V2Icon, V2IconCriteria> {
 
-    @Getter
-    @Autowired
-    private V2IconService service;
-
-    @Getter
-    @Autowired
-    private V2IconRepository repository;
-
+    @Override
+    public IV2Repository<V2Icon, V2IconCriteria> getRepository() {
+        return null;
+    }
 }

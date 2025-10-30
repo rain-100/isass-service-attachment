@@ -169,17 +169,35 @@
 
 package vip.isass.attachment.controller;
 
-import io.swagger.annotations.Api;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
+import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.UploadAttachmentResp;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.DownloadPackReq;
+import vip.isass.attachment.api.model.req.InstantTransmissionReq;
+import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.service.IV2AttachmentService;
+import vip.isass.attachment.service.FileManagerService;
 import vip.isass.attachment.service.V2AttachmentService;
-import vip.isass.core.web.structure.IV2Controller;
+import vip.isass.framework.common.service.Resp;
+
+import java.util.List;
+
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 /**
  * <p>
@@ -189,13 +207,122 @@ import vip.isass.core.web.structure.IV2Controller;
  * @author isass
  */
 @Slf4j
-@Api(tags = "v2附件")
 @RestController
 @RequestMapping(IV2AttachmentService.URI_FIRST_PART)
-public class V2AttachmentController implements IV2AttachmentService, IV2Controller<V2Attachment, V2AttachmentCriteria> {
+public class V2AttachmentController {
 
     @Getter
-    @Autowired
+    @jakarta.annotation.Resource
     private V2AttachmentService service;
+
+    @jakarta.annotation.Resource
+    private FileManagerService fileManagerService;
+
+
+    /**
+     * 附件上传 使用 uploadFileByParam 代替
+     */
+    @Deprecated
+    @PostMapping(value = "/attachment-service/upload", consumes = MULTIPART_FORM_DATA_VALUE)
+    public Resp<V2Attachment> uploadFile(@RequestParam(required = false) String bizType,
+                                         @RequestParam(required = false) String bizId,
+                                         @RequestParam(required = false) String fileName,
+                                         @ModelAttribute MultipartFile multipartFile) {
+        V2Attachment attachment = fileManagerService.upload(bizType, bizId, fileName, multipartFile);
+        return Resp.bizSuccess(attachment);
+    }
+
+    /**
+     * 附件上传
+     *
+     * @param uploadParam
+     * @param file
+     * @return
+     */
+    @PostMapping(value = "/attachment-service/upload/param", consumes = MULTIPART_FORM_DATA_VALUE)
+    public Resp<UploadAttachmentResp> uploadFileByParam(@ModelAttribute UploadParam uploadParam,
+                                                        @ModelAttribute MultipartFile file) {
+        UploadAttachmentResp resp = fileManagerService.uploadByParam(uploadParam, file);
+        return Resp.bizSuccess(resp);
+    }
+
+    /**
+     * 秒传
+     * 使用秒传，文件会被多人持有。如果后续需要修改此文件内容,请勿使用秒传，否则影响他人使用
+     *
+     * @param req
+     * @return
+     */
+    @PostMapping(value = "/attachment-service/instantTransmission")
+    public Resp<V2Attachment> instantTransmission(@RequestBody InstantTransmissionReq req) {
+        V2Attachment attachment = fileManagerService.instantTransmission(req);
+        return Resp.bizSuccess(attachment);
+    }
+
+    /**
+     * zip压缩文件上传
+     *
+     * @param file
+     * @return
+     */
+    @PostMapping(value = "/attachment-service/upload/zip", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Resp<List<String>> uploadZip(@ModelAttribute(value = "file") MultipartFile file) {
+        List<String> fileNames = fileManagerService.uploadZip(file);
+        return Resp.bizSuccess(fileNames);
+    }
+
+    // endregion
+
+    // region download
+
+    /**
+     * 附件下载
+     *
+     * @param attachmentId
+     * @return
+     */
+    @GetMapping(value = "/attachment-service/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return fileManagerService.downloadByAttachmentId(attachmentId);
+    }
+
+    /**
+     * 打包下载
+     * 把多个文件打包成zip下载
+     *
+     * @param req
+     * @return
+     */
+    @GetMapping(value = "/attachment-service/download/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> downloadPack(@ModelAttribute DownloadPackReq req) {
+        return fileManagerService.downloadPack(req);
+    }
+
+    /**
+     * 附件预览
+     *
+     * @param attachmentId
+     * @return
+     */
+    @GetMapping(value = "/attachment-service/preview/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<org.springframework.core.io.Resource> previewByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
+        return fileManagerService.previewByAttachmentId(attachmentId);
+    }
+
+    // endregion
+
+    /**
+     * 删除附件
+     * 附件记录和文件都会被删除
+     *
+     * @param bizType
+     * @param bizId
+     * @return
+     */
+    @DeleteMapping("/attachment-service/attachment/bizType/{bizType}/bizId/{bizId}")
+    public Resp<?> delete(@PathVariable("bizType") String bizType, @PathVariable("bizId") String bizId) {
+        fileManagerService.delete(bizType, bizId);
+        return Resp.bizSuccess();
+    }
 
 }

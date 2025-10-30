@@ -1,20 +1,17 @@
 package vip.isass.attachment.controller;
 
 import cn.hutool.core.util.StrUtil;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.vo.FileVo;
-import vip.isass.attachment.service.FileBrowseService;
-import vip.isass.core.web.Resp;
+import vip.isass.attachment.service.FileManagerService;
+import vip.isass.framework.common.service.Resp;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -25,19 +22,29 @@ import java.util.List;
  */
 @Slf4j
 @RestController
-@Api(tags = "文件浏览")
 public class FileBrowseController {
 
     @Resource
-    private FileBrowseService fileBrowseService;
+    private FileManagerService fileManagerService;
 
-    @ApiOperation("文件列表")
+    /**
+     * 文件列表
+     *
+     * @param path 目标文件夹
+     * @return
+     */
     @GetMapping("/attachment-service/fileBrowse")
-    public Resp<List<FileVo>> listFiles(@RequestParam(value = "path", required = false) @ApiParam("目标文件夹") String path) {
-        return Resp.bizSuccess(fileBrowseService.listFiles(path));
+    public Resp<List<FileVo>> listFiles(@RequestParam(value = "path", required = false) String path) {
+        return Resp.bizSuccess(fileManagerService.listFiles(path));
     }
 
-    @ApiOperation("下载文件")
+    /**
+     * 下载文件
+     *
+     * @param request
+     * @return
+     * @throws Exception
+     */
     @GetMapping("/attachment-service/fileBrowse/**")
     public ResponseEntity<org.springframework.core.io.Resource> previewFile(HttpServletRequest request) throws Exception {
         String path = request.getRequestURI();
@@ -52,7 +59,7 @@ public class FileBrowseController {
         // 处理+号
         path = StrUtil.replace(path, "RjiaR", "+");
 
-        return fileBrowseService.getFileResource(path);
+        return fileManagerService.getFileResource(path);
     }
 
 }

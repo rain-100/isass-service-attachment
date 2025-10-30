@@ -173,15 +173,15 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.CharUtil;
 import cn.hutool.core.util.StrUtil;
+import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.req.UploadParam;
-import vip.isass.core.sequence.impl.LongSequence;
-import vip.isass.core.support.LocalDateTimeUtil;
+import vip.isass.framework.common.id.impl.LongIdGenerator;
+import vip.isass.framework.common.util.LocalDateTimeUtil;
 
-import javax.annotation.Resource;
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -258,7 +258,7 @@ public class AttachmentConfigService {
      */
     public String getSaveDir(UploadParam uploadParam) {
         return Boolean.TRUE.equals(uploadParam.getKeepFileName())
-                ? getNowDateDirPath() + LongSequence.get() + "/"
+                ? getNowDateDirPath() + LongIdGenerator.get() + "/"
                 : getNowDateDirPath();
     }
 
