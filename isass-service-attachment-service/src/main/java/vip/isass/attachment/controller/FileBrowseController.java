@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.FileManagerService;
 import vip.isass.framework.common.service.Resp;
+import vip.isass.framework.mq.core.MqMessage;
+import vip.isass.framework.mq.core.producer.EventPublisher;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -60,6 +62,16 @@ public class FileBrowseController {
         path = StrUtil.replace(path, "RjiaR", "+");
 
         return fileManagerService.getFileResource(path);
+    }
+
+    @GetMapping("/attachment-service/sendEvent")
+    public Resp<?> sendEvent() {
+        EventPublisher.send(MqMessage.builder()
+                .topic("test-topic")
+                .key("test-key")
+                .payload("hello world!")
+                .build());
+        return Resp.bizSuccess();
     }
 
 }

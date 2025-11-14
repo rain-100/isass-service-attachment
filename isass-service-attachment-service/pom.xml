@@ -212,6 +212,11 @@
             <artifactId>isass-framework-database-mybatisplus</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>isass-framework-mq-springevent</artifactId>
+        </dependency>
+
         <!-- endregion -->
 
         <!-- region spring 系列 -->
