@@ -182,7 +182,7 @@
 
     <!-- 本项目信息 -->
     <artifactId>isass-service-attachment</artifactId>
-    <version>3.4.0-SNAPSHOT</version>
+    <version>3.4.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -209,7 +209,7 @@
         <service-name>attachment-service</service-name>
         <service-name-cn>附件管理服务</service-name-cn>
 
-        <isass-service-attachment.version>3.4.0-SNAPSHOT</isass-service-attachment.version>
+        <isass-service-attachment.version>3.4.1-SNAPSHOT</isass-service-attachment.version>
     </properties>
 
     <dependencyManagement>
