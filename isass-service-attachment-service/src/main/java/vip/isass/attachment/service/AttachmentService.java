@@ -170,6 +170,7 @@
 package vip.isass.attachment.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.compress.ZipWriter;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
@@ -231,6 +232,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -243,8 +245,10 @@ import java.util.Set;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.zip.ZipOutputStream;
 
 /**
  * <p>
@@ -1072,4 +1076,70 @@ public class AttachmentService implements IAttachmentService {
         return dirFileVos;
     }
 
+    public boolean downloadFolderPackToOutputStream(Long folderId, Consumer<String> beforeWrite, OutputStream outputStream) {
+        V2Folder folder = v2FolderService.getById(folderId);
+        if (folder == null) {
+            return false;
+        }
+
+        beforeWrite.accept(folder.getDirName() + ".zip");
+        ZipOutputStream zipOutputStream = ZipUtil.getZipOutputStream(outputStream, StandardCharsets.UTF_8);
+        try (final ZipWriter zipWriter = new ZipWriter(zipOutputStream)) {
+            return appendZipStream(folder, folder.getDirName() + "/", zipWriter, 1);
+        }
+    }
+
+    /**
+     * 追加文件夹下的文件到压缩流
+     *
+     */
+    private boolean appendZipStream(V2Folder v2Folder, String dirHierarchy, ZipWriter zipWriter, int dirLevel) {
+        if (dirLevel >= 50) {
+            // 避免业务 folder 的 parentId 设置错误，递归死循环
+            log.error("目录层级大于50，判定为非正常业务，压缩终止。请业务限制目录层级");
+            return false;
+        }
+
+        Boolean[] sent = new Boolean[]{false};
+        // 获取文件夹下的所有附件并写到输出流
+        List<V2Attachment> attachments = v2AttachmentService.findByCriteria(new V2AttachmentCriteria()
+                .setSelectColumns(V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME, V2Attachment.STORAGE_RELATIVE_PATH_COLUMN_NAME,
+                        V2Attachment.STORAGE_PLATFORM_COLUMN_NAME)
+                .setFolderId(v2Folder.getId()));
+        for (V2Attachment attachment : attachments) {
+            if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
+                continue;
+            }
+
+            Downloader download = fileStorageService.download(new FileInfo()
+                    .setPlatform(attachment.getStoragePlatform())
+                    .setFilename(attachment.getStorageRelativePath()));
+            try {
+                download.inputStream(inputStream -> {
+                    zipWriter.add(dirHierarchy + attachment.getOriginalFileName(), inputStream);
+                    sent[0] = true;
+                });
+            } catch (Exception e) {
+                log.error("文件夹打包下载过程[path={},platform:{}],将跳过此文件，原因：{}",
+                        attachment.getStorageRelativePath(),
+                        attachment.getStoragePlatform(),
+                        e.getMessage(),
+                        e);
+            }
+        }
+
+        // 遍历子目录
+        List<V2Folder> subFolders = v2FolderService.findByCriteria(new V2FolderCriteria()
+                .setSelectColumns(V2Folder.ID, V2Folder.DIR_NAME_COLUMN_NAME)
+                .setParentId(v2Folder.getId()));
+        for (V2Folder subFolder : subFolders) {
+            if (subFolder.getId().equals(subFolder.getParentId())) {
+                log.error("文件夹数据错误，id、parentId不应相同[folderId={}]", subFolder.getId());
+                continue;
+            }
+            sent[0] = sent[0] || appendZipStream(subFolder, dirHierarchy + subFolder.getDirName() + "/", zipWriter, ++dirLevel);
+        }
+
+        return sent[0];
+    }
 }

@@ -173,6 +173,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -197,6 +198,7 @@ import vip.isass.core.web.Resp;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
@@ -283,9 +285,22 @@ public class AttachmentController implements IController<Attachment> {
     }
 
     @ApiOperation(value = "文件夹打包下载")
-    @GetMapping(value = "/attachment-service/attachment/folder/{folderId}/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @GetMapping("/attachment-service/attachment/folder/{folderId}/pack")
     public void folderPackDownload(@PathVariable("folderId") Long folderId, HttpServletResponse response) throws IOException {
-        throw new RuntimeException("未实现!!");
+        boolean sent = attachmentService.downloadFolderPackToOutputStream(
+                folderId,
+                packFileName -> {
+                    response.setContentType("application/octet-stream");
+                    response.setHeader("Content-Disposition",
+                            ContentDisposition.builder("attachment")
+                                    .filename(packFileName, StandardCharsets.UTF_8)
+                                    .build()
+                                    .toString());
+                },
+                response.getOutputStream());
+        if (!sent) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
     }
 
     @ApiOperation("附件预览")
