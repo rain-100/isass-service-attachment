@@ -248,7 +248,7 @@ public class AttachmentConfigService {
         Assert.isTrue(hasPermission(absolutePath), "no permission to access this directory");
     }
 
-    private String getNowDateDirPath() {
+    public String getNowDateDirPath() {
         LocalDateTime now = LocalDateTimeUtil.now();
         return now.getYear() + "/" + now.getMonthValue() + "/" + now.getDayOfMonth() + "/";
     }
@@ -259,6 +259,15 @@ public class AttachmentConfigService {
     public String getSaveDir(UploadParam uploadParam) {
         return Boolean.TRUE.equals(uploadParam.getKeepFileName())
                 ? getNowDateDirPath() + LongSequence.get() + "/"
+                : getNowDateDirPath();
+    }
+
+    /**
+     * 获取文件需要保存的目录
+     */
+    public String getSaveDir(UploadParam uploadParam, String attachmentId) {
+        return Boolean.TRUE.equals(uploadParam.getKeepFileName()) || Boolean.TRUE.equals(uploadParam.getAutoUnzip())
+                ? getNowDateDirPath() + attachmentId + "/"
                 : getNowDateDirPath();
     }
 

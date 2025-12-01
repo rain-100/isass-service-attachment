@@ -219,4 +219,46 @@ public class AttachmentEnum {
 
     }
 
+    /**
+     * 重复文件名处理策略
+     */
+    @Getter
+    public enum DuplicateFileNameStrategy {
+
+        /**
+         * 具体执行方式由存储平台决定
+         */
+        COVER(1, "覆盖原文件"),
+        RENAME(2, "重命名新文件"),
+        CANCEL(3, "取消上传");
+
+        @JsonValue
+        private final Integer code;
+
+        private final String desc;
+
+        DuplicateFileNameStrategy(Integer code, String desc) {
+            this.code = code;
+            this.desc = desc;
+        }
+
+        @JsonCreator
+        public static DuplicateFileNameStrategy parseFromCode(Integer code) {
+            for (DuplicateFileNameStrategy type : DuplicateFileNameStrategy.values()) {
+                if (type.code.equals(code)) {
+                    return type;
+                }
+            }
+            return null;
+        }
+
+        public static DuplicateFileNameStrategy parseFromCodeOrException(Integer code) {
+            DuplicateFileNameStrategy type = parseFromCode(code);
+            if (type == null) {
+                throw new IllegalArgumentException("不支持的参数：DuplicateFileNameStrategy.code: " + code);
+            }
+            return type;
+        }
+    }
+
 }

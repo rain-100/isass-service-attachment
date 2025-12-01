@@ -178,10 +178,10 @@ import org.dromara.x.file.storage.core.hash.HashInfo;
 import org.dromara.x.file.storage.core.recorder.FileRecorder;
 import org.dromara.x.file.storage.core.upload.FilePartInfo;
 import org.springframework.stereotype.Service;
-import vip.isass.attachment.api.model.criteria.AttachmentCriteria;
-import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
+import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.UploadParam;
-import vip.isass.attachment.v1.service.V1AttachmentService;
+import vip.isass.attachment.util.FilePathUtil;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -194,29 +194,16 @@ import java.util.Map;
 public class XFileStorageFileRecorder implements FileRecorder {
 
     @Resource
-    private V1AttachmentService v1AttachmentService;
+    private V2AttachmentService v2AttachmentService;
 
     @Override
     public boolean save(FileInfo fileInfo) {
-        Attachment attachment = fileInfo.getAttr().getBean("attachment");
+        V2Attachment attachment = fileInfo.getAttr().getBean("attachment");
         UploadParam uploadParam = fileInfo.getAttr().getBean("uploadParam");
-
-        String url;
-        if (Boolean.TRUE.equals(uploadParam.getKeepFileName())) {
-            url = AttachmentService.FILE_BROWSE_URL_PREFIX + StrUtil.addPrefixIfNot(fileInfo.getUrl(), "/");
-        } else {
-            url = AttachmentService.DOWNLOAD_URL_PREFIX + attachment.getId();
-        }
 
         attachment.setFileSize(fileInfo.getSize());
         attachment.setMd5(fileInfo.getHashInfo().getMd5());
-        attachment.setStorageRelativePath(
-                StrUtil.addPrefixIfNot(
-                        fileInfo.getBasePath(), "/") +
-                        fileInfo.getPath() +
-                        fileInfo.getFilename());
-        attachment.setUrl(url);
-        v1AttachmentService.add(attachment);
+        v2AttachmentService.add(attachment);
         return true;
     }
 
@@ -227,8 +214,8 @@ public class XFileStorageFileRecorder implements FileRecorder {
 
     @Override
     public FileInfo getByUrl(String url) {
-        AttachmentCriteria attachmentCriteria = new AttachmentCriteria().setUrl(url);
-        Attachment attachment = v1AttachmentService.getByCriteria(attachmentCriteria);
+        V2AttachmentCriteria attachmentCriteria = new V2AttachmentCriteria().setUrl(url);
+        V2Attachment attachment = v2AttachmentService.getByCriteria(attachmentCriteria);
         if (attachment == null) {
             return null;
         }

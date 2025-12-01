@@ -184,20 +184,32 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class UploadParam {
 
-    @ApiParam("存储平台")
-    private String platform;
-
-    @ApiParam("文件名。不填则自动从原始文件提取")
+    @ApiParam("原始文件名。不填则自动从 MultipartFile 提取")
     private String fileName;
 
+    /**
+     * 请使用 dirId 来使用目录功能,此字段在未来版本将废弃
+     */
+    @Deprecated
     @ApiParam("文件落盘时，是否保持文件名不变。在后续需要基于此文件生成其他文件，或与其他相关文件有目录结构要求的场景下使用。例如地图瓦片、三维模型展示等")
     private Boolean keepFileName;
 
+    // @ApiParam("重复文件名处理策略.1:覆盖原文件;2:重命名新文件;3:取消上传")
+    // private AttachmentEnum.DuplicateFileNameStrategy duplicateFileNameStrategy;
+
+    @ApiParam("业务类型")
     private String bizType;
 
+    @ApiParam("业务id")
     private String bizId;
 
-    @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip")
+    @ApiParam("文件夹id")
+    private Long folderId;
+
+    /**
+     * @see vip.isass.attachment.service.AttachmentService#SUPPORT_AUTO_UNZIP_EXT_NAME
+     */
+    @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip、tar、tgz、tar.gz、7z、ar、cpio、jar。存储平台是本地类型时支持")
     private Boolean autoUnzip;
 
 }

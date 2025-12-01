@@ -168,6 +168,8 @@
 
 package vip.isass.attachment.api.model;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -190,5 +192,11 @@ public class UploadAttachmentResp extends Attachment {
      * 解压后的第一级文件列表
      */
     private List<String> unzipFiles;
+
+    /**
+     * 这个本来在 V2Attachment。后续取消 V1Attachment 时，此对象的 folderId 需要删除
+     */
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long folderId;
 
 }

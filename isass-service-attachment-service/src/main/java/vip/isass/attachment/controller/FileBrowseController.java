@@ -33,8 +33,9 @@ public class FileBrowseController {
 
     @ApiOperation("文件列表")
     @GetMapping("/attachment-service/fileBrowse")
-    public Resp<List<FileVo>> listFiles(@RequestParam(value = "path", required = false) @ApiParam("目标文件夹") String path) {
-        return Resp.bizSuccess(fileBrowseService.listFiles(path));
+    public Resp<List<FileVo>> listFiles(@RequestParam(value = "path", required = false) @ApiParam("父目录") String path,
+                                        @RequestParam(value = "onlyDirectory", required = false) @ApiParam("是否则只列出文件夹") Boolean onlyDirectory) {
+        return Resp.bizSuccess(fileBrowseService.listFiles(path, onlyDirectory));
     }
 
     @ApiOperation("下载文件")

@@ -189,12 +189,14 @@ import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.api.model.req.InstantTransmissionReq;
 import vip.isass.attachment.api.model.req.UploadParam;
+import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.AttachmentService;
-import vip.isass.attachment.v1.service.V1AttachmentService;
 import vip.isass.core.web.IController;
 import vip.isass.core.web.Resp;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 
 import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
@@ -211,9 +213,6 @@ import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 @RestController
 @Api(tags = "附件管理")
 public class AttachmentController implements IController<Attachment> {
-
-    @Resource
-    private V1AttachmentService v1AttachmentService;
 
     @Resource
     private AttachmentService attachmentService;
@@ -260,16 +259,33 @@ public class AttachmentController implements IController<Attachment> {
 
     // region download
 
-    @ApiOperation("附件下载")
+    /**
+     * 使用 downloadToOutputStream 代替
+     *
+     */
+    @Deprecated
+    @ApiOperation(value = "附件下载", hidden = true)
     @GetMapping(value = "/attachment-service/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<org.springframework.core.io.Resource> downloadByAttachmentId(@PathVariable("attachmentId") String attachmentId) {
         return attachmentService.downloadByAttachmentId(attachmentId);
+    }
+
+    @ApiOperation("附件下载")
+    @GetMapping(value = "/attachment-service/attachment/download/{attachmentId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void downloadToOutputStream(@PathVariable("attachmentId") String attachmentId, HttpServletResponse response) {
+        attachmentService.downloadToOutputStream(attachmentId, response);
     }
 
     @ApiOperation(value = "打包下载", notes = "把多个文件打包成zip下载")
     @GetMapping(value = "/attachment-service/download/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
     public ResponseEntity<org.springframework.core.io.Resource> downloadPack(@ModelAttribute DownloadPackReq req) {
         return attachmentService.downloadPack(req);
+    }
+
+    @ApiOperation(value = "文件夹打包下载")
+    @GetMapping(value = "/attachment-service/attachment/folder/{folderId}/pack", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public void folderPackDownload(@PathVariable("folderId") Long folderId, HttpServletResponse response) throws IOException {
+        throw new RuntimeException("未实现!!");
     }
 
     @ApiOperation("附件预览")
@@ -287,4 +303,29 @@ public class AttachmentController implements IController<Attachment> {
         return Resp.bizSuccess();
     }
 
+    @ApiOperation("文件列表")
+    @GetMapping("/attachment-service/attachment/folder/files")
+    public Resp<List<FileVo>> listFilesByFolder(@RequestParam("bizId") String bizId,
+                                                @RequestParam("parentFolderId") Long parentFolderId) {
+        return Resp.bizSuccess(attachmentService.listFilesByFolder(parentFolderId, bizId));
+    }
+
+    // @GetMapping(value = "/attachment-service/file/test")
+    // public void testZip(HttpServletResponse response) throws Exception {
+    //     response.setContentType("application/octet-stream");
+    //     response.setHeader("Content-Disposition", "attachment; filename=\"data.zip\"");
+    //     String[] paths = new String[]{
+    //             "1/dd/233mapserver-f68a.ico",
+    //             "2/a/b",
+    //             "2/a/sdb/sdf/",
+    //             "31/sd",
+    //             "/11sd/555",};
+    //     BufferedInputStream[] ins = new BufferedInputStream[]{
+    //             FileUtil.getInputStream("C:\\data\\attachment\\ws\\1122\\233mapserver-f68a.ico"),
+    //             FileUtil.getInputStream("C:\\data\\attachment\\ws\\1122\\flyway校验码修复方案.docx"),
+    //             FileUtil.getInputStream("C:\\data\\attachment\\ws\\1122\\flyway校验码修复方案.docx"),
+    //             FileUtil.getInputStream("C:\\data\\attachment\\ws\\1122\\flyway校验码修复方案.docx"),
+    //             FileUtil.getInputStream("C:\\data\\attachment\\ws\\1122\\flyway校验码修复方案.docx"),};
+    //     ZipUtil.zip(response.getOutputStream(), paths, ins);
+    // }
 }

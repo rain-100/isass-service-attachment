@@ -227,6 +227,11 @@
             <artifactId>super-core-database-kingbase</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>super-core-database-mybatisplus-highgo</artifactId>
+        </dependency>
+
         <!-- endregion -->
 
         <!-- region spring 系列 -->
@@ -273,6 +278,11 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-s3</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-compress</artifactId>
         </dependency>
     </dependencies>
 

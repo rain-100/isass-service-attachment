@@ -10,9 +10,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.entity.Attachment;
+import vip.isass.attachment.api.model.req.MoveFileReq;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.FileSystemService;
 import vip.isass.core.support.FileUtil;
@@ -81,12 +84,19 @@ public class FileSystemController {
                 .body(new FileSystemResource(file));
     }
 
-    @ApiOperation("文件(夹)复制")
+    @ApiOperation(value = "文件(夹)复制", notes = "调试使用,直接传服务器文件路径")
     @PostMapping("/attachment-service/fileSystem/copy")
-    public Resp<?> copy(@RequestParam(value = "source") String source,
-                        @RequestParam(value = "target") String target,
+    public Resp<?> copy(@RequestParam(value = "from") String from,
+                        @RequestParam(value = "to") String to,
                         @RequestParam(value = "ignoreHidden", required = false) boolean ignoreHidden) throws FileNotFoundException {
-        fileSystemService.copy(source, target, ignoreHidden);
+        fileSystemService.copy(from, to, ignoreHidden);
+        return Resp.bizSuccess();
+    }
+
+    @ApiOperation(value = "文件(夹)移动(重命名)")
+    @PostMapping(value = "/attachment-service/fileSystem/move")
+    public Resp<Attachment> moveFile(@RequestBody MoveFileReq req) {
+        fileSystemService.moveFile(req);
         return Resp.bizSuccess();
     }
 }

@@ -1,5 +1,7 @@
 package vip.isass.attachment.api.model.vo;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -8,6 +10,13 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 public class FileVo {
+
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long folderId;
+
+    private String attachmentId;
+
+    private String downloadUrl;
 
     /**
      * file 的路径

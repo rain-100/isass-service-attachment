@@ -181,6 +181,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import vip.isass.attachment.api.model.req.MoveFileReq;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.core.support.SystemClock;
@@ -292,16 +293,16 @@ public class FileSystemService {
      * sourcePath 是文件夹，targetPath 是文件：(不存在)
      * sourcePath 是文件夹，targetPath 是文件夹：
      */
-    public void copy(String source, String target, boolean ignoreHidden) throws FileNotFoundException {
-        Path sourcePath = Paths.get(source);
-        if (!Files.exists(sourcePath)) {
-            throw new FileNotFoundException(source);
+    public void copy(String from, String to, boolean ignoreHidden) throws FileNotFoundException {
+        Path fromPath = Paths.get(from);
+        if (!Files.exists(fromPath)) {
+            throw new FileNotFoundException(from);
         }
 
-        Path targetPath = Paths.get(target);
+        Path toPath = Paths.get(to);
         EXECUTOR.execute(FileScanTask.builder()
-                .sourcePath(sourcePath)
-                .targetPath(targetPath)
+                .fromPath(fromPath)
+                .toPath(toPath)
                 .ignoreHidden(ignoreHidden)
                 .build());
     }
@@ -329,9 +330,9 @@ public class FileSystemService {
     @SuperBuilder
     static class FileScanTask implements Runnable {
 
-        private Path sourcePath;
+        private Path fromPath;
 
-        private Path targetPath;
+        private Path toPath;
 
         private boolean ignoreHidden;
 
@@ -351,7 +352,7 @@ public class FileSystemService {
         @Override
         public void run() {
             try {
-                if (ignoreHidden && Files.isHidden(sourcePath)) {
+                if (ignoreHidden && Files.isHidden(fromPath)) {
                     return;
                 }
             } catch (IOException e) {
@@ -359,12 +360,12 @@ public class FileSystemService {
                 return;
             }
             startTimestamp = SystemClock.now();
-            if (Files.isDirectory(sourcePath)) {
-                Assert.isFalse(targetPath.startsWith(sourcePath), "target path must not be a sub directory of the source path");
-                scanLoop(sourcePath, targetPath.resolve(sourcePath.getFileName().toString()));
+            if (Files.isDirectory(fromPath)) {
+                Assert.isFalse(toPath.startsWith(fromPath), "target path must not be a sub directory of the source path");
+                scanLoop(fromPath, toPath.resolve(fromPath.getFileName().toString()));
                 log();
             } else {
-                PathUtil.copyFile(sourcePath, targetPath);
+                PathUtil.copyFile(fromPath, toPath);
             }
         }
 
@@ -428,6 +429,12 @@ public class FileSystemService {
             );
             lastLogTimestamp = now;
         }
+    }
+
+    public void moveFile(MoveFileReq req) {
+        Assert.notBlank(req.getFromPath(), "fromPath must not be blank!");
+        Assert.notBlank(req.getToPath(), "toPath must not be blank!");
+        FileUtil.move(Paths.get(req.getFromPath()), Paths.get(req.getToPath()), true);
     }
 
 }

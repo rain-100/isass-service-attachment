@@ -175,25 +175,30 @@ import vip.isass.core.database.generator.V2MybatisPlusGenerator;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 
 public class AttachmentMybatisPlusGenerator {
 
     public static void main(String[] args) throws IOException {
-        String path = "./target/generator";
+        Class<?> clazz = MethodHandles.lookup().lookupClass();
+        String path = clazz.getResource("/").getPath();
+        path = path.replace("test-classes/", "");
+        path = path + "generator";
+        System.out.println(path);
         MybatisPlusGeneratorMeta meta = new MybatisPlusGeneratorMeta()
                 .setOutputDir(path.replace("/", File.separator))
                 .setDbType(DbType.MYSQL)
-                .setDataSourceUrl("jdbc:mysql://172.25.21.59:3306/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE")
+                .setDataSourceUrl("jdbc:mysql://mysql.dev.pcitech.online:30030/attachment?useUnicode=true&characterEncoding=utf8&autoReconnect=true&useSSL=false&serverTimezone=Asia/Shanghai&nullDatabaseMeansCurrent=true&tinyInt1isBit=true&rewriteBatchedStatements=TRUE")
                 .setDataSourceUserName("root")
-                .setDataSourcePassword("suntek")
+                .setDataSourcePassword("123456")
                 .setTablePrefix(new String[]{"att_"})
                 .setPackageName("vip.isass")
                 .setModuleName("attachment")
                 .setControllerPrefix("/attachment-service")
                 //                .setExcludeTables(new String[]{"flyway_schema_history"})
                 .setIncludeTables(new String[]{
-                        "att_icon",
-                        "att_icon_group"
+                        "att_attachment",
+                        "att_folder",
                 });
 
         V2MybatisPlusGenerator.generate(meta);

@@ -1438,5 +1438,201 @@ public class V2AttachmentCriteria
 
     // endregion
 
+    // region folderId
+
+    @Transient
+    @ApiModelProperty("文件夹id")
+    public Long getFolderId() {
+        return getEquals(V2Attachment.FOLDER_ID, Long.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2AttachmentCriteria setFolderId(Long folderId) {
+        return equals(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderId);
+    }
+
+    public V2AttachmentCriteria setOrFolderId(Long orFolderId) {
+        return orEquals(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderId);
+    }
+
+    public V2AttachmentCriteria setFolderIdNotEqual(Long folderIdNotEqual) {
+        return notEquals(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIdNotEqual);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdNotEqual(Long orFolderIdNotEqual) {
+        return orNotEquals(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderIdNotEqual);
+    }
+
+    public V2AttachmentCriteria setFolderIdIn(Collection<Long> folderIds) {
+        return in(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIds);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdIn(Collection<Long> folderIds) {
+        return orIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIds);
+    }
+
+    public V2AttachmentCriteria setFolderIdNotIn(Collection<Long> folderIds) {
+        return notIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIds);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdNotIn(Collection<Long> folderIds) {
+        return orNotIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIds);
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setFolderIdIn(Long... folderIds) {
+        return in(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, CollUtil.newArrayList(folderIds));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setOrFolderIdIn(Long... folderIds) {
+        return orIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, CollUtil.newArrayList(folderIds));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setFolderIdNotIn(Long... folderIds) {
+        return notIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, CollUtil.newArrayList(folderIds));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setOrFolderIdNotIn(Long... folderIds) {
+        return orNotIn(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, CollUtil.newArrayList(folderIds));
+    }
+
+    // endregion
+
+    // region 数字类型字段拥有的条件
+
+    public V2AttachmentCriteria setFolderIdLessThan(Long folderIdLessThan) {
+        return lessThan(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIdLessThan);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdLessThan(Long orFolderIdLessThan) {
+        return orLessThan(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderIdLessThan);
+    }
+
+    public V2AttachmentCriteria setFolderIdLessThanEqual(Long folderIdLessThanEqual) {
+        return lessThanEqual(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIdLessThanEqual);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdLessThanEqual(Long orFolderIdLessThanEqual) {
+        return orLessThanEqual(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderIdLessThanEqual);
+    }
+
+    public V2AttachmentCriteria setFolderIdGreaterThan(Long folderIdGreaterThan) {
+        return greaterThan(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIdGreaterThan);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdGreaterThan(Long orFolderIdGreaterThan) {
+        return orGreaterThan(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderIdGreaterThan);
+    }
+
+    public V2AttachmentCriteria setFolderIdGreaterThanEqual(Long folderIdGreaterThanEqual) {
+        return greaterThanEqual(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, folderIdGreaterThanEqual);
+    }
+
+    public V2AttachmentCriteria setOrFolderIdGreaterThanEqual(Long orFolderIdGreaterThanEqual) {
+        return orGreaterThanEqual(V2Attachment.FOLDER_ID, V2Attachment.FOLDER_ID_COLUMN_NAME, orFolderIdGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region storagePlatform
+
+    @Transient
+    @ApiModelProperty("存储平台")
+    public String getStoragePlatform() {
+        return getEquals(V2Attachment.STORAGE_PLATFORM, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2AttachmentCriteria setStoragePlatform(String storagePlatform) {
+        return equals(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatform);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatform(String orStoragePlatform) {
+        return orEquals(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, orStoragePlatform);
+    }
+
+    public V2AttachmentCriteria setStoragePlatformNotEqual(String storagePlatformNotEqual) {
+        return notEquals(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatformNotEqual);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformNotEqual(String orStoragePlatformNotEqual) {
+        return orNotEquals(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, orStoragePlatformNotEqual);
+    }
+
+    public V2AttachmentCriteria setStoragePlatformIn(Collection<String> storagePlatforms) {
+        return in(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatforms);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformIn(Collection<String> storagePlatforms) {
+        return orIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatforms);
+    }
+
+    public V2AttachmentCriteria setStoragePlatformNotIn(Collection<String> storagePlatforms) {
+        return notIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatforms);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformNotIn(Collection<String> storagePlatforms) {
+        return orNotIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatforms);
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setStoragePlatformIn(String... storagePlatforms) {
+        return in(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, CollUtil.newArrayList(storagePlatforms));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setOrStoragePlatformIn(String... storagePlatforms) {
+        return orIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, CollUtil.newArrayList(storagePlatforms));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setStoragePlatformNotIn(String... storagePlatforms) {
+        return notIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, CollUtil.newArrayList(storagePlatforms));
+    }
+
+    @JsonIgnore
+    public V2AttachmentCriteria setOrStoragePlatformNotIn(String... storagePlatforms) {
+        return orNotIn(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, CollUtil.newArrayList(storagePlatforms));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2AttachmentCriteria setStoragePlatformLike(String storagePlatformLike) {
+        return like(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatformLike);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformLike(String orStoragePlatformLike) {
+        return orLike(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, orStoragePlatformLike);
+    }
+
+    public V2AttachmentCriteria setStoragePlatformNotLike(String storagePlatformNotLike) {
+        return notLike(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatformNotLike);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformNotLike(String orStoragePlatformNotLike) {
+        return orNotLike(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, orStoragePlatformNotLike);
+    }
+
+    public V2AttachmentCriteria setStoragePlatformStartWith(String storagePlatformStartWith) {
+        return startWith(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, storagePlatformStartWith);
+    }
+
+    public V2AttachmentCriteria setOrStoragePlatformStartWith(String orStoragePlatformStartWith) {
+        return orStartWith(V2Attachment.STORAGE_PLATFORM, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME, orStoragePlatformStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
 
 }
