@@ -217,6 +217,11 @@
             <artifactId>isass-framework-mq-springevent</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>vip.isass</groupId>
+            <artifactId>isass-framework-mq-redisstream</artifactId>
+        </dependency>
+
         <!-- endregion -->
 
         <!-- region spring 系列 -->

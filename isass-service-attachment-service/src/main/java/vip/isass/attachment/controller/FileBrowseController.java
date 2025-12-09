@@ -8,11 +8,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import vip.isass.attachment.MqConfiguration;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.FileManagerService;
 import vip.isass.framework.common.service.Resp;
-import vip.isass.framework.mq.core.MqMessage;
-import vip.isass.framework.mq.core.producer.EventPublisher;
+import vip.isass.framework.mq.core.MqUtil;
+import vip.isass.framework.mq.core.message.MqMessage;
+import vip.isass.framework.springboot.starter.SpringContextUtil;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -66,7 +68,16 @@ public class FileBrowseController {
 
     @GetMapping("/attachment-service/sendEvent")
     public Resp<?> sendEvent() {
-        EventPublisher.send(MqMessage.builder()
+        MqConfiguration bean = SpringContextUtil.getBean(MqConfiguration.class);
+        MqUtil.send(MqMessage.builder()
+                .topic("test-topic")
+                .key("test-key")
+                .payload("hello world!")
+                .build());
+
+
+        MqUtil.send(MqMessage.builder()
+                .mqSource("redisstream-test")
                 .topic("test-topic")
                 .key("test-key")
                 .payload("hello world!")

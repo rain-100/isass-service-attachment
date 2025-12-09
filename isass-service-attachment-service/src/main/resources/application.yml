@@ -134,3 +134,15 @@ spring:
       password: Suntek@123
       database: 0
 
+isass:
+  framework:
+    mq:
+      enabled: true
+      primary: master
+      mq-source:
+        master:
+          enabled: true
+          factoryClass: vip.isass.framework.mq.springevent.SpringEventMqFactory
+        redisstream-test:
+          enabled: true
+          factoryClass: vip.isass.framework.mq.redisstream.RedisStreamMqFactory
