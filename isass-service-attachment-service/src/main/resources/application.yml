@@ -138,7 +138,7 @@ isass:
   framework:
     mq:
       enabled: true
-      primary: master
+      primary: redisstream-test
       mq-source:
         master:
           enabled: true

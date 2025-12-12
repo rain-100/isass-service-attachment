@@ -168,43 +168,17 @@
 
 package vip.isass.attachment;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.Setter;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
-import vip.isass.framework.mq.core.MqAutoConfiguration;
 import vip.isass.framework.mq.core.config.DynamicMqProperties;
-import vip.isass.framework.mq.core.consumer.IMqMessageHandler;
-import vip.isass.framework.mq.redisstream.RedisStreamMqFactory;
-
-import java.util.List;
 
 @Configuration
 @ConfigurationProperties(prefix = "isass.framework")
 public class MqConfiguration {
 
-    @Resource
-    private MqPropertiesFactory propertiesFactory;
-
     @Getter
     @Setter
     private DynamicMqProperties mq;
-
-    @Resource
-    private RedissonClient redissonClient;
-
-    // @Autowired(required = false)
-    private List<IMqMessageHandler> mdaMessageHandlers;
-
-    @PostConstruct
-    public void init() {
-        RedisStreamMqFactory.setRedissonClient(redissonClient);
-        propertiesFactory.setup(mq);
-        MqAutoConfiguration mdaAutoConfiguration = new MqAutoConfiguration(mq, mdaMessageHandlers);
-        mdaAutoConfiguration.init();
-    }
 }

@@ -178,7 +178,12 @@ import vip.isass.framework.mq.core.message.MqMessage;
 public class TestRedisStreamMqHandler implements IMqMessageHandler {
     @Override
     public String getTopic() {
-        return "test-topic";
+        return "test.topic";
+    }
+
+    @Override
+    public String getConsumerGroup() {
+        return "attachment-service";
     }
 
     @Override
@@ -193,6 +198,6 @@ public class TestRedisStreamMqHandler implements IMqMessageHandler {
 
     @Override
     public void consume(MqMessage mqMessage) {
-        log.info("{}", mqMessage);
+        log.info("消费{}", mqMessage);
     }
 }
