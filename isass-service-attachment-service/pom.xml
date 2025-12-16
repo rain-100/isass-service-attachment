@@ -219,6 +219,11 @@
 
         <dependency>
             <groupId>vip.isass</groupId>
+            <artifactId>isass-framework-mq-redispubsub</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>vip.isass</groupId>
             <artifactId>isass-framework-mq-redisstream</artifactId>
         </dependency>
 

@@ -146,3 +146,6 @@ isass:
         redisstream-test:
           enabled: true
           factoryClass: vip.isass.framework.mq.redisstream.RedisStreamMqFactory
+        redispubsub:
+          enabled: true
+          factoryClass: vip.isass.framework.mq.redispubsub.RedisPubSubMqFactory

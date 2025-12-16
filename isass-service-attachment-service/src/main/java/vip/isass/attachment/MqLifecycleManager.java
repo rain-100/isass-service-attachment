@@ -43,13 +43,15 @@ public class MqLifecycleManager implements SmartLifecycle {
         log.info("mq 生命周期管理 开始启动");
         try {
             // 初始化Redis Stream MQ工厂
-            RedisStreamMqFactory.setRedissonClient(redissonClient);
+            MqAutoConfiguration.setMqClient("redisstream-test", redissonClient);
+            MqAutoConfiguration.setMqClient("redispubsub", redissonClient);
 
             // 设置MQ属性
             propertiesFactory.setup(mqConfiguration.getMq());
 
             // 创建并初始化MqAutoConfiguration
             mqAutoConfiguration = new MqAutoConfiguration(mqConfiguration.getMq(), mdaMessageHandlers);
+
             mqAutoConfiguration.init();
 
             running = true;
@@ -71,13 +73,6 @@ public class MqLifecycleManager implements SmartLifecycle {
     public boolean isRunning() {
         return running;
     }
-
-    // @Override
-    // public int getPhase() {
-    //     // 设置较低的phase值，确保在其他组件之前停止，特别是redissonClient之前
-    //     // 这样可以保证在redissonClient被销毁前执行stopMqResources方法
-    //     return Integer.MIN_VALUE + 1000;
-    // }
 
     /**
      * 停止MQ资源

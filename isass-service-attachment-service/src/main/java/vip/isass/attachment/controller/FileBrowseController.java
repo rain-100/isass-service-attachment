@@ -83,20 +83,12 @@ public class FileBrowseController {
                 .topic("test.topic")
                 .tag("ttt")
                 .key("test-key")
-                .payload("hello world!")
-                .build());
-
-        MqUtil.send(MqMessage.builder()
-                .mqSource("redisstream-test")
-                .topic("test.topic")
-                .tag("ttt")
-                .key("test-key")
-                .payload(235)
+                .payload("通过 redisstream-test 发送的消息")
                 .build());
 
         Byte[] bytes = new Byte[]{1, 2, 3};
         MqUtil.send(MqMessage.builder()
-                .mqSource("redisstream-test")
+                .mqSource("redispubsub")
                 .topic("test.topic")
                 .tag("ttt")
                 .key("test-key")
