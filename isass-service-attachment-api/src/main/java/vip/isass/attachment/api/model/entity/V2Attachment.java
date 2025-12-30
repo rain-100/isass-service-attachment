@@ -169,8 +169,6 @@
 
 package vip.isass.attachment.api.model.entity;
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -283,9 +281,6 @@ public class V2Attachment implements
 
     public transient static final String MODIFY_TIME = "modifyTime";
     public transient static final String MODIFY_TIME_COLUMN_NAME = "modify_time";
-
-    public transient static final String FOLDER_ID = "folderId";
-    public transient static final String FOLDER_ID_COLUMN_NAME = "FOLDER_ID";
 
     public transient static final String STORAGE_PLATFORM = "storagePlatform";
     public transient static final String STORAGE_PLATFORM_COLUMN_NAME = "STORAGE_PLATFORM";
@@ -522,17 +517,6 @@ public class V2Attachment implements
 
     /**
      * <p>
-     * 文件夹id
-     * </p>
-     * 数据库字段名: FOLDER_ID
-     * 数据库字段类型: BIGINT
-     */
-    @ApiModelProperty("文件夹id")
-    @JsonSerialize(using = ToStringSerializer.class)
-    private Long folderId;
-
-    /**
-     * <p>
      * 存储平台
      * </p>
      * 数据库字段名: STORAGE_PLATFORM
@@ -567,7 +551,6 @@ public class V2Attachment implements
         setUrl(randomString());
         setAppName(randomString());
         setModuleName(randomString());
-        setFolderId(randomLong());
         setStoragePlatform(randomString());
         return this;
     }

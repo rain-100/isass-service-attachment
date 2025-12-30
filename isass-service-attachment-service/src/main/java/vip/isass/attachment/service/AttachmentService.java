@@ -241,11 +241,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipOutputStream;
@@ -262,7 +264,7 @@ import java.util.zip.ZipOutputStream;
 @Order(ApiOrder.LOCAL_SERVICE)
 public class AttachmentService implements IAttachmentService {
 
-    public static final String DOWNLOAD_URL_PREFIX = "/attachment-service/download/";
+    public static final String DOWNLOAD_URL_PREFIX = "/attachment-service/attachment/download/";
 
     public static final String FILE_BROWSE_URL_PREFIX = "/attachment-service/fileBrowse";
 
@@ -370,7 +372,7 @@ public class AttachmentService implements IAttachmentService {
                 : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
 
         // 判断文件是否已经存在。
-        // 在需要保持文件名时，会自动存储到附件id的目录下，所以肯定不会重名
+        // 在需要保持文件名时，会自动创建名为附件id的目录，存储到该目录下，所以肯定不会重名
         // if (Boolean.TRUE.equals(uploadParam.getKeepFileName())) {
         // if (fileStorage.exists(new FileInfo().setFilename(saveDir + saveFileName))) {
         // if (uploadParam.getDuplicateFileNameStrategy() == null) {
@@ -397,7 +399,7 @@ public class AttachmentService implements IAttachmentService {
         // }
 
         attachment.setFileName(saveFileName);
-        attachment.setFolderId(uploadParam.getFolderId());
+        // attachment.setFolderId(uploadParam.getFolderId());
         attachment.setBizId(uploadParam.getBizId());
         attachment.setOriginalFileName(uploadParam.getFileName());
         attachment.setBizType(uploadParam.getBizType());
@@ -418,7 +420,22 @@ public class AttachmentService implements IAttachmentService {
                 .setAttr(Dict.of("attachment", attachment, "uploadParam", uploadParam))
                 .upload();
 
+        // 如果设置了目录，则为此附件创建一个目录对象
+        // folder 的 attachmentId 为空代表目录，不为空代表附件
+        if (folder != null) {
+            V2Folder attachmentFolder = V2Folder.builder()
+                    .parentId(folder.getId())
+                    .bizId(folder.getBizId())
+                    .bizType(folder.getBizType())
+                    .folderName(attachment.getOriginalFileName())
+                    .attachmentId(attachment.getId())
+                    .downloadUrl(attachment.getUrl())
+                    .extName(attachment.getExtName())
+                    .fileSize(attachment.getFileSize())
+                    .build();
 
+            v2FolderService.add(attachmentFolder);
+        }
         // 不需要自动解压时，上传流程结束
         if (!needAutoUnzip) {
             return BeanUtil.toBean(attachment, UploadAttachmentResp.class);
@@ -428,7 +445,7 @@ public class AttachmentService implements IAttachmentService {
     }
 
     /**
-     * 上次文件时自动解压文件
+     * 上传文件时自动解压文件
      *
      * @param uploadParam 上传参数
      * @param attachment  附件对象
@@ -484,7 +501,7 @@ public class AttachmentService implements IAttachmentService {
                 .replaceAll("\\\\", "/")
                 .replaceFirst(((LocalPlusFileStorage) fileStorage).getStoragePath(), "") +
                 "/";
-        scanFolder(folder, scanPath, fileStorage);
+        scanFolder(folder, scanPath, fileStorage, uploadParam.getHideAutoUnzipFile());
         return resp;
     }
 
@@ -495,12 +512,16 @@ public class AttachmentService implements IAttachmentService {
      *
      * @param folder 作为父目录，扫码到的第一级文件和目录，下挂到此目录
      */
-    public void scanFolder(V2Folder folder, String dirPath, FileStorage fileStorage) {
-        Assert.notNull(folder, "扫码文件夹必须指定folder");
+    public void scanFolder(V2Folder folder, String dirPath, FileStorage fileStorage, Boolean hideFolder) {
+        if (folder == null) {
+            log.error("文件夹扫描失败，入参 folder 不能为 null，dirPath: {}", dirPath);
+            return;
+        }
+
         EXECUTOR.submit(() -> {
             try {
                 ListFilesPretreatment pre = createListFilesPretreatment(dirPath, null);
-                doScanFolder(folder, fileStorage, pre);
+                doScanFolder(folder, fileStorage, pre, hideFolder);
             } catch (Exception e) {
                 log.error(e.getMessage(), e);
             }
@@ -508,11 +529,12 @@ public class AttachmentService implements IAttachmentService {
     }
 
     @SneakyThrows
-    private void doScanFolder(V2Folder folder, FileStorage fileStorage, ListFilesPretreatment listFilesPretreatment) {
+    private void doScanFolder(V2Folder folder, FileStorage fileStorage, ListFilesPretreatment listFilesPretreatment, Boolean hideFolder) {
         ListFilesResult listFilesResult = fileStorage.listFiles(listFilesPretreatment);
+        List<V2Folder> folders = new ArrayList<>(listFilesResult.getFileList().size());
         for (RemoteFileInfo remoteFileInfo : listFilesResult.getFileList()) {
             // 创建V2Attachment对象
-            V2Attachment v2Attachment = V2Attachment.builder()
+            V2Attachment attachment = V2Attachment.builder()
                     .originalFileName(remoteFileInfo.getFilename())
                     .extName(remoteFileInfo.getExt())
                     .fileName(remoteFileInfo.getFilename())
@@ -523,36 +545,62 @@ public class AttachmentService implements IAttachmentService {
                             remoteFileInfo.getPath(),
                             remoteFileInfo.getFilename()))
                     .storageMode(1)
-                    .folderId(folder.getId())
                     .storagePlatform(fileStorage.getPlatform())
                     .build();
-            v2Attachment.randomId();
-            v2Attachment.setUrl(createDownloadUrl(v2Attachment.getId()));
-            v2AttachmentService.add(v2Attachment);
-        }
+            attachment.randomId();
+            attachment.setUrl(createDownloadUrl(attachment.getId()));
+            v2AttachmentService.add(attachment);
 
-        for (RemoteDirInfo remoteDirInfo : listFilesResult.getDirList()) {
-            // folder 不存在则创建
-            V2Folder subFolder = v2FolderService.getByCriteria(new V2FolderCriteria().setParentId(folder.getId())
-                    .setDirName(remoteDirInfo.getName()));
-            if (subFolder == null) {
-                subFolder = V2Folder.builder()
-                        .dirName(remoteDirInfo.getName())
-                        .parentId(folder.getId())
-                        .build();
-                v2FolderService.add(subFolder);
+            V2Folder attachmentFolder = V2Folder.builder()
+                    .parentId(folder.getId())
+                    .bizId(folder.getBizId())
+                    .bizType(folder.getBizType())
+                    .folderName(attachment.getOriginalFileName())
+                    .attachmentId(attachment.getId())
+                    .downloadUrl(attachment.getUrl())
+                    .extName(attachment.getExtName())
+                    .fileSize(attachment.getFileSize())
+                    .hiddenFlag(hideFolder)
+                    .build();
+            folders.add(attachmentFolder);
+        }
+        v2FolderService.addBatch(folders);
+
+        List<String> dirNames = listFilesResult.getDirList()
+                .stream()
+                .map(RemoteDirInfo::getName)
+                .collect(Collectors.toList());
+        if (!dirNames.isEmpty()) {
+            Map<String, V2Folder> folderMap = v2FolderService.findByCriteria(new V2FolderCriteria().setParentId(folder.getId())
+                            .setFolderNameIn(dirNames))
+                    .stream()
+                    .collect(Collectors.toMap(V2Folder::getFolderName, Function.identity()));
+            for (RemoteDirInfo remoteDirInfo : listFilesResult.getDirList()) {
+                // folder 不存在则创建
+                V2Folder subFolder = folderMap.get(remoteDirInfo.getName());
+                if (subFolder == null) {
+                    subFolder = V2Folder.builder()
+                            .parentId(folder.getId())
+                            .bizId(folder.getBizId())
+                            .bizType(folder.getBizType())
+                            .folderName(remoteDirInfo.getName())
+                            .hiddenFlag(hideFolder)
+                            .build();
+                    // 在扫描子文件夹subFolder时，需要已有文件夹id，所以这里需要先持久化，不能等到循环结束后批量添加
+                    v2FolderService.add(subFolder);
+                }
+                ListFilesPretreatment pre = createListFilesPretreatment(
+                        remoteDirInfo.getPath() + remoteDirInfo.getName() + "/",
+                        null);
+                doScanFolder(subFolder, fileStorage, pre, hideFolder);
             }
-            ListFilesPretreatment pre = createListFilesPretreatment(
-                    remoteDirInfo.getPath() + remoteDirInfo.getName() + "/",
-                    null);
-            doScanFolder(subFolder, fileStorage, pre);
         }
 
         if (listFilesResult.getIsTruncated()) {
             ListFilesPretreatment pre = createListFilesPretreatment(
                     listFilesResult.getPath(),
                     listFilesResult.getNextMarker());
-            doScanFolder(folder, fileStorage, pre);
+            doScanFolder(folder, fileStorage, pre, hideFolder);
         }
     }
 
@@ -564,6 +612,13 @@ public class AttachmentService implements IAttachmentService {
         return pre;
     }
 
+    /**
+     * 请使用 upload 方法代替
+     *
+     * @param multipartFile
+     * @return
+     */
+    @Deprecated
     @SneakyThrows
     public List<String> uploadZip(MultipartFile multipartFile) {
         String originalFilename = multipartFile.getOriginalFilename();
@@ -1037,43 +1092,11 @@ public class AttachmentService implements IAttachmentService {
 
     public String createDownloadUrl(String attachmentId) {
         Assert.notBlank(attachmentId, "attachmentId 必填");
-        return "/attachment-service/attachment/download/" + attachmentId;
+        return DOWNLOAD_URL_PREFIX + attachmentId;
     }
 
-    public List<FileVo> listFilesByFolder(Long prentFolderId, String bizId) {
-        List<FileVo> dirFileVos = new ArrayList<>();
-
-        V2FolderCriteria folderCriteria = new V2FolderCriteria()
-                .setSelectColumns(V2Folder.ID, V2Folder.DIR_NAME_COLUMN_NAME)
-                .setParentId(prentFolderId)
-                .setBizId(bizId);
-        List<V2Folder> folders = v2FolderService.findByCriteria(folderCriteria);
-        for (V2Folder folder : folders) {
-            dirFileVos.add(new FileVo()
-                    .setFolderId(folder.getId())
-                    .setName(folder.getDirName())
-                    .setDirectoryFlag(true));
-        }
-
-        List<V2Attachment> attachments = v2AttachmentService.findByCriteria(new V2AttachmentCriteria()
-                .setSelectColumns(V2Attachment.ID, V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME,
-                        V2Attachment.EXT_NAME_COLUMN_NAME, V2Attachment.FILE_SIZE_COLUMN_NAME,
-                        V2Attachment.URL_COLUMN_NAME, V2Attachment.CREATE_TIME_COLUMN_NAME,
-                        V2Attachment.FOLDER_ID_COLUMN_NAME)
-                .setFolderId(prentFolderId));
-        for (V2Attachment attachment : attachments) {
-            dirFileVos.add(new FileVo()
-                    .setAttachmentId(attachment.getId())
-                    .setFolderId(attachment.getFolderId())
-                    .setName(attachment.getOriginalFileName())
-                    .setDownloadUrl(attachment.getUrl())
-                    .setDirectoryFlag(false)
-                    .setExt(attachment.getExtName())
-                    .setLastModified(LocalDateTimeUtil.toMilliseconds(attachment.getCreateTime()))
-                    .setLength(attachment.getFileSize()));
-        }
-
-        return dirFileVos;
+    public List<FileVo> listFilesByFolder(Long parentFolderId, String bizType, String bizId, Boolean showHidden) {
+        return v2FolderService.listFilesByFolder(parentFolderId, bizType, bizId, showHidden);
     }
 
     public boolean downloadFolderPackToOutputStream(Long folderId, Consumer<String> beforeWrite, OutputStream outputStream) {
@@ -1082,10 +1105,10 @@ public class AttachmentService implements IAttachmentService {
             return false;
         }
 
-        beforeWrite.accept(folder.getDirName() + ".zip");
+        beforeWrite.accept(folder.getFolderName() + ".zip");
         ZipOutputStream zipOutputStream = ZipUtil.getZipOutputStream(outputStream, StandardCharsets.UTF_8);
         try (final ZipWriter zipWriter = new ZipWriter(zipOutputStream)) {
-            return appendZipStream(folder, folder.getDirName() + "/", zipWriter, 1);
+            return appendZipStream(folder, folder.getFolderName() + "/", zipWriter, 1);
         }
     }
 
@@ -1101,43 +1124,52 @@ public class AttachmentService implements IAttachmentService {
         }
 
         Boolean[] sent = new Boolean[]{false};
-        // 获取文件夹下的所有附件并写到输出流
-        List<V2Attachment> attachments = v2AttachmentService.findByCriteria(new V2AttachmentCriteria()
-                .setSelectColumns(V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME, V2Attachment.STORAGE_RELATIVE_PATH_COLUMN_NAME,
-                        V2Attachment.STORAGE_PLATFORM_COLUMN_NAME)
-                .setFolderId(v2Folder.getId()));
-        for (V2Attachment attachment : attachments) {
-            if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
-                continue;
-            }
-
-            Downloader download = fileStorageService.download(new FileInfo()
-                    .setPlatform(attachment.getStoragePlatform())
-                    .setFilename(attachment.getStorageRelativePath()));
-            try {
-                download.inputStream(inputStream -> {
-                    zipWriter.add(dirHierarchy + attachment.getOriginalFileName(), inputStream);
-                    sent[0] = true;
-                });
-            } catch (Exception e) {
-                log.error("文件夹打包下载过程[path={},platform:{}],将跳过此文件，原因：{}",
-                        attachment.getStorageRelativePath(),
-                        attachment.getStoragePlatform(),
-                        e.getMessage(),
-                        e);
-            }
+        List<V2Folder> subFolders = v2FolderService.findByCriteria(new V2FolderCriteria()
+                .setSelectColumns(V2Folder.ID, V2Folder.FOLDER_NAME_COLUMN_NAME, V2Folder.ATTACHMENT_ID_COLUMN_NAME)
+                .setParentId(v2Folder.getId()));
+        if (subFolders.isEmpty()) {
+            return sent[0];
         }
 
-        // 遍历子目录
-        List<V2Folder> subFolders = v2FolderService.findByCriteria(new V2FolderCriteria()
-                .setSelectColumns(V2Folder.ID, V2Folder.DIR_NAME_COLUMN_NAME)
-                .setParentId(v2Folder.getId()));
+        // 获取文件夹下的所有附件并写到输出流
+        List<String> attachmentIds = subFolders.stream().map(V2Folder::getAttachmentId).filter(StrUtil::isNotBlank).collect(Collectors.toList());
+        Map<String, V2Attachment> attachmentMap = v2AttachmentService.findByCriteria(new V2AttachmentCriteria()
+                        .setSelectColumns(V2Attachment.ID_COLUMN_NAME, V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME,
+                                V2Attachment.STORAGE_RELATIVE_PATH_COLUMN_NAME, V2Attachment.STORAGE_PLATFORM_COLUMN_NAME)
+                        .setIdIn(attachmentIds))
+                .stream()
+                .collect(Collectors.toMap(V2Attachment::getId, Function.identity()));
         for (V2Folder subFolder : subFolders) {
-            if (subFolder.getId().equals(subFolder.getParentId())) {
-                log.error("文件夹数据错误，id、parentId不应相同[folderId={}]", subFolder.getId());
-                continue;
+            if (StrUtil.isBlank(subFolder.getAttachmentId())) {
+                // 遍历子目录
+                if (subFolder.getId().equals(subFolder.getParentId())) {
+                    log.error("文件夹数据错误，id、parentId不应相同[folderId={}]", subFolder.getId());
+                    continue;
+                }
+                sent[0] = sent[0] || appendZipStream(subFolder, dirHierarchy + subFolder.getFolderName() + "/", zipWriter, ++dirLevel);
+            } else {
+                V2Attachment attachment = attachmentMap.get(subFolder.getAttachmentId());
+                if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
+                    log.warn("附件[{}]未设置storageRelativePath", attachment.getId());
+                    continue;
+                }
+
+                Downloader download = fileStorageService.download(new FileInfo()
+                        .setPlatform(attachment.getStoragePlatform())
+                        .setFilename(attachment.getStorageRelativePath()));
+                try {
+                    download.inputStream(inputStream -> {
+                        zipWriter.add(dirHierarchy + subFolder.getFolderName(), inputStream);
+                        sent[0] = true;
+                    });
+                } catch (Exception e) {
+                    log.error("文件夹打包下载过程[path={},platform:{}],将跳过此文件，原因：{}",
+                            attachment.getStorageRelativePath(),
+                            attachment.getStoragePlatform(),
+                            e.getMessage(),
+                            e);
+                }
             }
-            sent[0] = sent[0] || appendZipStream(subFolder, dirHierarchy + subFolder.getDirName() + "/", zipWriter, ++dirLevel);
         }
 
         return sent[0];

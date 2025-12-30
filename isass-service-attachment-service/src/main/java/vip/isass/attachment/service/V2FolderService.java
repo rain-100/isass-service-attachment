@@ -169,15 +169,23 @@
 
 package vip.isass.attachment.service;
 
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.api.service.IV2FolderService;
 import vip.isass.attachment.db.repository.V2FolderRepository;
 import vip.isass.core.structure.service.IV2LocalService;
+import vip.isass.core.support.LocalDateTimeUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * <p>
@@ -198,4 +206,40 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
     @Autowired
     private V2FolderRepository repository;
 
+    public List<FileVo> listFilesByFolder(Long parentFolderId, String bizType, String bizId, Boolean showHidden) {
+        Assert.notNull(parentFolderId, "parentFolderId 必填");
+        Assert.notBlank(bizId, "bizId 必填");
+        List<FileVo> dirFileVos = new ArrayList<>();
+
+        // 默认不展示隐藏文件
+        showHidden = showHidden != null && showHidden;
+        V2FolderCriteria folderCriteria = new V2FolderCriteria()
+                .setSelectColumns(V2Folder.ID, V2Folder.FOLDER_NAME_COLUMN_NAME, V2Folder.ATTACHMENT_ID_COLUMN_NAME,
+                        V2Folder.MODIFY_TIME_COLUMN_NAME, V2Folder.HIDDEN_FLAG_COLUMN_NAME)
+                .setParentId(parentFolderId)
+                .setBizId(bizId);
+        // 如果不展示隐藏文件，则查询条件添加只查询 hiddenFlag = false 的记录
+        if (!showHidden) {
+            folderCriteria.setHiddenFlag(false);
+        }
+        if (StrUtil.isNotBlank(bizType)) {
+            folderCriteria.setBizType(bizType);
+        }
+        List<V2Folder> folders = service.findByCriteria(folderCriteria);
+        for (V2Folder folder : folders) {
+            FileVo fileVo = new FileVo()
+                    .setFolderId(folder.getId())
+                    .setName(folder.getFolderName())
+                    .setDirectoryFlag(StrUtil.isBlank(folder.getAttachmentId()))
+                    .setAttachmentId(folder.getAttachmentId())
+                    .setLastModified(Optional.ofNullable(folder.getModifyTime()).map(LocalDateTimeUtil::toMilliseconds).orElse(null))
+                    .setDownloadUrl(folder.getDownloadUrl())
+                    .setExt(folder.getExtName())
+                    .setLength(folder.getFileSize())
+                    .setHiddenFlag(folder.getHiddenFlag());
+            dirFileVos.add(fileVo);
+        }
+
+        return dirFileVos;
+    }
 }

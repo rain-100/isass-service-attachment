@@ -212,4 +212,7 @@ public class UploadParam {
     @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip、tar、tgz、tar.gz、7z、ar、cpio、jar。存储平台是本地类型时支持")
     private Boolean autoUnzip;
 
+    @ApiParam("自动解压出来的文件是否需要标记为隐藏")
+    private Boolean hideAutoUnzipFile;
+
 }

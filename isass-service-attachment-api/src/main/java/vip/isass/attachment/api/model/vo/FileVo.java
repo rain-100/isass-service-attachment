@@ -37,4 +37,6 @@ public class FileVo {
 
     private String ext;
 
+    private Boolean hiddenFlag;
+
 }

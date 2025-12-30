@@ -198,94 +198,94 @@ public class V2FolderCriteria
         IV2TraceCriteria<String, V2Folder, V2FolderCriteria>,
         IV2Criteria<V2Folder, V2FolderCriteria> {
 
-    // region dirName
+    // region folderName
 
     @Transient
     @ApiModelProperty("文件夹名称")
-    public String getDirName() {
-        return getEquals(V2Folder.DIR_NAME, String.class);
+    public String getFolderName() {
+        return getEquals(V2Folder.FOLDER_NAME, String.class);
     }
 
     // region 所有类型都有的条件
 
-    public V2FolderCriteria setDirName(String dirName) {
-        return equals(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirName);
+    public V2FolderCriteria setFolderName(String folderName) {
+        return equals(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderName);
     }
 
-    public V2FolderCriteria setOrDirName(String orDirName) {
-        return orEquals(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, orDirName);
+    public V2FolderCriteria setOrFolderName(String orFolderName) {
+        return orEquals(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, orFolderName);
     }
 
-    public V2FolderCriteria setDirNameNotEqual(String dirNameNotEqual) {
-        return notEquals(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNameNotEqual);
+    public V2FolderCriteria setFolderNameNotEqual(String folderNameNotEqual) {
+        return notEquals(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNameNotEqual);
     }
 
-    public V2FolderCriteria setOrDirNameNotEqual(String orDirNameNotEqual) {
-        return orNotEquals(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, orDirNameNotEqual);
+    public V2FolderCriteria setOrFolderNameNotEqual(String orFolderNameNotEqual) {
+        return orNotEquals(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, orFolderNameNotEqual);
     }
 
-    public V2FolderCriteria setDirNameIn(Collection<String> dirNames) {
-        return in(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNames);
+    public V2FolderCriteria setFolderNameIn(Collection<String> folderNames) {
+        return in(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNames);
     }
 
-    public V2FolderCriteria setOrDirNameIn(Collection<String> dirNames) {
-        return orIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNames);
+    public V2FolderCriteria setOrFolderNameIn(Collection<String> folderNames) {
+        return orIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNames);
     }
 
-    public V2FolderCriteria setDirNameNotIn(Collection<String> dirNames) {
-        return notIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNames);
+    public V2FolderCriteria setFolderNameNotIn(Collection<String> folderNames) {
+        return notIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNames);
     }
 
-    public V2FolderCriteria setOrDirNameNotIn(Collection<String> dirNames) {
-        return orNotIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNames);
-    }
-
-    @JsonIgnore
-    public V2FolderCriteria setDirNameIn(String... dirNames) {
-        return in(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, CollUtil.newArrayList(dirNames));
+    public V2FolderCriteria setOrFolderNameNotIn(Collection<String> folderNames) {
+        return orNotIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNames);
     }
 
     @JsonIgnore
-    public V2FolderCriteria setOrDirNameIn(String... dirNames) {
-        return orIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, CollUtil.newArrayList(dirNames));
+    public V2FolderCriteria setFolderNameIn(String... folderNames) {
+        return in(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, CollUtil.newArrayList(folderNames));
     }
 
     @JsonIgnore
-    public V2FolderCriteria setDirNameNotIn(String... dirNames) {
-        return notIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, CollUtil.newArrayList(dirNames));
+    public V2FolderCriteria setOrFolderNameIn(String... folderNames) {
+        return orIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, CollUtil.newArrayList(folderNames));
     }
 
     @JsonIgnore
-    public V2FolderCriteria setOrDirNameNotIn(String... dirNames) {
-        return orNotIn(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, CollUtil.newArrayList(dirNames));
+    public V2FolderCriteria setFolderNameNotIn(String... folderNames) {
+        return notIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, CollUtil.newArrayList(folderNames));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrFolderNameNotIn(String... folderNames) {
+        return orNotIn(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, CollUtil.newArrayList(folderNames));
     }
 
     // endregion
 
     // region 字符串类型字段拥有的条件
 
-    public V2FolderCriteria setDirNameLike(String dirNameLike) {
-        return like(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNameLike);
+    public V2FolderCriteria setFolderNameLike(String folderNameLike) {
+        return like(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNameLike);
     }
 
-    public V2FolderCriteria setOrDirNameLike(String orDirNameLike) {
-        return orLike(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, orDirNameLike);
+    public V2FolderCriteria setOrFolderNameLike(String orFolderNameLike) {
+        return orLike(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, orFolderNameLike);
     }
 
-    public V2FolderCriteria setDirNameNotLike(String dirNameNotLike) {
-        return notLike(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNameNotLike);
+    public V2FolderCriteria setFolderNameNotLike(String folderNameNotLike) {
+        return notLike(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNameNotLike);
     }
 
-    public V2FolderCriteria setOrDirNameNotLike(String orDirNameNotLike) {
-        return orNotLike(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, orDirNameNotLike);
+    public V2FolderCriteria setOrFolderNameNotLike(String orFolderNameNotLike) {
+        return orNotLike(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, orFolderNameNotLike);
     }
 
-    public V2FolderCriteria setDirNameStartWith(String dirNameStartWith) {
-        return startWith(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, dirNameStartWith);
+    public V2FolderCriteria setFolderNameStartWith(String folderNameStartWith) {
+        return startWith(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, folderNameStartWith);
     }
 
-    public V2FolderCriteria setOrDirNameStartWith(String orDirNameStartWith) {
-        return orStartWith(V2Folder.DIR_NAME, V2Folder.DIR_NAME_COLUMN_NAME, orDirNameStartWith);
+    public V2FolderCriteria setOrFolderNameStartWith(String orFolderNameStartWith) {
+        return orStartWith(V2Folder.FOLDER_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME, orFolderNameStartWith);
     }
 
     // endregion
@@ -474,6 +474,456 @@ public class V2FolderCriteria
 
     public V2FolderCriteria setOrBizIdStartWith(String orBizIdStartWith) {
         return orStartWith(V2Folder.BIZ_ID, V2Folder.BIZ_ID_COLUMN_NAME, orBizIdStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region attachmentId
+
+    @Transient
+    @ApiModelProperty("附件id(不为空代表附件,否则代表文件夹)")
+    public String getAttachmentId() {
+        return getEquals(V2Folder.ATTACHMENT_ID, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setAttachmentId(String attachmentId) {
+        return equals(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentId);
+    }
+
+    public V2FolderCriteria setOrAttachmentId(String orAttachmentId) {
+        return orEquals(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, orAttachmentId);
+    }
+
+    public V2FolderCriteria setAttachmentIdNotEqual(String attachmentIdNotEqual) {
+        return notEquals(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIdNotEqual);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdNotEqual(String orAttachmentIdNotEqual) {
+        return orNotEquals(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, orAttachmentIdNotEqual);
+    }
+
+    public V2FolderCriteria setAttachmentIdIn(Collection<String> attachmentIds) {
+        return in(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIds);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdIn(Collection<String> attachmentIds) {
+        return orIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIds);
+    }
+
+    public V2FolderCriteria setAttachmentIdNotIn(Collection<String> attachmentIds) {
+        return notIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIds);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdNotIn(Collection<String> attachmentIds) {
+        return orNotIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIds);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setAttachmentIdIn(String... attachmentIds) {
+        return in(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, CollUtil.newArrayList(attachmentIds));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrAttachmentIdIn(String... attachmentIds) {
+        return orIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, CollUtil.newArrayList(attachmentIds));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setAttachmentIdNotIn(String... attachmentIds) {
+        return notIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, CollUtil.newArrayList(attachmentIds));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrAttachmentIdNotIn(String... attachmentIds) {
+        return orNotIn(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, CollUtil.newArrayList(attachmentIds));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2FolderCriteria setAttachmentIdLike(String attachmentIdLike) {
+        return like(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIdLike);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdLike(String orAttachmentIdLike) {
+        return orLike(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, orAttachmentIdLike);
+    }
+
+    public V2FolderCriteria setAttachmentIdNotLike(String attachmentIdNotLike) {
+        return notLike(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIdNotLike);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdNotLike(String orAttachmentIdNotLike) {
+        return orNotLike(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, orAttachmentIdNotLike);
+    }
+
+    public V2FolderCriteria setAttachmentIdStartWith(String attachmentIdStartWith) {
+        return startWith(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, attachmentIdStartWith);
+    }
+
+    public V2FolderCriteria setOrAttachmentIdStartWith(String orAttachmentIdStartWith) {
+        return orStartWith(V2Folder.ATTACHMENT_ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME, orAttachmentIdStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region downloadUrl
+
+    @Transient
+    @ApiModelProperty("下载地址")
+    public String getDownloadUrl() {
+        return getEquals(V2Folder.DOWNLOAD_URL, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setDownloadUrl(String downloadUrl) {
+        return equals(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrl);
+    }
+
+    public V2FolderCriteria setOrDownloadUrl(String orDownloadUrl) {
+        return orEquals(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, orDownloadUrl);
+    }
+
+    public V2FolderCriteria setDownloadUrlNotEqual(String downloadUrlNotEqual) {
+        return notEquals(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrlNotEqual);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlNotEqual(String orDownloadUrlNotEqual) {
+        return orNotEquals(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, orDownloadUrlNotEqual);
+    }
+
+    public V2FolderCriteria setDownloadUrlIn(Collection<String> downloadUrls) {
+        return in(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrls);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlIn(Collection<String> downloadUrls) {
+        return orIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrls);
+    }
+
+    public V2FolderCriteria setDownloadUrlNotIn(Collection<String> downloadUrls) {
+        return notIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrls);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlNotIn(Collection<String> downloadUrls) {
+        return orNotIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrls);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setDownloadUrlIn(String... downloadUrls) {
+        return in(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, CollUtil.newArrayList(downloadUrls));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrDownloadUrlIn(String... downloadUrls) {
+        return orIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, CollUtil.newArrayList(downloadUrls));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setDownloadUrlNotIn(String... downloadUrls) {
+        return notIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, CollUtil.newArrayList(downloadUrls));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrDownloadUrlNotIn(String... downloadUrls) {
+        return orNotIn(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, CollUtil.newArrayList(downloadUrls));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2FolderCriteria setDownloadUrlLike(String downloadUrlLike) {
+        return like(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrlLike);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlLike(String orDownloadUrlLike) {
+        return orLike(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, orDownloadUrlLike);
+    }
+
+    public V2FolderCriteria setDownloadUrlNotLike(String downloadUrlNotLike) {
+        return notLike(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrlNotLike);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlNotLike(String orDownloadUrlNotLike) {
+        return orNotLike(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, orDownloadUrlNotLike);
+    }
+
+    public V2FolderCriteria setDownloadUrlStartWith(String downloadUrlStartWith) {
+        return startWith(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, downloadUrlStartWith);
+    }
+
+    public V2FolderCriteria setOrDownloadUrlStartWith(String orDownloadUrlStartWith) {
+        return orStartWith(V2Folder.DOWNLOAD_URL, V2Folder.DOWNLOAD_URL_COLUMN_NAME, orDownloadUrlStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region extName
+
+    @Transient
+    @ApiModelProperty("文件扩展名")
+    public String getExtName() {
+        return getEquals(V2Folder.EXT_NAME, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setExtName(String extName) {
+        return equals(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extName);
+    }
+
+    public V2FolderCriteria setOrExtName(String orExtName) {
+        return orEquals(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, orExtName);
+    }
+
+    public V2FolderCriteria setExtNameNotEqual(String extNameNotEqual) {
+        return notEquals(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNameNotEqual);
+    }
+
+    public V2FolderCriteria setOrExtNameNotEqual(String orExtNameNotEqual) {
+        return orNotEquals(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, orExtNameNotEqual);
+    }
+
+    public V2FolderCriteria setExtNameIn(Collection<String> extNames) {
+        return in(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNames);
+    }
+
+    public V2FolderCriteria setOrExtNameIn(Collection<String> extNames) {
+        return orIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNames);
+    }
+
+    public V2FolderCriteria setExtNameNotIn(Collection<String> extNames) {
+        return notIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNames);
+    }
+
+    public V2FolderCriteria setOrExtNameNotIn(Collection<String> extNames) {
+        return orNotIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNames);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setExtNameIn(String... extNames) {
+        return in(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, CollUtil.newArrayList(extNames));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrExtNameIn(String... extNames) {
+        return orIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, CollUtil.newArrayList(extNames));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setExtNameNotIn(String... extNames) {
+        return notIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, CollUtil.newArrayList(extNames));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrExtNameNotIn(String... extNames) {
+        return orNotIn(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, CollUtil.newArrayList(extNames));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2FolderCriteria setExtNameLike(String extNameLike) {
+        return like(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNameLike);
+    }
+
+    public V2FolderCriteria setOrExtNameLike(String orExtNameLike) {
+        return orLike(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, orExtNameLike);
+    }
+
+    public V2FolderCriteria setExtNameNotLike(String extNameNotLike) {
+        return notLike(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNameNotLike);
+    }
+
+    public V2FolderCriteria setOrExtNameNotLike(String orExtNameNotLike) {
+        return orNotLike(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, orExtNameNotLike);
+    }
+
+    public V2FolderCriteria setExtNameStartWith(String extNameStartWith) {
+        return startWith(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, extNameStartWith);
+    }
+
+    public V2FolderCriteria setOrExtNameStartWith(String orExtNameStartWith) {
+        return orStartWith(V2Folder.EXT_NAME, V2Folder.EXT_NAME_COLUMN_NAME, orExtNameStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region fileSize
+
+    @Transient
+    @ApiModelProperty("文件大小")
+    public Long getFileSize() {
+        return getEquals(V2Folder.FILE_SIZE, Long.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setFileSize(Long fileSize) {
+        return equals(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSize);
+    }
+
+    public V2FolderCriteria setOrFileSize(Long orFileSize) {
+        return orEquals(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSize);
+    }
+
+    public V2FolderCriteria setFileSizeNotEqual(Long fileSizeNotEqual) {
+        return notEquals(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizeNotEqual);
+    }
+
+    public V2FolderCriteria setOrFileSizeNotEqual(Long orFileSizeNotEqual) {
+        return orNotEquals(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSizeNotEqual);
+    }
+
+    public V2FolderCriteria setFileSizeIn(Collection<Long> fileSizes) {
+        return in(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizes);
+    }
+
+    public V2FolderCriteria setOrFileSizeIn(Collection<Long> fileSizes) {
+        return orIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizes);
+    }
+
+    public V2FolderCriteria setFileSizeNotIn(Collection<Long> fileSizes) {
+        return notIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizes);
+    }
+
+    public V2FolderCriteria setOrFileSizeNotIn(Collection<Long> fileSizes) {
+        return orNotIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizes);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setFileSizeIn(Long... fileSizes) {
+        return in(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, CollUtil.newArrayList(fileSizes));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrFileSizeIn(Long... fileSizes) {
+        return orIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, CollUtil.newArrayList(fileSizes));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setFileSizeNotIn(Long... fileSizes) {
+        return notIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, CollUtil.newArrayList(fileSizes));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrFileSizeNotIn(Long... fileSizes) {
+        return orNotIn(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, CollUtil.newArrayList(fileSizes));
+    }
+
+    // endregion
+
+    // region 数字类型字段拥有的条件
+
+    public V2FolderCriteria setFileSizeLessThan(Long fileSizeLessThan) {
+        return lessThan(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizeLessThan);
+    }
+
+    public V2FolderCriteria setOrFileSizeLessThan(Long orFileSizeLessThan) {
+        return orLessThan(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSizeLessThan);
+    }
+
+    public V2FolderCriteria setFileSizeLessThanEqual(Long fileSizeLessThanEqual) {
+        return lessThanEqual(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizeLessThanEqual);
+    }
+
+    public V2FolderCriteria setOrFileSizeLessThanEqual(Long orFileSizeLessThanEqual) {
+        return orLessThanEqual(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSizeLessThanEqual);
+    }
+
+    public V2FolderCriteria setFileSizeGreaterThan(Long fileSizeGreaterThan) {
+        return greaterThan(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizeGreaterThan);
+    }
+
+    public V2FolderCriteria setOrFileSizeGreaterThan(Long orFileSizeGreaterThan) {
+        return orGreaterThan(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSizeGreaterThan);
+    }
+
+    public V2FolderCriteria setFileSizeGreaterThanEqual(Long fileSizeGreaterThanEqual) {
+        return greaterThanEqual(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, fileSizeGreaterThanEqual);
+    }
+
+    public V2FolderCriteria setOrFileSizeGreaterThanEqual(Long orFileSizeGreaterThanEqual) {
+        return orGreaterThanEqual(V2Folder.FILE_SIZE, V2Folder.FILE_SIZE_COLUMN_NAME, orFileSizeGreaterThanEqual);
+    }
+
+    // endregion
+
+    // endregion
+
+    // region hiddenFlag
+
+    @Transient
+    @ApiModelProperty("是否隐藏")
+    public Boolean getHiddenFlag() {
+        return getEquals(V2Folder.HIDDEN_FLAG, Boolean.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setHiddenFlag(Boolean hiddenFlag) {
+        return equals(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlag);
+    }
+
+    public V2FolderCriteria setOrHiddenFlag(Boolean orHiddenFlag) {
+        return orEquals(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, orHiddenFlag);
+    }
+
+    public V2FolderCriteria setHiddenFlagNotEqual(Boolean hiddenFlagNotEqual) {
+        return notEquals(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlagNotEqual);
+    }
+
+    public V2FolderCriteria setOrHiddenFlagNotEqual(Boolean orHiddenFlagNotEqual) {
+        return orNotEquals(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, orHiddenFlagNotEqual);
+    }
+
+    public V2FolderCriteria setHiddenFlagIn(Collection<Boolean> hiddenFlags) {
+        return in(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlags);
+    }
+
+    public V2FolderCriteria setOrHiddenFlagIn(Collection<Boolean> hiddenFlags) {
+        return orIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlags);
+    }
+
+    public V2FolderCriteria setHiddenFlagNotIn(Collection<Boolean> hiddenFlags) {
+        return notIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlags);
+    }
+
+    public V2FolderCriteria setOrHiddenFlagNotIn(Collection<Boolean> hiddenFlags) {
+        return orNotIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, hiddenFlags);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setHiddenFlagIn(Boolean... hiddenFlags) {
+        return in(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, CollUtil.newArrayList(hiddenFlags));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrHiddenFlagIn(Boolean... hiddenFlags) {
+        return orIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, CollUtil.newArrayList(hiddenFlags));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setHiddenFlagNotIn(Boolean... hiddenFlags) {
+        return notIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, CollUtil.newArrayList(hiddenFlags));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrHiddenFlagNotIn(Boolean... hiddenFlags) {
+        return orNotIn(V2Folder.HIDDEN_FLAG, V2Folder.HIDDEN_FLAG_COLUMN_NAME, CollUtil.newArrayList(hiddenFlags));
     }
 
     // endregion

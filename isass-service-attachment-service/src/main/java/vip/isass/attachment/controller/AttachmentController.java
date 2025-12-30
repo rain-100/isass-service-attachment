@@ -223,6 +223,7 @@ public class AttachmentController implements IController<Attachment> {
 
     /**
      * 使用 uploadFileByParam 代替
+     * 因为 IAttachmentService 接口定义了此方法，其他微服务可能调用了，故而无法直接重构，所以新增了 uploadFileByParam 方法
      */
     @Deprecated
     @ApiOperation(value = "附件上传", hidden = true)
@@ -250,6 +251,11 @@ public class AttachmentController implements IController<Attachment> {
         return Resp.bizSuccess(attachment);
     }
 
+    /**
+     * 请使用 uploadFileByParam 方法代替
+     *
+     */
+    @Deprecated
     @ApiOperation(value = "zip压缩文件上传", hidden = true)
     @PostMapping(value = "/attachment-service/upload/zip", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Resp<List<String>> uploadZip(@ModelAttribute(value = "file") MultipartFile file) {
@@ -321,8 +327,10 @@ public class AttachmentController implements IController<Attachment> {
     @ApiOperation("文件列表")
     @GetMapping("/attachment-service/attachment/folder/files")
     public Resp<List<FileVo>> listFilesByFolder(@RequestParam("bizId") String bizId,
-                                                @RequestParam("parentFolderId") Long parentFolderId) {
-        return Resp.bizSuccess(attachmentService.listFilesByFolder(parentFolderId, bizId));
+                                                @RequestParam("parentFolderId") Long parentFolderId,
+                                                @RequestParam(value = "showHidden", required = false) Boolean showHidden,
+                                                @RequestParam(value = "bizType", required = false) String bizType) {
+        return Resp.bizSuccess(attachmentService.listFilesByFolder(parentFolderId, bizType, bizId, showHidden));
     }
 
     // @GetMapping(value = "/attachment-service/file/test")

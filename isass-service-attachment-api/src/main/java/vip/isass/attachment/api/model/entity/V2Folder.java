@@ -217,8 +217,8 @@ public class V2Folder implements
     public transient static final String PARENT_ID = "parentId";
     public transient static final String PARENT_ID_COLUMN_NAME = "PARENT_ID";
 
-    public transient static final String DIR_NAME = "dirName";
-    public transient static final String DIR_NAME_COLUMN_NAME = "DIR_NAME";
+    public transient static final String FOLDER_NAME = "folderName";
+    public transient static final String FOLDER_NAME_COLUMN_NAME = "FOLDER_NAME";
 
     public transient static final String BIZ_TYPE = "bizType";
     public transient static final String BIZ_TYPE_COLUMN_NAME = "BIZ_TYPE";
@@ -243,6 +243,21 @@ public class V2Folder implements
 
     public transient static final String MODIFY_TIME = "modifyTime";
     public transient static final String MODIFY_TIME_COLUMN_NAME = "MODIFY_TIME";
+
+    public transient static final String ATTACHMENT_ID = "attachmentId";
+    public transient static final String ATTACHMENT_ID_COLUMN_NAME = "ATTACHMENT_ID";
+
+    public transient static final String DOWNLOAD_URL = "downloadUrl";
+    public transient static final String DOWNLOAD_URL_COLUMN_NAME = "DOWNLOAD_URL";
+
+    public transient static final String EXT_NAME = "extName";
+    public transient static final String EXT_NAME_COLUMN_NAME = "EXT_NAME";
+
+    public transient static final String FILE_SIZE = "fileSize";
+    public transient static final String FILE_SIZE_COLUMN_NAME = "FILE_SIZE";
+
+    public transient static final String HIDDEN_FLAG = "hiddenFlag";
+    public transient static final String HIDDEN_FLAG_COLUMN_NAME = "HIDDEN_FLAG";
 
     /**
      * <p>
@@ -269,11 +284,11 @@ public class V2Folder implements
      * <p>
      * 文件夹名称
      * </p>
-     * 数据库字段名: DIR_NAME
+     * 数据库字段名: FOLDER_NAME
      * 数据库字段类型: VARCHAR
      */
     @ApiModelProperty("文件夹名称")
-    private String dirName;
+    private String folderName;
 
     /**
      * <p>
@@ -355,6 +370,56 @@ public class V2Folder implements
     @ApiModelProperty("修改时间")
     private LocalDateTime modifyTime;
 
+    /**
+     * <p>
+     * 附件id(不为空代表附件,否则代表文件夹)
+     * </p>
+     * 数据库字段名: ATTACHMENT_ID
+     * 数据库字段类型: VARCHAR
+     */
+    @ApiModelProperty("附件id(不为空代表附件,否则代表文件夹)")
+    private String attachmentId;
+
+    /**
+     * <p>
+     * 下载地址
+     * </p>
+     * 数据库字段名: DOWNLOAD_URL
+     * 数据库字段类型: VARCHAR
+     */
+    @ApiModelProperty("下载地址")
+    private String downloadUrl;
+
+    /**
+     * <p>
+     * 文件扩展名
+     * </p>
+     * 数据库字段名: EXT_NAME
+     * 数据库字段类型: VARCHAR
+     */
+    @ApiModelProperty("文件扩展名")
+    private String extName;
+
+    /**
+     * <p>
+     * 文件大小
+     * </p>
+     * 数据库字段名: FILE_SIZE
+     * 数据库字段类型: BIGINT
+     */
+    @ApiModelProperty("文件大小")
+    private Long fileSize;
+
+    /**
+     * <p>
+     * 是否隐藏
+     * </p>
+     * 数据库字段名: HIDDEN_FLAG
+     * 数据库字段类型: BIT
+     */
+    @ApiModelProperty("是否隐藏")
+    private Boolean hiddenFlag;
+
     @Override
     public Long getId() {
         return this.id;
@@ -376,9 +441,14 @@ public class V2Folder implements
         IV2IdEntity.super.randomEntity();
         IV2ParentIdEntity.super.randomEntity();
         IV2TraceEntity.super.randomEntity();
-        setDirName(randomString());
+        setFolderName(randomString());
         setBizType(randomString());
         setBizId(randomString());
+        setAttachmentId(randomString());
+        setDownloadUrl(randomString());
+        setExtName(randomString());
+        setFileSize(randomLong());
+        setHiddenFlag(randomBoolean());
         return this;
     }
 
