@@ -930,5 +930,99 @@ public class V2FolderCriteria
 
     // endregion
 
+    // region extJson
+
+    @Transient
+    @ApiModelProperty("扩展字段json")
+    public String getExtJson() {
+        return getEquals(V2Folder.EXT_JSON, String.class);
+    }
+
+    // region 所有类型都有的条件
+
+    public V2FolderCriteria setExtJson(String extJson) {
+        return equals(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJson);
+    }
+
+    public V2FolderCriteria setOrExtJson(String orExtJson) {
+        return orEquals(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, orExtJson);
+    }
+
+    public V2FolderCriteria setExtJsonNotEqual(String extJsonNotEqual) {
+        return notEquals(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsonNotEqual);
+    }
+
+    public V2FolderCriteria setOrExtJsonNotEqual(String orExtJsonNotEqual) {
+        return orNotEquals(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, orExtJsonNotEqual);
+    }
+
+    public V2FolderCriteria setExtJsonIn(Collection<String> extJsons) {
+        return in(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsons);
+    }
+
+    public V2FolderCriteria setOrExtJsonIn(Collection<String> extJsons) {
+        return orIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsons);
+    }
+
+    public V2FolderCriteria setExtJsonNotIn(Collection<String> extJsons) {
+        return notIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsons);
+    }
+
+    public V2FolderCriteria setOrExtJsonNotIn(Collection<String> extJsons) {
+        return orNotIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsons);
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setExtJsonIn(String... extJsons) {
+        return in(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, CollUtil.newArrayList(extJsons));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrExtJsonIn(String... extJsons) {
+        return orIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, CollUtil.newArrayList(extJsons));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setExtJsonNotIn(String... extJsons) {
+        return notIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, CollUtil.newArrayList(extJsons));
+    }
+
+    @JsonIgnore
+    public V2FolderCriteria setOrExtJsonNotIn(String... extJsons) {
+        return orNotIn(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, CollUtil.newArrayList(extJsons));
+    }
+
+    // endregion
+
+    // region 字符串类型字段拥有的条件
+
+    public V2FolderCriteria setExtJsonLike(String extJsonLike) {
+        return like(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsonLike);
+    }
+
+    public V2FolderCriteria setOrExtJsonLike(String orExtJsonLike) {
+        return orLike(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, orExtJsonLike);
+    }
+
+    public V2FolderCriteria setExtJsonNotLike(String extJsonNotLike) {
+        return notLike(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsonNotLike);
+    }
+
+    public V2FolderCriteria setOrExtJsonNotLike(String orExtJsonNotLike) {
+        return orNotLike(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, orExtJsonNotLike);
+    }
+
+    public V2FolderCriteria setExtJsonStartWith(String extJsonStartWith) {
+        return startWith(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, extJsonStartWith);
+    }
+
+    public V2FolderCriteria setOrExtJsonStartWith(String orExtJsonStartWith) {
+        return orStartWith(V2Folder.EXT_JSON, V2Folder.EXT_JSON_COLUMN_NAME, orExtJsonStartWith);
+    }
+
+    // endregion
+
+    // endregion
+
 
 }

@@ -217,6 +217,7 @@ import vip.isass.attachment.api.model.entity.V2Folder;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.api.model.req.GetAttachmentReq;
 import vip.isass.attachment.api.model.req.InstantTransmissionReq;
+import vip.isass.attachment.api.model.req.ListFileReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.model.vo.AttachmentResourceVo;
 import vip.isass.attachment.api.model.vo.FileVo;
@@ -1095,8 +1096,8 @@ public class AttachmentService implements IAttachmentService {
         return DOWNLOAD_URL_PREFIX + attachmentId;
     }
 
-    public List<FileVo> listFilesByFolder(Long parentFolderId, String bizType, String bizId, Boolean showHidden) {
-        return v2FolderService.listFilesByFolder(parentFolderId, bizType, bizId, showHidden);
+    public List<FileVo> listFilesByFolder(ListFileReq listFileReq) {
+        return v2FolderService.listFilesByFolder(listFileReq);
     }
 
     public boolean downloadFolderPackToOutputStream(Long folderId, Consumer<String> beforeWrite, OutputStream outputStream) {

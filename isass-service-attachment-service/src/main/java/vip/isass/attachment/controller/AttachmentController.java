@@ -189,6 +189,7 @@ import vip.isass.attachment.api.model.UploadAttachmentResp;
 import vip.isass.attachment.api.model.entity.Attachment;
 import vip.isass.attachment.api.model.req.DownloadPackReq;
 import vip.isass.attachment.api.model.req.InstantTransmissionReq;
+import vip.isass.attachment.api.model.req.ListFileReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.service.AttachmentService;
@@ -326,11 +327,8 @@ public class AttachmentController implements IController<Attachment> {
 
     @ApiOperation("文件列表")
     @GetMapping("/attachment-service/attachment/folder/files")
-    public Resp<List<FileVo>> listFilesByFolder(@RequestParam("bizId") String bizId,
-                                                @RequestParam("parentFolderId") Long parentFolderId,
-                                                @RequestParam(value = "showHidden", required = false) Boolean showHidden,
-                                                @RequestParam(value = "bizType", required = false) String bizType) {
-        return Resp.bizSuccess(attachmentService.listFilesByFolder(parentFolderId, bizType, bizId, showHidden));
+    public Resp<List<FileVo>> listFilesByFolder(@ModelAttribute ListFileReq listFileReq) {
+        return Resp.bizSuccess(attachmentService.listFilesByFolder(listFileReq));
     }
 
     // @GetMapping(value = "/attachment-service/file/test")

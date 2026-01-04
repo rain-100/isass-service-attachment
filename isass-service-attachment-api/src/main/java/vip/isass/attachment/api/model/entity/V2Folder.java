@@ -259,6 +259,9 @@ public class V2Folder implements
     public transient static final String HIDDEN_FLAG = "hiddenFlag";
     public transient static final String HIDDEN_FLAG_COLUMN_NAME = "HIDDEN_FLAG";
 
+    public transient static final String EXT_JSON = "extJson";
+    public transient static final String EXT_JSON_COLUMN_NAME = "EXT_JSON";
+
     /**
      * <p>
      * 主键
@@ -420,6 +423,16 @@ public class V2Folder implements
     @ApiModelProperty("是否隐藏")
     private Boolean hiddenFlag;
 
+    /**
+     * <p>
+     * 扩展字段json
+     * </p>
+     * 数据库字段名: EXT_JSON
+     * 数据库字段类型: TEXT
+     */
+    @ApiModelProperty("扩展字段json")
+    private String extJson;
+
     @Override
     public Long getId() {
         return this.id;
@@ -449,6 +462,7 @@ public class V2Folder implements
         setExtName(randomString());
         setFileSize(randomLong());
         setHiddenFlag(randomBoolean());
+        setExtJson(randomString());
         return this;
     }
 

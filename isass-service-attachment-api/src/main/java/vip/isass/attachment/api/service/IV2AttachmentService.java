@@ -314,6 +314,14 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
 
     // region 新业务方法
 
+    /**
+     * 创建与附件相关的业务数据压缩包
+     * 业务数据包含业务表的数据、附件
+     * 涉及到附件的压缩，所以接口放在附件微服务实现
+     * 上层业务负责传入业务数据，附件微服务负责收集附件微服务的表数据以及文件，并将所有数据压缩
+     */
+    // void createExportZipFile();
+
     // endregion
 
     @Primary
@@ -327,6 +335,7 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
         private List<IV2AttachmentService> services;
 
         // region 新业务方法
+
 
         // endregion
 

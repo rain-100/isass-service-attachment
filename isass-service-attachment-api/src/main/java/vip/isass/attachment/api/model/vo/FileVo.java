@@ -39,4 +39,6 @@ public class FileVo {
 
     private Boolean hiddenFlag;
 
+    private String extJson;
+
 }
