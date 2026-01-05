@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.util.List;
+
 @Getter
 @Setter
 @Accessors(chain = true)
@@ -40,5 +42,10 @@ public class FileVo {
     private Boolean hiddenFlag;
 
     private String extJson;
+
+    /**
+     * 子文件列表，用于支持目录深度查询
+     */
+    private List<FileVo> children;
 
 }

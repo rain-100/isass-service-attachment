@@ -214,4 +214,10 @@ public class ListFileReq {
     @ApiParam("是否只展示文件夹。默认false")
     private Boolean onlyFolder = false;
 
+    @ApiParam("目录或文件名称")
+    private String nameLike;
+
+    @ApiParam("目录深度")
+    private int depth = 1;
+
 }

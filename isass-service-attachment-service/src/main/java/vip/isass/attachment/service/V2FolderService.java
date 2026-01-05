@@ -207,12 +207,16 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
     @Autowired
     private V2FolderRepository repository;
 
-    public List<FileVo> listFilesByFolder(ListFileReq listFileReq) {
-        Assert.notNull(listFileReq.getParentFolderId(), "parentFolderId 必填");
-        Assert.notBlank(listFileReq.getBizId(), "bizId 必填");
+    /**
+     * 递归查询文件列表，支持目录深度查询
+     *
+     * @param listFileReq  查询请求
+     * @param currentDepth 当前递归深度
+     * @return 文件列表
+     */
+    private List<FileVo> listFilesRecursive(ListFileReq listFileReq, int currentDepth) {
         List<FileVo> dirFileVos = new ArrayList<>();
 
-        // 默认不展示隐藏文件
         V2FolderCriteria folderCriteria = new V2FolderCriteria()
                 .setSelectColumns(V2Folder.ID, V2Folder.FOLDER_NAME_COLUMN_NAME, V2Folder.ATTACHMENT_ID_COLUMN_NAME,
                         V2Folder.MODIFY_TIME_COLUMN_NAME, V2Folder.HIDDEN_FLAG_COLUMN_NAME, V2Folder.EXT_JSON_COLUMN_NAME)
@@ -229,6 +233,9 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
         if (StrUtil.isNotBlank(listFileReq.getBizType())) {
             folderCriteria.setBizType(listFileReq.getBizType());
         }
+        if (StrUtil.isNotBlank(listFileReq.getNameLike())) {
+            folderCriteria.setFolderNameLike(listFileReq.getNameLike());
+        }
         List<V2Folder> folders = service.findByCriteria(folderCriteria);
         for (V2Folder folder : folders) {
             FileVo fileVo = new FileVo()
@@ -242,9 +249,34 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
                     .setLength(folder.getFileSize())
                     .setHiddenFlag(folder.getHiddenFlag())
                     .setExtJson(folder.getExtJson());
+
+            // 如果是目录且请求查询深度大于当前深度，则递归查询子项
+            if (StrUtil.isBlank(folder.getAttachmentId()) && currentDepth < listFileReq.getDepth()) {
+                ListFileReq childReq = ListFileReq.builder()
+                        .bizType(listFileReq.getBizType())
+                        .bizId(listFileReq.getBizId())
+                        .parentFolderId(folder.getId())
+                        .showHidden(listFileReq.getShowHidden())
+                        .onlyFolder(listFileReq.getOnlyFolder())
+                        .nameLike(listFileReq.getNameLike())
+                        .depth(listFileReq.getDepth())
+                        .build();
+                List<FileVo> children = listFilesRecursive(childReq, currentDepth + 1);
+                fileVo.setChildren(children);
+            }
+
             dirFileVos.add(fileVo);
         }
 
         return dirFileVos;
     }
+
+    public List<FileVo> listFilesByFolder(ListFileReq listFileReq) {
+        Assert.notNull(listFileReq.getParentFolderId(), "parentFolderId 必填");
+        Assert.notBlank(listFileReq.getBizId(), "bizId 必填");
+        Assert.isTrue(listFileReq.getDepth() >= 1, "depth 必须大于0");
+
+        return listFilesRecursive(listFileReq, 1);
+    }
+
 }
