@@ -170,11 +170,16 @@
 package vip.isass.attachment.api.feign;
 
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.FolderTree;
 import vip.isass.attachment.api.service.IV2FolderService;
 import vip.isass.core.web.rpc.feign.IV2FeignService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -192,5 +197,9 @@ import vip.isass.core.web.rpc.feign.IV2FeignService;
 public interface V2FolderFeignService extends
         IV2FolderService,
         IV2FeignService<V2Folder, V2FolderCriteria> {
+
+    @Override
+    @PostMapping(ADD_BY_FOLDER_TREES_URI_SECOND_PART)
+    void addByFolderTrees(@RequestBody List<FolderTree> folderTrees);
 
 }

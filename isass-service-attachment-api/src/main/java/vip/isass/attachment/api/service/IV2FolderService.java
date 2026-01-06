@@ -173,10 +173,13 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.FolderTree;
 import vip.isass.core.structure.service.IV2Service;
 import vip.isass.core.structure.service.IV2ServiceManager;
+import vip.isass.core.structure.service.V2ServiceManagerUtil;
 
 import java.util.List;
 
@@ -314,6 +317,13 @@ public interface IV2FolderService extends IV2Service<V2Folder, V2FolderCriteria>
 
     // region 新业务方法
 
+    String ADD_BY_FOLDER_TREES_OPERATOR = "POST";
+    String ADD_BY_FOLDER_TREES_URI_SECOND_PART = "/folderTree";
+    String ADD_BY_FOLDER_TREES_URI = URI_FIRST_PART + ADD_BY_FOLDER_TREES_URI_SECOND_PART;
+    String ADD_BY_FOLDER_TREES_CMD = ADD_BY_FOLDER_TREES_OPERATOR + " " + ADD_BY_FOLDER_TREES_URI;
+
+    void addByFolderTrees(@RequestBody List<FolderTree> folderTrees);
+
     // endregion
 
     @Primary
@@ -327,6 +337,11 @@ public interface IV2FolderService extends IV2Service<V2Folder, V2FolderCriteria>
         private List<IV2FolderService> services;
 
         // region 新业务方法
+
+        @Override
+        public void addByFolderTrees(List<FolderTree> folderTrees) {
+            V2ServiceManagerUtil.consume(getServices(), s -> s.addByFolderTrees(folderTrees));
+        }
 
         // endregion
 

@@ -183,7 +183,6 @@ import vip.isass.attachment.api.model.entity.V2Folder;
 import vip.isass.attachment.api.model.req.FolderTree;
 import vip.isass.attachment.api.service.IV2FolderService;
 import vip.isass.attachment.service.V2FolderService;
-import vip.isass.core.web.Resp;
 import vip.isass.core.web.structure.IV2Controller;
 
 import java.util.List;
@@ -207,8 +206,7 @@ public class V2FolderController implements IV2FolderService, IV2Controller<V2Fol
 
     @PostMapping("/folderTree")
     @ApiOperation("新增-目录树")
-    public Resp<?> addByFolderTrees(@RequestBody List<FolderTree> folderTrees) {
+    public void addByFolderTrees(@RequestBody List<FolderTree> folderTrees) {
         service.addByFolderTrees(folderTrees);
-        return Resp.bizSuccess();
     }
 }
