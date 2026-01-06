@@ -170,16 +170,23 @@
 package vip.isass.attachment.controller;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.FolderTree;
 import vip.isass.attachment.api.service.IV2FolderService;
 import vip.isass.attachment.service.V2FolderService;
+import vip.isass.core.web.Resp;
 import vip.isass.core.web.structure.IV2Controller;
+
+import java.util.List;
 
 /**
  * <p>
@@ -198,4 +205,10 @@ public class V2FolderController implements IV2FolderService, IV2Controller<V2Fol
     @Autowired
     private V2FolderService service;
 
+    @PostMapping("/folderTree")
+    @ApiOperation("新增-目录树")
+    public Resp<?> addByFolderTrees(@RequestBody List<FolderTree> folderTrees) {
+        service.addByFolderTrees(folderTrees);
+        return Resp.bizSuccess();
+    }
 }

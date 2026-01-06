@@ -177,6 +177,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.FolderTree;
 import vip.isass.attachment.api.model.req.ListFileReq;
 import vip.isass.attachment.api.model.vo.FileVo;
 import vip.isass.attachment.api.service.IV2FolderService;
@@ -186,7 +187,11 @@ import vip.isass.core.support.LocalDateTimeUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -279,4 +284,61 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
         return listFilesRecursive(listFileReq, 1);
     }
 
+    public void addByFolderTrees(List<FolderTree> folderTrees) {
+        if (folderTrees == null || folderTrees.isEmpty()) {
+            return;
+        }
+
+        List<V2Folder> tobeAddList = new ArrayList<>();
+        processFolderTrees(folderTrees, 0L, tobeAddList);
+
+        service.addBatch(tobeAddList);
+    }
+
+    /**
+     * 递归处理文件夹树
+     *
+     * @param folderTrees 当前层级的文件夹树列表
+     * @param parentId    父文件夹ID
+     * @param tobeAddList 待添加的文件夹列表
+     */
+    private void processFolderTrees(List<FolderTree> folderTrees, Long parentId, List<V2Folder> tobeAddList) {
+        if (folderTrees == null || folderTrees.isEmpty()) {
+            return;
+        }
+
+        // 收集当前层级需要查询的文件夹名称
+        Set<String> folderNames = folderTrees.stream()
+                .filter(f -> StrUtil.isBlank(f.getAttachmentId()))
+                .map(FolderTree::getFolderName)
+                .collect(Collectors.toSet());
+
+        // 批量查询当前层级已存在的文件夹
+        V2FolderCriteria criteria = new V2FolderCriteria()
+                .setBizId(folderTrees.get(0).getBizId())
+                .setBizType(folderTrees.get(0).getBizType())
+                .setParentId(parentId)
+                .setFolderNameIn(folderNames);
+
+        // 创建名称到现有文件夹的映射。key: folderName
+        Map<String, V2Folder> existingFolderMap = service.findByCriteria(criteria)
+                .stream()
+                .collect(Collectors.toMap(V2Folder::getFolderName, Function.identity()));
+
+        // 处理每个文件夹树
+        for (FolderTree folderTree : folderTrees) {
+            V2Folder existingFolder = existingFolderMap.get(folderTree.getFolderName());
+
+            folderTree.setParentId(parentId);
+            if (existingFolder == null) {
+                folderTree.randomId();
+                tobeAddList.add(folderTree);
+            } else {
+                folderTree.setId(existingFolder.getId());
+            }
+
+            // 递归处理子文件夹
+            processFolderTrees(folderTree.getChildren(), folderTree.getId(), tobeAddList);
+        }
+    }
 }
