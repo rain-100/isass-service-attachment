@@ -218,6 +218,6 @@ public class ListFileReq {
     private String nameLike;
 
     @ApiParam("目录深度")
-    private int depth = 1;
+    private Integer depth = 1;
 
 }

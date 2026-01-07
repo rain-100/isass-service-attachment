@@ -186,6 +186,7 @@ import vip.isass.core.structure.service.IV2LocalService;
 import vip.isass.core.support.LocalDateTimeUtil;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -297,6 +298,9 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
 
     /**
      * 递归处理文件夹树
+     * <br>
+     * 文件节点，也使用 folderName 来判断是否已存在，而不是 attachmentId。
+     * 这样就能清晰看到是文件名称重复
      *
      * @param folderTrees 当前层级的文件夹树列表
      * @param parentId    父文件夹ID
@@ -309,21 +313,22 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
 
         // 收集当前层级需要查询的文件夹名称
         Set<String> folderNames = folderTrees.stream()
-                .filter(f -> StrUtil.isBlank(f.getAttachmentId()))
                 .map(FolderTree::getFolderName)
                 .collect(Collectors.toSet());
-
-        // 批量查询当前层级已存在的文件夹
-        V2FolderCriteria criteria = new V2FolderCriteria()
-                .setBizId(folderTrees.get(0).getBizId())
-                .setBizType(folderTrees.get(0).getBizType())
-                .setParentId(parentId)
-                .setFolderNameIn(folderNames);
-
         // 创建名称到现有文件夹的映射。key: folderName
-        Map<String, V2Folder> existingFolderMap = service.findByCriteria(criteria)
-                .stream()
-                .collect(Collectors.toMap(V2Folder::getFolderName, Function.identity()));
+        Map<String, V2Folder> existingFolderMap = Collections.emptyMap();
+        if (!folderNames.isEmpty()) {
+            // 批量查询当前层级已存在的文件夹
+            V2FolderCriteria criteria = new V2FolderCriteria()
+                    .setBizId(folderTrees.get(0).getBizId())
+                    .setBizType(folderTrees.get(0).getBizType())
+                    .setParentId(parentId)
+                    .setFolderNameIn(folderNames);
+
+            existingFolderMap = service.findByCriteria(criteria)
+                    .stream()
+                    .collect(Collectors.toMap(V2Folder::getFolderName, Function.identity()));
+        }
 
         // 处理每个文件夹树
         for (FolderTree folderTree : folderTrees) {

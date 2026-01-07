@@ -204,7 +204,7 @@ public class V2FolderController implements IV2FolderService, IV2Controller<V2Fol
     @Autowired
     private V2FolderService service;
 
-    @PostMapping("/folderTree")
+    @PostMapping(ADD_BY_FOLDER_TREES_URI_SECOND_PART)
     @ApiOperation("新增-目录树")
     public void addByFolderTrees(@RequestBody List<FolderTree> folderTrees) {
         service.addByFolderTrees(folderTrees);
