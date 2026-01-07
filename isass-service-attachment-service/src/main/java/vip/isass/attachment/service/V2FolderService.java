@@ -221,6 +221,8 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
      * @return 文件列表
      */
     private List<FileVo> listFilesRecursive(ListFileReq listFileReq, int currentDepth) {
+        Assert.isFalse(listFileReq.getShowFile() == false && listFileReq.getShowDirectory() == false,
+                "showDirectory,showFile不能同时为false");
         List<FileVo> dirFileVos = new ArrayList<>();
 
         V2FolderCriteria folderCriteria = new V2FolderCriteria()
@@ -235,8 +237,12 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
         if (!listFileReq.getShowHidden()) {
             folderCriteria.setHiddenFlag(false);
         }
-        // 如果不只展示文件夹，则查询条件添加只查询 attachmentId 为空的记录
-        if (listFileReq.getOnlyFolder()) {
+        // 如果不展示文件夹，则查询条件添加查询 attachmentId 不为空的记录
+        if (!listFileReq.getShowDirectory()) {
+            folderCriteria.setAttachmentIdNotEqual("");
+        }
+        // 如果不展示文件，则查询条件添加查询 attachmentId 为空的记录
+        if (!listFileReq.getShowFile()) {
             folderCriteria.setAttachmentId("");
         }
         if (StrUtil.isNotBlank(listFileReq.getBizType())) {
@@ -267,7 +273,8 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
                         .bizId(listFileReq.getBizId())
                         .parentFolderId(folder.getId())
                         .showHidden(listFileReq.getShowHidden())
-                        .onlyFolder(listFileReq.getOnlyFolder())
+                        .showDirectory(listFileReq.getShowDirectory())
+                        .showFile(listFileReq.getShowFile())
                         .nameLike(listFileReq.getNameLike())
                         .depth(listFileReq.getDepth())
                         .build();

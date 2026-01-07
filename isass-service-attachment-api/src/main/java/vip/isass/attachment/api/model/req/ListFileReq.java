@@ -209,10 +209,16 @@ public class ListFileReq {
     private Boolean showHidden = false;
 
     /**
-     * 是否只展示文件夹
+     * 是否展示文件夹
      */
-    @ApiParam("是否只展示文件夹。默认false")
-    private Boolean onlyFolder = false;
+    @ApiParam("是否展示文件夹。默认true")
+    private Boolean showDirectory = true;
+
+    /**
+     * 是否展示文件夹
+     */
+    @ApiParam("是否文件。默认true")
+    private Boolean showFile = true;
 
     @ApiParam("目录或文件名称")
     private String nameLike;
