@@ -230,8 +230,8 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
                         V2Folder.ATTACHMENT_ID_COLUMN_NAME, V2Folder.MODIFY_TIME_COLUMN_NAME,
                         V2Folder.HIDDEN_FLAG_COLUMN_NAME, V2Folder.EXT_JSON_COLUMN_NAME)
                 .setBizId(listFileReq.getBizId());
-        if (listFileReq.getParentFolderId() != null) {
-            folderCriteria.setParentId(listFileReq.getParentFolderId());
+        if (listFileReq.getParentId() != null) {
+            folderCriteria.setParentId(listFileReq.getParentId());
         }
         // 如果不展示隐藏文件，则查询条件添加只查询 hiddenFlag = false 的记录
         if (!listFileReq.getShowHidden()) {
@@ -271,7 +271,7 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
                 ListFileReq childReq = ListFileReq.builder()
                         .bizType(listFileReq.getBizType())
                         .bizId(listFileReq.getBizId())
-                        .parentFolderId(folder.getId())
+                        .parentId(folder.getId())
                         .showHidden(listFileReq.getShowHidden())
                         .showDirectory(listFileReq.getShowDirectory())
                         .showFile(listFileReq.getShowFile())

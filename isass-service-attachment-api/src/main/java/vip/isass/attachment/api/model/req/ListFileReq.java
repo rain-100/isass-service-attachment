@@ -200,7 +200,7 @@ public class ListFileReq {
      * 父目录 id
      */
     @ApiParam("父目录id,顶级目录为0")
-    private Long parentFolderId;
+    private Long parentId;
 
     /**
      * 是否展示隐藏文件
