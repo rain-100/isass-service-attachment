@@ -224,10 +224,13 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
         List<FileVo> dirFileVos = new ArrayList<>();
 
         V2FolderCriteria folderCriteria = new V2FolderCriteria()
-                .setSelectColumns(V2Folder.ID, V2Folder.FOLDER_NAME_COLUMN_NAME, V2Folder.ATTACHMENT_ID_COLUMN_NAME,
-                        V2Folder.MODIFY_TIME_COLUMN_NAME, V2Folder.HIDDEN_FLAG_COLUMN_NAME, V2Folder.EXT_JSON_COLUMN_NAME)
-                .setParentId(listFileReq.getParentFolderId())
+                .setSelectColumns(V2Folder.ID, V2Folder.PARENT_ID_COLUMN_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME,
+                        V2Folder.ATTACHMENT_ID_COLUMN_NAME, V2Folder.MODIFY_TIME_COLUMN_NAME,
+                        V2Folder.HIDDEN_FLAG_COLUMN_NAME, V2Folder.EXT_JSON_COLUMN_NAME)
                 .setBizId(listFileReq.getBizId());
+        if (listFileReq.getParentFolderId() != null) {
+            folderCriteria.setParentId(listFileReq.getParentFolderId());
+        }
         // 如果不展示隐藏文件，则查询条件添加只查询 hiddenFlag = false 的记录
         if (!listFileReq.getShowHidden()) {
             folderCriteria.setHiddenFlag(false);
@@ -245,7 +248,8 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
         List<V2Folder> folders = service.findByCriteria(folderCriteria);
         for (V2Folder folder : folders) {
             FileVo fileVo = new FileVo()
-                    .setFolderId(folder.getId())
+                    .setId(folder.getId())
+                    .setParentId(folder.getParentId())
                     .setName(folder.getFolderName())
                     .setDirectoryFlag(StrUtil.isBlank(folder.getAttachmentId()))
                     .setAttachmentId(folder.getAttachmentId())
@@ -278,7 +282,6 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
     }
 
     public List<FileVo> listFilesByFolder(ListFileReq listFileReq) {
-        Assert.notNull(listFileReq.getParentFolderId(), "parentFolderId 必填");
         Assert.notBlank(listFileReq.getBizId(), "bizId 必填");
         Assert.isTrue(listFileReq.getDepth() >= 1, "depth 必须大于0");
 
