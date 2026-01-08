@@ -439,12 +439,8 @@ public class AttachmentService implements IAttachmentService {
                 fileInfo.getPath(),
                 fileInfo.getFilename());
 
-        // 解压文件
-        String mainName = FileNameUtil.mainName(uploadParam.getFileName());
-        // 原始文件名有可能是".zip",这时就需要给一个默认名称
-        if (mainName.isEmpty()) {
-            mainName = "unzip_files";
-        }
+        // 解压到同级目录的files文件夹
+        String mainName = "files";
 
         File outFileDir = zipPath.getParent().resolve(mainName).toFile();
         File unzipFile = zipPath.toFile();
@@ -481,7 +477,7 @@ public class AttachmentService implements IAttachmentService {
                     .parentId(folder.getId())
                     .bizId(folder.getBizId())
                     .bizType(folder.getBizType())
-                    .folderName(mainName)
+                    .folderName(FileNameUtil.mainName(attachment.getOriginalFileName()))
                     .hiddenFlag(folder.getHiddenFlag())
                     .build();
             v2FolderService.add(folder);
@@ -526,6 +522,8 @@ public class AttachmentService implements IAttachmentService {
                     .fileName(remoteFileInfo.getFilename())
                     .fileSize(remoteFileInfo.getSize())
                     .md5(remoteFileInfo.getContentMd5())
+                    .bizId(folder.getBizId())
+                    .bizType(folder.getBizType())
                     .storageRelativePath(FilePathUtil.joinPath(
                             remoteFileInfo.getBasePath(),
                             remoteFileInfo.getPath(),
