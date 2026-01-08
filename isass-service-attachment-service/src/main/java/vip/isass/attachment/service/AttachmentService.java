@@ -372,35 +372,7 @@ public class AttachmentService implements IAttachmentService {
                 ? uploadParam.getFileName()
                 : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
 
-        // 判断文件是否已经存在。
-        // 在需要保持文件名时，会自动创建名为附件id的目录，存储到该目录下，所以肯定不会重名
-        // if (Boolean.TRUE.equals(uploadParam.getKeepFileName())) {
-        // if (fileStorage.exists(new FileInfo().setFilename(saveDir + saveFileName))) {
-        // if (uploadParam.getDuplicateFileNameStrategy() == null) {
-        // throw new
-        // UnifiedException(AttachmentStatusMapping.AttachmentStatusEnum.DUPLICATE_FILE_NEED_SETUP_DUPLICATE_STRATEGY);
-        // }
-        // switch (uploadParam.getDuplicateFileNameStrategy()) {
-        // case COVER:
-        // break;
-        // case RENAME:
-        // saveFileName = FileNameUtil.mainName(saveFileName) +
-        // "-" +
-        // RandomUtil.randomString(4).toLowerCase() +
-        // (StrUtil.isBlank(extName) ? "" : "." + extName);
-        // break;
-        // case CANCEL:
-        // throw new
-        // UnifiedException(AttachmentStatusMapping.AttachmentStatusEnum.DUPLICATE_FILE);
-        // default:
-        // throw new IllegalStateException("未支持的重复文件名处理策略: " +
-        // uploadParam.getDuplicateFileNameStrategy());
-        // }
-        // }
-        // }
-
         attachment.setFileName(saveFileName);
-        // attachment.setFolderId(uploadParam.getFolderId());
         attachment.setBizId(uploadParam.getBizId());
         attachment.setOriginalFileName(uploadParam.getFileName());
         attachment.setBizType(uploadParam.getBizType());
@@ -502,6 +474,19 @@ public class AttachmentService implements IAttachmentService {
                 .replaceAll("\\\\", "/")
                 .replaceFirst(((LocalPlusFileStorage) fileStorage).getStoragePath(), "") +
                 "/";
+
+        // 创建同名 folder
+        if (Boolean.TRUE.equals(uploadParam.getUnzipToSameNameFolder())) {
+            folder = V2Folder.builder()
+                    .parentId(folder.getId())
+                    .bizId(folder.getBizId())
+                    .bizType(folder.getBizType())
+                    .folderName(mainName)
+                    .hiddenFlag(folder.getHiddenFlag())
+                    .build();
+            v2FolderService.add(folder);
+        }
+
         scanFolder(folder, scanPath, fileStorage, uploadParam.getHideAutoUnzipFile());
         return resp;
     }

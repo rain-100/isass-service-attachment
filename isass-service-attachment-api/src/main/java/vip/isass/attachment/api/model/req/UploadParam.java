@@ -188,10 +188,10 @@ public class UploadParam {
     private String fileName;
 
     /**
-     * 请使用 dirId 来使用目录功能,此字段在未来版本将废弃
+     * 请使用 folderId 来使用目录功能,此字段在未来版本将废弃
      */
     @Deprecated
-    @ApiParam("文件落盘时，是否保持文件名不变。在后续需要基于此文件生成其他文件，或与其他相关文件有目录结构要求的场景下使用。例如地图瓦片、三维模型展示等")
+    @ApiParam("文件落盘时，是否保持文件名不变。请使用 folderId 来使用目录功能,此字段在未来版本将废弃")
     private Boolean keepFileName;
 
     // @ApiParam("重复文件名处理策略.1:覆盖原文件;2:重命名新文件;3:取消上传")
@@ -209,10 +209,13 @@ public class UploadParam {
     /**
      * @see vip.isass.attachment.service.AttachmentService#SUPPORT_AUTO_UNZIP_EXT_NAME
      */
-    @ApiParam("如果是压缩包，是否自动解压缩，支持格式：zip、tar、tgz、tar.gz、7z、ar、cpio、jar。存储平台是本地类型时支持")
-    private Boolean autoUnzip;
+    @ApiParam(value = "如果是压缩包，是否自动解压缩，支持格式：zip、tar、tgz、tar.gz、7z、ar、cpio、jar。存储平台是本地类型时支持", defaultValue = "false")
+    private Boolean autoUnzip = false;
 
-    @ApiParam("自动解压出来的文件是否需要标记为隐藏")
-    private Boolean hideAutoUnzipFile;
+    @ApiParam(value = "自动解压出来的文件是否需要标记为隐藏", defaultValue = "false")
+    private Boolean hideAutoUnzipFile = false;
+
+    @ApiParam(value = "解压时自动创建并解压到同名文件夹", defaultValue = "true")
+    private Boolean unzipToSameNameFolder = true;
 
 }
