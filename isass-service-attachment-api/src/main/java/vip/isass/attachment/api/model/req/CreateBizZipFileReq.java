@@ -166,7 +166,7 @@
  * Library.
  */
 
-package vip.isass.attachment.api.model.vo;
+package vip.isass.attachment.api.model.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -174,6 +174,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import vip.isass.attachment.api.model.vo.ExportTable;
 
 import java.util.List;
 
@@ -183,12 +184,17 @@ import java.util.List;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExportBizZipFileVo {
+public class CreateBizZipFileReq {
 
     /**
      * 业务在创建导出附件时的附件 id
      */
     private String attachmentId;
+
+    /**
+     * 业务id，用于导入时，可以导入到关联的业务下
+     */
+    private String bizId;
 
     private List<ExportTable> exportTables;
 

@@ -336,8 +336,17 @@ public class AttachmentService implements IAttachmentService {
     /**
      * @return 保存成功的附件实体
      */
-    private UploadAttachmentResp upload(UploadParam uploadParam, Object source) {
+    public UploadAttachmentResp upload(UploadParam uploadParam, Object source) {
         String extName = FileNameUtil.extName(uploadParam.getFileName());
+
+        V2Attachment attachment;
+        if (StrUtil.isBlank(uploadParam.getAttachmentId())) {
+            attachment = new V2Attachment();
+            attachment.randomId();
+        } else {
+            attachment = v2AttachmentService.getById(uploadParam.getAttachmentId());
+            Assert.notNull(attachment, "附件[{}]不存在", uploadParam.getAttachmentId());
+        }
 
         // 获取目录
         V2Folder folder = null;
@@ -361,8 +370,6 @@ public class AttachmentService implements IAttachmentService {
         // MultipartFile 中提取文件名
         Assert.notNull(uploadParam.getFileName(), "fileName 必填");
 
-        V2Attachment attachment = new V2Attachment().randomId();
-
         // 保存目录
         String saveDir = attachmentConfigService.getSaveDir(uploadParam, attachment.getId());
         // saveDir = StrUtil.addSuffixIfNot(saveDir, "/");
@@ -373,14 +380,16 @@ public class AttachmentService implements IAttachmentService {
                 : IdUtil.fastSimpleUUID() + (StrUtil.isBlank(extName) ? "" : "." + extName);
 
         attachment.setFileName(saveFileName);
-        attachment.setBizId(uploadParam.getBizId());
         attachment.setOriginalFileName(uploadParam.getFileName());
-        attachment.setBizType(uploadParam.getBizType());
         attachment.setExtName(extName);
         attachment.setStorageMode(1);
         attachment.setStorageRelativePath(FilePathUtil.joinPath(saveDir, saveFileName));
         attachment.setUrl(createDownloadUrl(attachment.getId()));
         attachment.setStoragePlatform(fileStorage.getPlatform());
+
+        // 如果传参了bizId、bizType，则设置，否则为 null，避免在 update attachment 的情况下改变了已有的数据
+        attachment.setBizId(StrUtil.blankToDefault(uploadParam.getBizId(), null));
+        attachment.setBizType(StrUtil.blankToDefault(uploadParam.getBizType(), null));
 
         FileInfo fileInfo = fileStorageService
                 .of(source)

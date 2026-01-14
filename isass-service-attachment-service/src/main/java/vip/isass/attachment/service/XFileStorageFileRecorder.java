@@ -181,7 +181,6 @@ import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.UploadParam;
-import vip.isass.attachment.util.FilePathUtil;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -203,7 +202,12 @@ public class XFileStorageFileRecorder implements FileRecorder {
 
         attachment.setFileSize(fileInfo.getSize());
         attachment.setMd5(fileInfo.getHashInfo().getMd5());
-        v2AttachmentService.add(attachment);
+        if (StrUtil.isBlank(uploadParam.getAttachmentId())) {
+            v2AttachmentService.add(attachment);
+        } else {
+            v2AttachmentService.updateById(attachment);
+        }
+
         return true;
     }
 

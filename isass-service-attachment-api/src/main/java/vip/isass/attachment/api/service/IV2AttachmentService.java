@@ -173,10 +173,13 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.core.structure.service.IV2Service;
 import vip.isass.core.structure.service.IV2ServiceManager;
+import vip.isass.core.structure.service.V2ServiceManagerUtil;
 
 import java.util.List;
 
@@ -314,13 +317,18 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
 
     // region 新业务方法
 
+    String CREATE_BIZ_ZIP_FILE_OPERATOR = "POST";
+    String CREATE_BIZ_ZIP_FILE_URI_SECOND_PART = "/bizZipFile";
+    String CREATE_BIZ_ZIP_FILE_URI = URI_FIRST_PART + CREATE_BIZ_ZIP_FILE_URI_SECOND_PART;
+    String CREATE_BIZ_ZIP_FILE_CMD = CREATE_BIZ_ZIP_FILE_OPERATOR + " " + CREATE_BIZ_ZIP_FILE_URI;
+
     /**
-     * 创建与附件相关的业务数据压缩包
+     * 创建业务压缩包
      * 业务数据包含业务表的数据、附件
      * 涉及到附件的压缩，所以接口放在附件微服务实现
      * 上层业务负责传入业务数据，附件微服务负责收集附件微服务的表数据以及文件，并将所有数据压缩
      */
-    // void createExportZipFile();
+    void createBizZipFile(@RequestBody CreateBizZipFileReq createBizZipFileReq);
 
     // endregion
 
@@ -329,6 +337,7 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
     class V2AttachmentServiceManager implements
             IV2AttachmentService,
             IV2ServiceManager<V2Attachment, V2AttachmentCriteria, IV2AttachmentService> {
+                
 
         @Getter
         @Autowired(required = false)
@@ -336,6 +345,10 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
 
         // region 新业务方法
 
+        @Override
+        public void createBizZipFile(CreateBizZipFileReq createBizZipFileReq) {
+            V2ServiceManagerUtil.consume(getServices(), s -> s.createBizZipFile(createBizZipFileReq));
+        }
 
         // endregion
 

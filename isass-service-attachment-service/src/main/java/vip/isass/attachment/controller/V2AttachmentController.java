@@ -173,10 +173,12 @@ import io.swagger.annotations.Api;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.service.V2AttachmentService;
 import vip.isass.core.web.structure.IV2Controller;
@@ -197,5 +199,10 @@ public class V2AttachmentController implements IV2AttachmentService, IV2Controll
     @Getter
     @Autowired
     private V2AttachmentService service;
+
+    @PostMapping(CREATE_BIZ_ZIP_FILE_URI_SECOND_PART)
+    public void createBizZipFile(CreateBizZipFileReq req) {
+        service.createBizZipFile(req);
+    }
 
 }

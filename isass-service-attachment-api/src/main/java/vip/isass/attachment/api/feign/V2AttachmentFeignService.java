@@ -170,9 +170,12 @@
 package vip.isass.attachment.api.feign;
 
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.core.web.rpc.feign.IV2FeignService;
 
@@ -192,5 +195,9 @@ import vip.isass.core.web.rpc.feign.IV2FeignService;
 public interface V2AttachmentFeignService extends
         IV2AttachmentService,
         IV2FeignService<V2Attachment, V2AttachmentCriteria> {
+
+    @Override
+    @PostMapping(CREATE_BIZ_ZIP_FILE_URI_SECOND_PART)
+    void createBizZipFile(@RequestBody CreateBizZipFileReq req);
 
 }

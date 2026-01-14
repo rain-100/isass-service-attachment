@@ -184,7 +184,10 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public class UploadParam {
 
-    @ApiParam("原始文件名。不填则自动从 MultipartFile 提取")
+    @ApiParam("附件id,存在则更新附件记录，否则新建记录")
+    private String attachmentId;
+
+    @ApiParam("原始文件名。不填则自动从原始文件提取")
     private String fileName;
 
     /**

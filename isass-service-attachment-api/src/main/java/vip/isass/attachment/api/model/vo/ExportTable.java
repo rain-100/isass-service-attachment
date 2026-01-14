@@ -191,11 +191,6 @@ public class ExportTable {
     private V2FullTypeCriteria criteria;
 
     /**
-     * V2Service 服务的 bean 名称
-     */
-    private String serviceName;
-
-    /**
      * 实体类名
      */
     private String entityClass;

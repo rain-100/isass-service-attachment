@@ -169,15 +169,47 @@
 
 package vip.isass.attachment.service;
 
+import cn.hutool.core.compress.ZipWriter;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ZipUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.dromara.x.file.storage.core.Downloader;
+import org.dromara.x.file.storage.core.FileInfo;
+import org.dromara.x.file.storage.core.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
+import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
+import vip.isass.attachment.api.model.req.UploadParam;
+import vip.isass.attachment.api.model.vo.ExportTable;
+import vip.isass.attachment.api.model.vo.ExportTableMetadata;
+import vip.isass.attachment.api.model.vo.ExportTableVo;
+import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.db.repository.V2AttachmentRepository;
+import vip.isass.core.sequence.impl.LongSequence;
 import vip.isass.core.structure.service.IV2LocalService;
+import vip.isass.core.support.JsonUtil;
+
+import javax.annotation.Resource;
+import java.io.ByteArrayInputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.zip.ZipOutputStream;
 
 /**
  * <p>
@@ -197,5 +229,201 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
     @Getter
     @Autowired
     private V2AttachmentRepository repository;
+
+    @Autowired
+    private AttachmentService attachmentService;
+
+    @Resource
+    private V2FolderService v2FolderService;
+
+    @Resource
+    private FileStorageService fileStorageService;
+
+    @Resource
+    private AttachmentConfigService attachmentConfigService;
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public void createBizZipFile(CreateBizZipFileReq req) {
+        Assert.notNull(req, "req 不能为空");
+        Assert.notBlank(req.getAttachmentId(), "attachmentId 不能为空");
+        Assert.notEmpty(req.getExportTables(), "exportTables 不能为空");
+
+        // 判断附件是否存在
+        V2Attachment zipFileAttachment = service.getByCriteria(new V2AttachmentCriteria()
+                .setSelectColumns(V2Attachment.ID, V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME, V2Attachment.REMARK_COLUMN_NAME)
+                .setId(req.getAttachmentId()));
+        Assert.notNull(zipFileAttachment, "业务压缩包附件[{}]不存在，先业务先创建附件记录以便跟踪进度", req.getAttachmentId());
+
+        // 添加元数据信息，在导入时可以展示步骤
+        ExportTableMetadata exportTableMetadata = ExportTableMetadata.builder()
+                .bizId(req.getBizId())
+                .exportTables(new ArrayList<>(req.getExportTables().size()))
+                .build();
+
+        // 遍历exportTables，添加文件内容到压缩包中
+        Path path = Paths.get(attachmentConfigService.getTempFileDir() + "bizZip/" + LongSequence.get() + ".zip");
+        FileUtil.mkParentDirs(path);
+        try (OutputStream ops = Files.newOutputStream(path);
+             ZipOutputStream zipOutputStream = ZipUtil.getZipOutputStream(ops, StandardCharsets.UTF_8);
+             final ZipWriter zipWriter = new ZipWriter(zipOutputStream)) {
+
+            Set<String> attachmentIds = new HashSet<>();
+            for (int i = 0; i < req.getExportTables().size(); i++) {
+                ExportTable exportTable = req.getExportTables().get(i);
+
+                updateZipZipFileCreationProcessRemark(zipFileAttachment,
+                        i + 1,
+                        req.getExportTables().size() + 1,
+                        exportTable.getDescription());
+
+                String fileName = i + "_" + exportTable.getEntityClass() + ".json";
+                if (StrUtil.isNotBlank(exportTable.getDataJson())) {
+                    // 如果dataJson有值，使用该值创建文件流并添加到压缩包中
+                    byte[] jsonBytes = exportTable.getDataJson().getBytes(StandardCharsets.UTF_8);
+                    zipWriter.add(fileName, new ByteArrayInputStream(jsonBytes));
+
+                    exportTableMetadata.getExportTables().add(ExportTableVo.builder()
+                            .description(exportTable.getDescription())
+                            .entityClass(exportTable.getEntityClass())
+                            .filePath(fileName)
+                            .build());
+                    continue;
+                }
+
+                Assert.notBlank(exportTable.getEntityClass(),
+                        "exportTable.entityClass 不能为空。description[{}]",
+                        exportTable.getDescription());
+
+                // 如果dataJson为空，从criteria字段查询数据库
+                // 这里需要根据exportTable的entityClass来调用相应的服务
+                if (exportTable.getEntityClass().equals(V2Folder.class.getName())) {
+                    exportTableMetadata.getExportTables().add(ExportTableVo.builder()
+                            .description(exportTable.getDescription())
+                            .entityClass(exportTable.getEntityClass())
+                            .filePath(fileName)
+                            .build());
+
+                    V2FolderCriteria criteria = new V2FolderCriteria();
+                    criteria.setSelectColumns(exportTable.getCriteria().getSelectColumns());
+
+                    // 如果设置了selectColumns，但是不包含attachmentId，则添加attachmentId
+                    if (!criteria.getSelectColumns().isEmpty() &&
+                            !criteria.getSelectColumns().contains(V2Folder.ATTACHMENT_ID_COLUMN_NAME)) {
+                        criteria.addSelectColumn(V2Folder.ATTACHMENT_ID_COLUMN_NAME);
+                    }
+                    criteria.setWhereConditions(exportTable.getCriteria().getWhereConditions());
+                    List<V2Folder> folders = v2FolderService.findByCriteria(criteria);
+                    if (folders.isEmpty()) {
+                        continue;
+                    }
+
+                    String content = JsonUtil.writeValueWithNotNullInstance(folders);
+                    zipWriter.add(fileName, new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
+
+                    // attachmentId 有值，不代表是附件id,需要 downloadUrl 也有值，才是附件id
+                    attachmentIds.addAll(folders.stream()
+                            .filter(f -> StrUtil.isNotBlank(f.getDownloadUrl()))
+                            .map(V2Folder::getAttachmentId)
+                            .collect(Collectors.toSet()));
+                } else if (exportTable.getEntityClass().equals(V2Attachment.class.getName())) {
+                    V2AttachmentCriteria criteria = new V2AttachmentCriteria();
+                    criteria.setSelectColumns(exportTable.getCriteria().getSelectColumns());
+
+                    // 如果设置了selectColumns，但是不包含attachmentId，则添加attachmentId
+                    if (!criteria.getSelectColumns().isEmpty() &&
+                            !criteria.getSelectColumns().contains(V2Attachment.ID_COLUMN_NAME)) {
+                        criteria.addSelectColumn(V2Attachment.ID_COLUMN_NAME);
+                    }
+                    criteria.setWhereConditions(exportTable.getCriteria().getWhereConditions());
+                    attachmentIds.addAll(service.findByCriteria(criteria)
+                            .stream()
+                            .map(V2Attachment::getId)
+                            .collect(Collectors.toList()));
+                }
+            }
+
+            updateZipZipFileCreationProcessRemark(zipFileAttachment,
+                    req.getExportTables().size() + 1,
+                    req.getExportTables().size() + 1,
+                    "附件");
+
+            if (attachmentIds.isEmpty()) {
+                return;
+            }
+
+            List<V2Attachment> attachments = service.findByCriteria(new V2AttachmentCriteria().setIdIn(attachmentIds));
+            if (attachments.isEmpty()) {
+                return;
+            }
+            String fileName = req.getExportTables().size() + "_" + V2Attachment.class.getName() + ".json";
+            String content = JsonUtil.writeValueWithNotNullInstance(attachments);
+            zipWriter.add(fileName, new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
+
+            // 将文件本身也添加到压缩包
+            for (V2Attachment attachment : attachments) {
+                String storageRelativePath = attachment.getStorageRelativePath();
+                Downloader download = fileStorageService.download(new FileInfo()
+                        .setPlatform(attachment.getStoragePlatform())
+                        .setFilename(attachment.getStorageRelativePath()));
+                try {
+                    download.inputStream(inputStream -> {
+                        zipWriter.add("files/" +
+                                        StrUtil.blankToDefault(attachment.getStoragePlatform(),
+                                                fileStorageService.getProperties().getDefaultPlatform())
+                                        + "/" +
+                                        StrUtil.removePrefix(storageRelativePath, "/"),
+                                inputStream);
+                    });
+                } catch (Exception e) {
+                    log.error("创建业务压缩包过程，添加附件记录对应的真实文件失败[attachmentId={},storageRelativePath:{},platform:{}],将跳过此文件",
+                            attachment.getId(),
+                            attachment.getStorageRelativePath(),
+                            attachment.getStoragePlatform(),
+                            e);
+                }
+            }
+
+            exportTableMetadata.getExportTables().add(ExportTableVo.builder()
+                    .description("附件表数据")
+                    .entityClass(V2Attachment.class.getName())
+                    .filePath(fileName)
+                    .build());
+
+            String exportInfoFileName = "metadata.json";
+            String exportInfo = JsonUtil.writeValueWithNotNullInstance(exportTableMetadata);
+            zipWriter.add(exportInfoFileName, new ByteArrayInputStream(exportInfo.getBytes(StandardCharsets.UTF_8)));
+
+            uploadZipFile(zipFileAttachment, req, path);
+        } catch (Exception e) {
+            log.error("创建业务压缩包失败。attachmentId[{}], tempZipFile[{}]", zipFileAttachment.getId(), path, e);
+        }
+    }
+
+    private void uploadZipFile(V2Attachment attachment, CreateBizZipFileReq createBizZipFileReq, Path path) {
+        attachmentService.upload(
+                UploadParam.builder()
+                        .attachmentId(attachment.getId())
+                        .fileName(attachment.getOriginalFileName())
+                        .build(),
+                path.toFile());
+    }
+
+    /**
+     * 更新压缩包创建进度备注
+     *
+     * @param zipFileAttachment 压缩包附件
+     * @param step              步骤
+     * @param total             总步骤
+     * @param remark            备注
+     */
+    private void updateZipZipFileCreationProcessRemark(V2Attachment zipFileAttachment, int step, int total, String remark) {
+        V2Attachment newAttachment = V2Attachment.builder()
+                .id(zipFileAttachment.getId())
+                .remark(StrUtil.format("{}/{}: 导出{}", step, total, remark))
+                .build();
+        service.updateById(newAttachment);
+        zipFileAttachment.setRemark(newAttachment.getRemark());
+    }
 
 }
