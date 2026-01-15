@@ -181,6 +181,7 @@ import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.UploadParam;
+import vip.isass.attachment.db.repository.V2AttachmentRepository;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -193,7 +194,7 @@ import java.util.Map;
 public class XFileStorageFileRecorder implements FileRecorder {
 
     @Resource
-    private V2AttachmentService v2AttachmentService;
+    private V2AttachmentRepository v2AttachmentRepository;
 
     @Override
     public boolean save(FileInfo fileInfo) {
@@ -207,9 +208,9 @@ public class XFileStorageFileRecorder implements FileRecorder {
         attachment.setFileSize(fileInfo.getSize());
         attachment.setMd5(fileInfo.getHashInfo().getMd5());
         if (StrUtil.isBlank(uploadParam.getAttachmentId())) {
-            v2AttachmentService.add(attachment);
+            v2AttachmentRepository.add(attachment);
         } else {
-            v2AttachmentService.updateById(attachment);
+            v2AttachmentRepository.updateById(attachment);
         }
 
         return true;
@@ -223,7 +224,7 @@ public class XFileStorageFileRecorder implements FileRecorder {
     @Override
     public FileInfo getByUrl(String url) {
         V2AttachmentCriteria attachmentCriteria = new V2AttachmentCriteria().setUrl(url);
-        V2Attachment attachment = v2AttachmentService.getByCriteria(attachmentCriteria);
+        V2Attachment attachment = v2AttachmentRepository.getByCriteria(attachmentCriteria);
         if (attachment == null) {
             return null;
         }
