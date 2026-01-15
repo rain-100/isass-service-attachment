@@ -173,7 +173,7 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
@@ -318,7 +318,7 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
     // region 新业务方法
 
     String CREATE_BIZ_ZIP_FILE_OPERATOR = "POST";
-    String CREATE_BIZ_ZIP_FILE_URI_SECOND_PART = "/bizZipFile";
+    String CREATE_BIZ_ZIP_FILE_URI_SECOND_PART = "/bizZipFile/export";
     String CREATE_BIZ_ZIP_FILE_URI = URI_FIRST_PART + CREATE_BIZ_ZIP_FILE_URI_SECOND_PART;
     String CREATE_BIZ_ZIP_FILE_CMD = CREATE_BIZ_ZIP_FILE_OPERATOR + " " + CREATE_BIZ_ZIP_FILE_URI;
 
@@ -328,7 +328,17 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
      * 涉及到附件的压缩，所以接口放在附件微服务实现
      * 上层业务负责传入业务数据，附件微服务负责收集附件微服务的表数据以及文件，并将所有数据压缩
      */
-    void createBizZipFile(@RequestBody CreateBizZipFileReq createBizZipFileReq);
+    void createBizZipFile(CreateBizZipFileReq createBizZipFileReq);
+
+    String IMPORT_BIZ_ZIP_FILE_OPERATOR = "POST";
+    String IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART = "/bizZipFile/import";
+    String IMPORT_BIZ_ZIP_FILE_URI = URI_FIRST_PART + IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART;
+    String IMPORT_BIZ_ZIP_FILE_CMD = IMPORT_BIZ_ZIP_FILE_OPERATOR + " " + IMPORT_BIZ_ZIP_FILE_URI;
+
+    /**
+     * 导入业务压缩包
+     */
+    void importBizZipFile(String bizId, MultipartFile file);
 
     // endregion
 
@@ -337,7 +347,7 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
     class V2AttachmentServiceManager implements
             IV2AttachmentService,
             IV2ServiceManager<V2Attachment, V2AttachmentCriteria, IV2AttachmentService> {
-                
+
 
         @Getter
         @Autowired(required = false)
@@ -348,6 +358,12 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
         @Override
         public void createBizZipFile(CreateBizZipFileReq createBizZipFileReq) {
             V2ServiceManagerUtil.consume(getServices(), s -> s.createBizZipFile(createBizZipFileReq));
+        }
+
+        @Override
+        public void importBizZipFile(String bizId,
+                                     MultipartFile file) {
+            V2ServiceManagerUtil.consume(getServices(), s -> s.importBizZipFile(bizId, file));
         }
 
         // endregion

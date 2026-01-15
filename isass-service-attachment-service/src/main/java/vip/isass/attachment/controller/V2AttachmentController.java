@@ -170,18 +170,25 @@
 package vip.isass.attachment.controller;
 
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.service.V2AttachmentService;
 import vip.isass.core.web.structure.IV2Controller;
+
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
 
 /**
  * <p>
@@ -200,9 +207,17 @@ public class V2AttachmentController implements IV2AttachmentService, IV2Controll
     @Autowired
     private V2AttachmentService service;
 
+    @ApiOperation("导出业务压缩包")
     @PostMapping(CREATE_BIZ_ZIP_FILE_URI_SECOND_PART)
-    public void createBizZipFile(CreateBizZipFileReq req) {
+    public void createBizZipFile(@RequestBody CreateBizZipFileReq req) {
         service.createBizZipFile(req);
+    }
+
+    @ApiOperation("导入业务压缩包")
+    @PostMapping(value = IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART, consumes = MULTIPART_FORM_DATA_VALUE)
+    public void importBizZipFile(@RequestParam("bizId") String bizId,
+                                 @RequestPart("file") MultipartFile file) {
+        service.importBizZipFile(bizId, file);
     }
 
 }

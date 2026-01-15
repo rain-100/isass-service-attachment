@@ -169,11 +169,15 @@
 
 package vip.isass.attachment.service;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.compress.ZipWriter;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ZipUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.x.file.storage.core.Downloader;
@@ -181,6 +185,8 @@ import org.dromara.x.file.storage.core.FileInfo;
 import org.dromara.x.file.storage.core.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
@@ -188,8 +194,6 @@ import vip.isass.attachment.api.model.entity.V2Folder;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.model.vo.ExportTable;
-import vip.isass.attachment.api.model.vo.ExportTableMetadata;
-import vip.isass.attachment.api.model.vo.ExportTableVo;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.db.repository.V2AttachmentRepository;
@@ -199,16 +203,20 @@ import vip.isass.core.support.JsonUtil;
 
 import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
@@ -221,6 +229,11 @@ import java.util.zip.ZipOutputStream;
 @Slf4j
 @Service
 public class V2AttachmentService implements IV2AttachmentService, IV2LocalService<V2Attachment, V2AttachmentCriteria> {
+
+    /**
+     * 业务压缩包里面存放附件的文件夹前缀
+     */
+    private static final String BIZ_ZIP_FILE_ATTACHMENT_PREFIX_PATH = "files/";
 
     @Getter
     @Autowired
@@ -242,6 +255,100 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
     @Resource
     private AttachmentConfigService attachmentConfigService;
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void importBizZipFile(String bizId, MultipartFile file) {
+        try (ZipInputStream zipInputStream = new ZipInputStream(file.getInputStream(), Charset.forName("GBK"))) {
+            importBizZipFile(bizId, zipInputStream);
+        } catch (IllegalArgumentException e) {
+            if ("MALFORMED".equals(e.getMessage())) {
+                // 如果GBK字符集失败，使用默认字符集重试
+                try (ZipInputStream zipInputStream = new ZipInputStream(file.getInputStream())) {
+                    importBizZipFile(bizId, zipInputStream);
+                } catch (Exception e1) {
+                    throw new RuntimeException("使用默认字符集处理zip文件失败: " + e1.getMessage(), e1);
+                }
+            } else {
+                throw new RuntimeException("处理zip文件失败: " + e.getMessage(), e);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("处理zip文件失败: " + e.getMessage(), e);
+        }
+    }
+
+    private void importBizZipFile(String bizId, ZipInputStream zipInputStream) throws IOException {
+        ZipEntry zipEntry;
+
+        // 遍历zip文件中的所有条目
+        while ((zipEntry = zipInputStream.getNextEntry()) != null) {
+            String fileName = zipEntry.getName();
+
+            // 跳过目录
+            if (zipEntry.isDirectory()) {
+                continue;
+            }
+
+            try {
+                // 如果是附件文件，则保存文件到存储系统
+                if (fileName.startsWith(BIZ_ZIP_FILE_ATTACHMENT_PREFIX_PATH)) {
+                    uploadToFileStoragePlatform(fileName, zipInputStream);
+                }
+
+                // 读取文件内容为UTF-8编码的字符串
+                byte[] bytes = IoUtil.readBytes(zipInputStream, false);
+                if (bytes == null) {
+                    log.warn("IoUtil.readBytes(zipInputStream, false) 返回 bytes 为 null");
+                    continue;
+                }
+                String fileContent = new String(bytes, StandardCharsets.UTF_8);
+
+                String entityClass = StrUtil.subAfter(FileNameUtil.mainName(fileName), "_", false);
+                if (V2Attachment.class.getName().equals(entityClass)) {
+                    List<V2Attachment> entities = JsonUtil.readValue(fileContent, new TypeReference<List<V2Attachment>>() {
+                    });
+                    if (CollUtil.isEmpty(entities)) {
+                        throw new RuntimeException("压缩包数据错误");
+                    }
+                    service.addBatchIfAbsentByColumns(entities, Collections.singletonList(V2Attachment.ID_COLUMN_NAME));
+                } else if (V2Folder.class.getName().equals(entityClass)) {
+                    List<V2Folder> entities = JsonUtil.readValue(fileContent, new TypeReference<List<V2Folder>>() {
+                    });
+                    if (CollUtil.isEmpty(entities)) {
+                        continue;
+                    }
+                    if (bizId != null) {
+                        entities.forEach(e -> e.setBizId(bizId));
+                    }
+                    v2FolderService.addOrUpdateBatchByColumns(entities, Collections.singletonList(V2Folder.ID_COLUMN_NAME));
+                }
+            } catch (Exception e) {
+                log.error("处理zip文件条目失败: {}", fileName, e);
+                throw e;
+            }
+        }
+    }
+
+    private void uploadToFileStoragePlatform(String fileName, ZipInputStream zipInputStream) {
+        fileName = StrUtil.removePrefix(fileName, BIZ_ZIP_FILE_ATTACHMENT_PREFIX_PATH);
+        // 第一个斜杠前面是存储平台名称
+        int storagePlatformSlashIndex = fileName.indexOf("/");
+        if (storagePlatformSlashIndex < 1 || storagePlatformSlashIndex >= fileName.length() - 1) {
+            log.error("业务压缩包-复制附件到存储平台失败，附近路径不符合标准[{}}]", fileName);
+            return;
+        }
+
+        String platform = fileName.substring(0, storagePlatformSlashIndex);
+        fileName = fileName.substring(storagePlatformSlashIndex + 1);
+        String fileDirPath = StrUtil.subBefore(fileName, "/", true) + "/";
+        fileName = StrUtil.subAfter(fileName, "/", true);
+        fileStorageService
+                .of(IoUtil.readBytes(zipInputStream, false))
+                .setPlatform(platform)
+                .setPath(fileDirPath)
+                .setSaveFilename(fileName)
+                .upload();
+    }
+
     @SuppressWarnings("unchecked")
     @Override
     public void createBizZipFile(CreateBizZipFileReq req) {
@@ -254,12 +361,6 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                 .setSelectColumns(V2Attachment.ID, V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME, V2Attachment.REMARK_COLUMN_NAME)
                 .setId(req.getAttachmentId()));
         Assert.notNull(zipFileAttachment, "业务压缩包附件[{}]不存在，先业务先创建附件记录以便跟踪进度", req.getAttachmentId());
-
-        // 添加元数据信息，在导入时可以展示步骤
-        ExportTableMetadata exportTableMetadata = ExportTableMetadata.builder()
-                .bizId(req.getBizId())
-                .exportTables(new ArrayList<>(req.getExportTables().size()))
-                .build();
 
         // 遍历exportTables，添加文件内容到压缩包中
         Path path = Paths.get(attachmentConfigService.getTempFileDir() + "bizZip/" + LongSequence.get() + ".zip");
@@ -282,12 +383,6 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                     // 如果dataJson有值，使用该值创建文件流并添加到压缩包中
                     byte[] jsonBytes = exportTable.getDataJson().getBytes(StandardCharsets.UTF_8);
                     zipWriter.add(fileName, new ByteArrayInputStream(jsonBytes));
-
-                    exportTableMetadata.getExportTables().add(ExportTableVo.builder()
-                            .description(exportTable.getDescription())
-                            .entityClass(exportTable.getEntityClass())
-                            .filePath(fileName)
-                            .build());
                     continue;
                 }
 
@@ -298,12 +393,6 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                 // 如果dataJson为空，从criteria字段查询数据库
                 // 这里需要根据exportTable的entityClass来调用相应的服务
                 if (exportTable.getEntityClass().equals(V2Folder.class.getName())) {
-                    exportTableMetadata.getExportTables().add(ExportTableVo.builder()
-                            .description(exportTable.getDescription())
-                            .entityClass(exportTable.getEntityClass())
-                            .filePath(fileName)
-                            .build());
-
                     V2FolderCriteria criteria = new V2FolderCriteria();
                     criteria.setSelectColumns(exportTable.getCriteria().getSelectColumns());
 
@@ -368,7 +457,7 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                         .setFilename(attachment.getStorageRelativePath()));
                 try {
                     download.inputStream(inputStream -> {
-                        zipWriter.add("files/" +
+                        zipWriter.add(BIZ_ZIP_FILE_ATTACHMENT_PREFIX_PATH +
                                         StrUtil.blankToDefault(attachment.getStoragePlatform(),
                                                 fileStorageService.getProperties().getDefaultPlatform())
                                         + "/" +
@@ -383,16 +472,6 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                             e);
                 }
             }
-
-            exportTableMetadata.getExportTables().add(ExportTableVo.builder()
-                    .description("附件表数据")
-                    .entityClass(V2Attachment.class.getName())
-                    .filePath(fileName)
-                    .build());
-
-            String exportInfoFileName = "metadata.json";
-            String exportInfo = JsonUtil.writeValueWithNotNullInstance(exportTableMetadata);
-            zipWriter.add(exportInfoFileName, new ByteArrayInputStream(exportInfo.getBytes(StandardCharsets.UTF_8)));
 
             uploadZipFile(zipFileAttachment, req, path);
         } catch (Exception e) {

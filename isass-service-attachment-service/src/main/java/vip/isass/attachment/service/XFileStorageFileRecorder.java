@@ -198,6 +198,10 @@ public class XFileStorageFileRecorder implements FileRecorder {
     @Override
     public boolean save(FileInfo fileInfo) {
         V2Attachment attachment = fileInfo.getAttr().getBean("attachment");
+        if (attachment == null) {
+            return true;
+        }
+
         UploadParam uploadParam = fileInfo.getAttr().getBean("uploadParam");
 
         attachment.setFileSize(fileInfo.getSize());
