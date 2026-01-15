@@ -215,7 +215,7 @@ public class V2AttachmentController implements IV2AttachmentService, IV2Controll
 
     @ApiOperation("导入业务压缩包")
     @PostMapping(value = IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART, consumes = MULTIPART_FORM_DATA_VALUE)
-    public void importBizZipFile(@RequestParam("bizId") String bizId,
+    public void importBizZipFile(@RequestParam(value = "bizId", required = false) String bizId,
                                  @RequestPart("file") MultipartFile file) {
         service.importBizZipFile(bizId, file);
     }

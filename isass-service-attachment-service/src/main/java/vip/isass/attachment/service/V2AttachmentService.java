@@ -179,6 +179,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ZipUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.Getter;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.x.file.storage.core.Downloader;
 import org.dromara.x.file.storage.core.FileInfo;
@@ -204,8 +205,8 @@ import vip.isass.core.support.JsonUtil;
 import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -258,25 +259,21 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void importBizZipFile(String bizId, MultipartFile file) {
-        try (ZipInputStream zipInputStream = new ZipInputStream(file.getInputStream(), Charset.forName("GBK"))) {
-            importBizZipFile(bizId, zipInputStream);
-        } catch (IllegalArgumentException e) {
-            if ("MALFORMED".equals(e.getMessage())) {
-                // 如果GBK字符集失败，使用默认字符集重试
-                try (ZipInputStream zipInputStream = new ZipInputStream(file.getInputStream())) {
-                    importBizZipFile(bizId, zipInputStream);
-                } catch (Exception e1) {
-                    throw new RuntimeException("使用默认字符集处理zip文件失败: " + e1.getMessage(), e1);
-                }
-            } else {
-                throw new RuntimeException("处理zip文件失败: " + e.getMessage(), e);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("处理zip文件失败: " + e.getMessage(), e);
+        try {
+            InputStream inputStream = file.getInputStream();
+            vip.isass.core.support.ZipUtil.unZip(
+                    inputStream,
+                    zipInputStream -> importBizZipFile(bizId, zipInputStream),
+                    "GBK",
+                    "UTF-8"
+            );
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    private void importBizZipFile(String bizId, ZipInputStream zipInputStream) throws IOException {
+    @SneakyThrows
+    private void importBizZipFile(String bizId, ZipInputStream zipInputStream) {
         ZipEntry zipEntry;
 
         // 遍历zip文件中的所有条目
@@ -465,11 +462,10 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                                 inputStream);
                     });
                 } catch (Exception e) {
-                    log.error("创建业务压缩包过程，添加附件记录对应的真实文件失败[attachmentId={},storageRelativePath:{},platform:{}],将跳过此文件",
+                    log.error("创建业务压缩包过程，添加附件记录对应的真实文件失败[{}][attachmentId={},platform:{}],将跳过此文件",
+                            e.getMessage(),
                             attachment.getId(),
-                            attachment.getStorageRelativePath(),
-                            attachment.getStoragePlatform(),
-                            e);
+                            attachment.getStoragePlatform());
                 }
             }
 
