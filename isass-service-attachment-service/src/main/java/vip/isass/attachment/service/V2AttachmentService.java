@@ -482,6 +482,13 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                         .fileName(attachment.getOriginalFileName())
                         .build(),
                 path.toFile());
+
+        V2Attachment newAttachment = V2Attachment.builder()
+                .id(attachment.getId())
+                .remark("导出已完成")
+                .build();
+        service.updateById(newAttachment);
+        attachment.setRemark(newAttachment.getRemark());
     }
 
     /**
