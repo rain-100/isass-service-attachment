@@ -174,6 +174,7 @@ import cn.hutool.core.util.StrUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Folder;
@@ -185,6 +186,7 @@ import vip.isass.attachment.db.repository.V2FolderRepository;
 import vip.isass.core.structure.service.IV2LocalService;
 import vip.isass.core.support.LocalDateTimeUtil;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -212,6 +214,9 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
     @Getter
     @Autowired
     private V2FolderRepository repository;
+
+    @Resource
+    private AttachmentService attachmentService;
 
     /**
      * 递归查询文件列表，支持目录深度查询
@@ -355,5 +360,59 @@ public class V2FolderService implements IV2FolderService, IV2LocalService<V2Fold
             // 递归处理子文件夹
             processFolderTrees(folderTree.getChildren(), folderTree.getId(), tobeAddList);
         }
+    }
+
+    public ResponseEntity<org.springframework.core.io.Resource> getFileResource(String path) {
+        int folderIdSlashIndex = path.indexOf("/");
+        // 必须要有folderId和文件名，即长度至少为3个字符
+        if (folderIdSlashIndex < 1 || path.length() < 3) {
+            return ResponseEntity.notFound().build();
+        }
+
+        String folderIdStr = path.substring(0, folderIdSlashIndex);
+        long folderId;
+        try {
+            folderId = Long.parseLong(folderIdStr);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("folderId不正确");
+        }
+
+        V2Folder folder = service.getByCriteria(new V2FolderCriteria()
+                .setSelectColumns(V2Folder.ID)
+                .setId(folderId));
+        if (folder == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        path = path.substring(folderIdSlashIndex + 1);
+        String[] pathParts = path.split("/");
+
+        // 根据pathParts，逐级查询文件夹
+        for (int i = 0; i < pathParts.length; i++) {
+            String pathPart = pathParts[i];
+            if (i == pathParts.length - 1) {
+                // 最后一个路径是文件名
+                folder = service.getByCriteria(new V2FolderCriteria()
+                        .setSelectColumns(V2Folder.ID, V2Folder.ATTACHMENT_ID_COLUMN_NAME)
+                        .setParentId(folder.getId())
+                        .setFolderName(pathPart));
+                if (folder == null || StrUtil.isBlank(folder.getAttachmentId())) {
+                    return ResponseEntity.notFound().build();
+                }
+
+                return attachmentService.downloadByAttachmentId(folder.getAttachmentId());
+            } else {
+                // 中间路径是文件夹
+                folder = service.getByCriteria(new V2FolderCriteria()
+                        .setSelectColumns(V2Folder.ID)
+                        .setParentId(folder.getId())
+                        .setFolderName(pathPart));
+                if (folder == null) {
+                    return ResponseEntity.notFound().build();
+                }
+            }
+        }
+
+        return ResponseEntity.notFound().build();
     }
 }

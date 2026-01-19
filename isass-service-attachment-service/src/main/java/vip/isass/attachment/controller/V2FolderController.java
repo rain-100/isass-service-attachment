@@ -169,11 +169,15 @@
 
 package vip.isass.attachment.controller;
 
+import cn.hutool.core.util.StrUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -185,6 +189,9 @@ import vip.isass.attachment.api.service.IV2FolderService;
 import vip.isass.attachment.service.V2FolderService;
 import vip.isass.core.web.structure.IV2Controller;
 
+import javax.servlet.http.HttpServletRequest;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -208,5 +215,29 @@ public class V2FolderController implements IV2FolderService, IV2Controller<V2Fol
     @ApiOperation("新增-目录树")
     public void addByFolderTrees(@RequestBody List<FolderTree> folderTrees) {
         service.addByFolderTrees(folderTrees);
+    }
+
+    /**
+     * file/后面跟folderId，再跟文件路径
+     * @param request
+     * @return
+     * @throws Exception
+     */
+    @ApiOperation("下载文件")
+    @GetMapping("/file/**")
+    public ResponseEntity<Resource> getFileResource(HttpServletRequest request) throws Exception {
+        String path = request.getRequestURI();
+        path = path.replace(IV2FolderService.URI_FIRST_PART + "/file/", "");
+
+        // 处理+号
+        path = StrUtil.replace(path, "+", "RjiaR");
+
+        // url解码
+        path = URLDecoder.decode(path, StandardCharsets.UTF_8.name());
+
+        // 处理+号
+        path = StrUtil.replace(path, "RjiaR", "+");
+
+        return service.getFileResource(path);
     }
 }
