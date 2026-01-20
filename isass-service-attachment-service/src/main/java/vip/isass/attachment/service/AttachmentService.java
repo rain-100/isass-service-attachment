@@ -487,7 +487,7 @@ public class AttachmentService implements IAttachmentService {
                     .bizId(folder.getBizId())
                     .bizType(folder.getBizType())
                     .folderName(FileNameUtil.mainName(attachment.getOriginalFileName()))
-                    .hiddenFlag(folder.getHiddenFlag())
+                    .hiddenFlag(uploadParam.getHideAutoUnzipFile())
                     .build();
             v2FolderService.add(folder);
         }
