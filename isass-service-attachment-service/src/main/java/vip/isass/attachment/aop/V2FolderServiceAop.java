@@ -243,12 +243,12 @@ public class V2FolderServiceAop implements SmartLifecycle {
         List<V2Folder> folders = v2FolderService.findByCriteria(new V2FolderCriteria()
                 .setSelectColumns(V2Folder.ID, V2Folder.PARENT_ID_COLUMN_NAME, V2Folder.FOLDER_NAME_COLUMN_NAME,
                         V2Folder.BIZ_TYPE_COLUMN_NAME, V2Folder.BIZ_ID_COLUMN_NAME)
-                .setIdIn(ids));
+                .setIdIn(ids)
+                .setBizType("asset-bim-project-station"));
         for (V2Folder folder : folders) {
             // 删除车站模型压缩包时，同时删除其解压的目录
             if (folder.getFolderName().length() > 4
-                    && folder.getFolderName().toLowerCase().endsWith(".zip")
-                    && "asset-bim-project-station".equals(folder.getBizType())) {
+                    && folder.getFolderName().toLowerCase().endsWith(".zip")) {
                 v2FolderService.deleteByCriteria(new V2FolderCriteria()
                         .setParentId(folder.getParentId())
                         .setFolderName(FileUtil.mainName(folder.getFolderName()))
