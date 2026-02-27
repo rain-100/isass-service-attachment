@@ -468,11 +468,11 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                             attachment.getStoragePlatform());
                 }
             }
-
-            uploadZipFile(zipFileAttachment, req, path);
         } catch (Exception e) {
             log.error("创建业务压缩包失败。attachmentId[{}], tempZipFile[{}]", zipFileAttachment.getId(), path, e);
         }
+
+        uploadZipFile(zipFileAttachment, req, path);
     }
 
     private void uploadZipFile(V2Attachment attachment, CreateBizZipFileReq createBizZipFileReq, Path path) {
