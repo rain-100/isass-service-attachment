@@ -183,6 +183,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.CreateAttachmentZipReq;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.service.V2AttachmentService;
@@ -211,6 +212,13 @@ public class V2AttachmentController implements IV2AttachmentService, IV2Controll
     @PostMapping(CREATE_BIZ_ZIP_FILE_URI_SECOND_PART)
     public void createBizZipFile(@RequestBody CreateBizZipFileReq req) {
         service.createBizZipFile(req);
+    }
+
+    @ApiOperation("导出附件压缩包")
+    @Override
+    @PostMapping(CREATE_ATTACHMENT_ZIP_FILE_URI_SECOND_PART)
+    public String createAttachmentZipFile(@RequestBody CreateAttachmentZipReq req) {
+        return service.createAttachmentZipFile(req);
     }
 
     @ApiOperation("导入业务压缩包")

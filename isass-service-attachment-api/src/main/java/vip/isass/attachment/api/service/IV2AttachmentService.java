@@ -176,6 +176,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
+import vip.isass.attachment.api.model.req.CreateAttachmentZipReq;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.core.structure.service.IV2Service;
 import vip.isass.core.structure.service.IV2ServiceManager;
@@ -330,6 +331,16 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
      */
     void createBizZipFile(CreateBizZipFileReq createBizZipFileReq);
 
+    String CREATE_ATTACHMENT_ZIP_FILE_OPERATOR = "POST";
+    String CREATE_ATTACHMENT_ZIP_FILE_URI_SECOND_PART = "/zipFile/export";
+    String CREATE_ATTACHMENT_ZIP_FILE_URI = URI_FIRST_PART + CREATE_ATTACHMENT_ZIP_FILE_URI_SECOND_PART;
+    String CREATE_ATTACHMENT_ZIP_FILE_CMD = CREATE_ATTACHMENT_ZIP_FILE_OPERATOR + " " + CREATE_ATTACHMENT_ZIP_FILE_URI;
+
+    /**
+     * 创建附件压缩包
+     */
+    String createAttachmentZipFile(CreateAttachmentZipReq createAttachmentZipReq);
+
     String IMPORT_BIZ_ZIP_FILE_OPERATOR = "POST";
     String IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART = "/bizZipFile/import";
     String IMPORT_BIZ_ZIP_FILE_URI = URI_FIRST_PART + IMPORT_BIZ_ZIP_FILE_URI_SECOND_PART;
@@ -358,6 +369,11 @@ public interface IV2AttachmentService extends IV2Service<V2Attachment, V2Attachm
         @Override
         public void createBizZipFile(CreateBizZipFileReq createBizZipFileReq) {
             V2ServiceManagerUtil.consume(getServices(), s -> s.createBizZipFile(createBizZipFileReq));
+        }
+
+        @Override
+        public String createAttachmentZipFile(CreateAttachmentZipReq createAttachmentZipReq) {
+            return V2ServiceManagerUtil.applyUntilNotNull(getServices(), s -> s.createAttachmentZipFile(createAttachmentZipReq));
         }
 
         @Override

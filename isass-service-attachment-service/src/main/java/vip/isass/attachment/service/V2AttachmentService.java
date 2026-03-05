@@ -172,6 +172,7 @@ package vip.isass.attachment.service;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.compress.ZipWriter;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IORuntimeException;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.io.file.FileNameUtil;
 import cn.hutool.core.lang.Assert;
@@ -192,12 +193,14 @@ import vip.isass.attachment.api.model.criteria.V2AttachmentCriteria;
 import vip.isass.attachment.api.model.criteria.V2FolderCriteria;
 import vip.isass.attachment.api.model.entity.V2Attachment;
 import vip.isass.attachment.api.model.entity.V2Folder;
+import vip.isass.attachment.api.model.req.CreateAttachmentZipReq;
 import vip.isass.attachment.api.model.req.CreateBizZipFileReq;
 import vip.isass.attachment.api.model.req.UploadParam;
 import vip.isass.attachment.api.model.vo.ExportTable;
 import vip.isass.attachment.api.service.AttachmentConfigService;
 import vip.isass.attachment.api.service.IV2AttachmentService;
 import vip.isass.attachment.db.repository.V2AttachmentRepository;
+import vip.isass.attachment.util.FilePathUtil;
 import vip.isass.core.sequence.impl.LongSequence;
 import vip.isass.core.structure.service.IV2LocalService;
 import vip.isass.core.support.JsonUtil;
@@ -212,9 +215,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -236,6 +244,23 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
      */
     private static final String BIZ_ZIP_FILE_ATTACHMENT_PREFIX_PATH = "files/";
 
+    /**
+     * 导出附件压缩包时，每批处理条数。
+     */
+    private static final int ZIP_FILE_ITEM_BATCH_SIZE = 1000;
+
+    private static final ThreadPoolExecutor ZIP_FILE_EXPORT_EXECUTOR = new ThreadPoolExecutor(
+            1,
+            4,
+            60L,
+            TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(100),
+            new ThreadPoolExecutor.CallerRunsPolicy());
+
+    static {
+        ZIP_FILE_EXPORT_EXECUTOR.allowCoreThreadTimeOut(true);
+    }
+
     @Getter
     @Autowired
     private V2AttachmentService service;
@@ -255,6 +280,145 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
 
     @Resource
     private AttachmentConfigService attachmentConfigService;
+
+    public String createAttachmentZipFile(CreateAttachmentZipReq req) {
+        Assert.notNull(req, "req 不能为空");
+        Assert.notEmpty(req.getZipFileItems(), "zipFileItems 不能为空");
+
+        V2Attachment zipFileAttachment = V2Attachment.builder()
+                .originalFileName(StrUtil.blankToDefault(req.getZipFileName(), "附件压缩包" + ".zip"))
+                .bizId(StrUtil.blankToDefault(req.getBizId(), ""))
+                .bizType(StrUtil.blankToDefault(req.getBizType(), ""))
+                .remark("1/2: 导出附件压缩包中")
+                .build();
+        service.add(zipFileAttachment);
+
+        ZIP_FILE_EXPORT_EXECUTOR.submit(() -> createAttachmentZipFile(zipFileAttachment.getId(), req));
+        return zipFileAttachment.getId();
+    }
+
+    private void createAttachmentZipFile(String zipAttachmentId, CreateAttachmentZipReq req) {
+        V2Attachment zipFileAttachment = service.getByCriteria(new V2AttachmentCriteria()
+                .setSelectColumns(V2Attachment.ID_COLUMN_NAME, V2Attachment.ORIGINAL_FILE_NAME_COLUMN_NAME, V2Attachment.REMARK_COLUMN_NAME)
+                .setId(zipAttachmentId));
+        if (zipFileAttachment == null) {
+            log.error("导出附件压缩包失败，附件记录不存在[attachmentId={}]", zipAttachmentId);
+            return;
+        }
+
+        Path path = Paths.get(attachmentConfigService.getTempFileDir() + "attachmentZip/" + LongSequence.get() + ".zip");
+        FileUtil.mkParentDirs(path);
+        boolean zipFileCreationSuccess = false;
+        try (OutputStream ops = Files.newOutputStream(path);
+             ZipOutputStream zipOutputStream = ZipUtil.getZipOutputStream(ops, StandardCharsets.UTF_8);
+             ZipWriter zipWriter = new ZipWriter(zipOutputStream)) {
+
+            List<CreateAttachmentZipReq.ZipFileItem> zipFileItems = req.getZipFileItems();
+            for (int i = 0; i < zipFileItems.size(); i += ZIP_FILE_ITEM_BATCH_SIZE) {
+                int endIndex = Math.min(i + ZIP_FILE_ITEM_BATCH_SIZE, zipFileItems.size());
+                List<CreateAttachmentZipReq.ZipFileItem> batchItems = zipFileItems.subList(i, endIndex);
+                Map<String, V2Attachment> attachmentMap = buildAttachmentMap(batchItems);
+                for (CreateAttachmentZipReq.ZipFileItem zipFileItem : batchItems) {
+                    addZipFileItem(zipWriter, zipFileItem, attachmentMap);
+                }
+            }
+            zipFileCreationSuccess = true;
+        } catch (Exception e) {
+            log.error("导出附件压缩包失败。attachmentId[{}], tempZipFile[{}]", zipFileAttachment.getId(), path, e);
+            V2Attachment failedAttachment = V2Attachment.builder()
+                    .id(zipFileAttachment.getId())
+                    .remark(StrUtil.format("导出失败:{}", e.getMessage()))
+                    .build();
+            service.updateById(failedAttachment);
+        }
+
+        if (zipFileCreationSuccess) {
+            uploadZipFile(zipFileAttachment, path);
+        }
+
+        try {
+            FileUtil.del(path.toFile());
+        } catch (IORuntimeException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private Map<String, V2Attachment> buildAttachmentMap(List<CreateAttachmentZipReq.ZipFileItem> zipFileItems) {
+        Set<String> attachmentIds = zipFileItems.stream()
+                .filter(this::needLoadAttachment)
+                .map(CreateAttachmentZipReq.ZipFileItem::getAttachmentId)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toSet());
+        if (attachmentIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        List<V2Attachment> attachments = service.findByCriteria(new V2AttachmentCriteria()
+                .setSelectColumns(V2Attachment.ID_COLUMN_NAME,
+                        V2Attachment.STORAGE_PLATFORM_COLUMN_NAME,
+                        V2Attachment.STORAGE_RELATIVE_PATH_COLUMN_NAME)
+                .setIdIn(attachmentIds));
+        if (CollUtil.isEmpty(attachments)) {
+            return Collections.emptyMap();
+        }
+
+        Map<String, V2Attachment> attachmentMap = new HashMap<>(attachments.size());
+        for (V2Attachment attachment : attachments) {
+            attachmentMap.put(attachment.getId(), attachment);
+        }
+        return attachmentMap;
+    }
+
+    private boolean needLoadAttachment(CreateAttachmentZipReq.ZipFileItem zipFileItem) {
+        return !(StrUtil.isNotBlank(zipFileItem.getContent()) && StrUtil.isNotBlank(zipFileItem.getFilePathInZip()));
+    }
+
+    private void addZipFileItem(ZipWriter zipWriter,
+                                CreateAttachmentZipReq.ZipFileItem zipFileItem,
+                                Map<String, V2Attachment> attachmentMap) {
+        try {
+            if (StrUtil.isNotBlank(zipFileItem.getContent()) && StrUtil.isNotBlank(zipFileItem.getFilePathInZip())) {
+                String zipFilePath = StrUtil.removePrefix(
+                        FilePathUtil.joinPath(zipFileItem.getBasePathInZip(), zipFileItem.getFilePathInZip()),
+                        "/");
+                zipWriter.add(zipFilePath,
+                        new ByteArrayInputStream(zipFileItem.getContent().getBytes(StandardCharsets.UTF_8)));
+                return;
+            }
+
+            if (StrUtil.isBlank(zipFileItem.getAttachmentId())) {
+                log.warn("导出附件压缩包时跳过条目：attachmentId为空，basePathInZip={}, filePathInZip={}",
+                        zipFileItem.getBasePathInZip(),
+                        zipFileItem.getFilePathInZip());
+                return;
+            }
+
+            V2Attachment attachment = attachmentMap.get(zipFileItem.getAttachmentId());
+            if (attachment == null) {
+                log.warn("导出附件压缩包时跳过条目：附件不存在，attachmentId={}", zipFileItem.getAttachmentId());
+                return;
+            }
+            if (StrUtil.isBlank(attachment.getStorageRelativePath())) {
+                log.warn("导出附件压缩包时跳过条目：附件storageRelativePath为空，attachmentId={}", attachment.getId());
+                return;
+            }
+
+            String targetPathInZip = StrUtil.blankToDefault(zipFileItem.getFilePathInZip(), attachment.getStorageRelativePath());
+            String zipFilePath = StrUtil.removePrefix(
+                    FilePathUtil.joinPath(zipFileItem.getBasePathInZip(), targetPathInZip),
+                    "/");
+            Downloader download = fileStorageService.download(new FileInfo()
+                    .setPlatform(attachment.getStoragePlatform())
+                    .setFilename(attachment.getStorageRelativePath()));
+            download.inputStream(inputStream -> zipWriter.add(zipFilePath, inputStream));
+        } catch (Exception e) {
+            log.error("导出附件压缩包时处理条目失败，已跳过。attachmentId={}, basePathInZip={}, filePathInZip={}",
+                    zipFileItem.getAttachmentId(),
+                    zipFileItem.getBasePathInZip(),
+                    zipFileItem.getFilePathInZip(),
+                    e);
+        }
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -472,10 +636,10 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
             log.error("创建业务压缩包失败。attachmentId[{}], tempZipFile[{}]", zipFileAttachment.getId(), path, e);
         }
 
-        uploadZipFile(zipFileAttachment, req, path);
+        uploadZipFile(zipFileAttachment, path);
     }
 
-    private void uploadZipFile(V2Attachment attachment, CreateBizZipFileReq createBizZipFileReq, Path path) {
+    private void uploadZipFile(V2Attachment attachment, Path path) {
         attachmentService.upload(
                 UploadParam.builder()
                         .attachmentId(attachment.getId())
