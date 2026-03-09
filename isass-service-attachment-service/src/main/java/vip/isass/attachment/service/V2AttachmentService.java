@@ -249,6 +249,11 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
      */
     private static final int ZIP_FILE_ITEM_BATCH_SIZE = 1000;
 
+    /**
+     * 导出附件压缩包时，进度备注更新间隔。
+     */
+    private static final long ZIP_FILE_PROGRESS_UPDATE_INTERVAL_MS = TimeUnit.SECONDS.toMillis(10);
+
     private static final ThreadPoolExecutor ZIP_FILE_EXPORT_EXECUTOR = new ThreadPoolExecutor(
             1,
             4,
@@ -289,7 +294,7 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
                 .originalFileName(StrUtil.blankToDefault(req.getZipFileName(), "附件压缩包" + ".zip"))
                 .bizId(StrUtil.blankToDefault(req.getBizId(), ""))
                 .bizType(StrUtil.blankToDefault(req.getBizType(), ""))
-                .remark("1/2: 导出附件压缩包中")
+                .remark("导出附件压缩包中")
                 .build();
         service.add(zipFileAttachment);
 
@@ -314,14 +319,26 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
              ZipWriter zipWriter = new ZipWriter(zipOutputStream)) {
 
             List<CreateAttachmentZipReq.ZipFileItem> zipFileItems = req.getZipFileItems();
+            int totalCount = zipFileItems.size();
+            int processedCount = 0;
+            long nextProgressUpdateTime = System.currentTimeMillis() + ZIP_FILE_PROGRESS_UPDATE_INTERVAL_MS;
+            updateAttachmentZipFileCreationProgressRemark(zipFileAttachment, processedCount, totalCount);
             for (int i = 0; i < zipFileItems.size(); i += ZIP_FILE_ITEM_BATCH_SIZE) {
                 int endIndex = Math.min(i + ZIP_FILE_ITEM_BATCH_SIZE, zipFileItems.size());
                 List<CreateAttachmentZipReq.ZipFileItem> batchItems = zipFileItems.subList(i, endIndex);
                 Map<String, V2Attachment> attachmentMap = buildAttachmentMap(batchItems);
                 for (CreateAttachmentZipReq.ZipFileItem zipFileItem : batchItems) {
                     addZipFileItem(zipWriter, zipFileItem, attachmentMap);
+                    processedCount++;
+
+                    long currentTimeMillis = System.currentTimeMillis();
+                    if (currentTimeMillis >= nextProgressUpdateTime) {
+                        updateAttachmentZipFileCreationProgressRemark(zipFileAttachment, processedCount, totalCount);
+                        nextProgressUpdateTime = currentTimeMillis + ZIP_FILE_PROGRESS_UPDATE_INTERVAL_MS;
+                    }
                 }
             }
+            updateAttachmentZipFileCreationProgressRemark(zipFileAttachment, processedCount, totalCount);
             zipFileCreationSuccess = true;
         } catch (Exception e) {
             log.error("导出附件压缩包失败。attachmentId[{}], tempZipFile[{}]", zipFileAttachment.getId(), path, e);
@@ -667,6 +684,17 @@ public class V2AttachmentService implements IV2AttachmentService, IV2LocalServic
         V2Attachment newAttachment = V2Attachment.builder()
                 .id(zipFileAttachment.getId())
                 .remark(StrUtil.format("{}/{}: 导出{}", step, total, remark))
+                .build();
+        service.updateById(newAttachment);
+        zipFileAttachment.setRemark(newAttachment.getRemark());
+    }
+
+    private void updateAttachmentZipFileCreationProgressRemark(V2Attachment zipFileAttachment,
+                                                               int currentCount,
+                                                               int totalCount) {
+        V2Attachment newAttachment = V2Attachment.builder()
+                .id(zipFileAttachment.getId())
+                .remark(StrUtil.format("导出附件压缩包中({}/{})", currentCount, totalCount))
                 .build();
         service.updateById(newAttachment);
         zipFileAttachment.setRemark(newAttachment.getRemark());
